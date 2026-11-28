@@ -22,7 +22,7 @@ Catch: none yet (gap, ticket THV-2137). Read the card's left edge and the contro
 
 Where no Paper frame sets them, check every vertical gap and line height against Linear THV-1389's rhythm rule, and every text block against its wrapping, tracking, measure, punctuation and truncation rules. Done when each gap is on the rhythm or listed as a finding with `file:line`. Open the issue and point at it; never restate it. It lands in `design/layout.md` "Vertical rhythm" and the type tests; when it does, repoint this section at the file.
 
-Every spacing or size value reaches code through `rem()` in `lib/density-tokens.ts`, so the 90% desktop scale (THV-1333) applies. A raw px vertical value is a defect. A signed-in frame's values are already at 90%: divide each by 0.9 for the code number (the law's "Design parity", "Desktop frames are a 1280×720 window").
+Every spacing or size value reaches code through `rem()` in `lib/density-tokens.ts`, so the 90% desktop scale (THV-1333) applies. A raw px vertical value is a defect. A signed-in frame's values are already at 90%: divide each by 0.9 for the code number (`DESIGN.md`).
 
 ## One screen
 

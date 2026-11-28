@@ -1,7 +1,6 @@
 # Working in Paper
 
-Use when creating or editing a Paper file, or importing a frame into code. Comparing a built screen
-with its frame is [visual parity](visual-parity.md).
+Use when creating or editing a Paper file, or importing a frame into code.
 
 - **A new file starts with its system.** Export the reusable components, tokens and colour system
   into it first, and build its screens from them.

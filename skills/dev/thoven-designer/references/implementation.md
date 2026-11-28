@@ -6,7 +6,7 @@ Use for a specific system lookup, component audit, or implementation check. Visu
 
 - Use the assigned colour step as is, without converting, re-measuring or comparing it to stock Tailwind; a suspected palette inconsistency goes to its own ticket. (LEARNINGS 2026-08-17)
 - In implementation take layout, copy, flow and every value from the Paper frame (`get_jsx`, `get_computed_styles`) at each width, desktop and phone. Use a token where it equals the frame's value and the frame's value where none does. Take each loading, empty, error and pressed state the frame does not draw from `docs/design/async-states.md` and the shipped primitives (a save or send action copies the Send notes button, see Standing checks). With no Paper frame, take values from tokens and ask before adding a ramp role or hue. Keep every value visible to the scans; a scan that refuses a Paper value gets one allowlist entry naming the Paper node and the reason. (LEARNINGS 2026-10-09, 2026-10-22; root LEARNINGS 2026-11-08)
-- When a Paper frame and a token module or shipped component disagree, the frame is the build target: build its value and change the component; a difference left is a Discrepancies row (`andres-mode`, Parity). When a decision and a proto or shipped component disagree with no frame to settle it, name the tier first; an enforced standard (the typefaces, anything with a token module and test) is a code defect, an emergent primitive means amend the decision, and Andres rules either way. (LEARNINGS 2026-08-28)
+- When a Paper frame and a token module or shipped component disagree, the frame is the build target: build its value and change the component; a difference left is a question to main (law, "Build the design"). When a decision and a proto or shipped component disagree with no frame to settle it, name the tier first; an enforced standard (the typefaces, anything with a token module and test) is a code defect, an emergent primitive means amend the decision, and Andres rules either way. (LEARNINGS 2026-08-28)
 - Paper `export` and `export_combined_pdf` take no output path: each file lands in `~/Downloads`, and the call returns its path. Move every returned path into your task's scratch directory with `mv` on that exact path, so `~/Downloads` holds only Andres's own files. (LEARNINGS 2026-11-12)
 - Give the ledge only to list rows that need action; every other row is flat, and each row shows the verb or its status mark, not both. A row's open action is a neutral 3D button, and the row highlight alone marks what is currently showing. (LEARNINGS 2026-08-11, 2026-10-22)
 - Render every stateful icon as a duo glyph through `components/ui/icon.tsx` with a hue, sitting straight on its row or panel with no tile behind it, and count two paths in the rendered SVG before calling the UI done. (LEARNINGS 2026-09-30, 2026-10-22)
@@ -35,7 +35,7 @@ and `fork` is binding:
   code and tests before derived prose.
 
 The classifier's `source` answer applies only to the lookup path. Design and critique choose
-their references through the main workflow, including visual parity when an approved design applies.
+their references through the main workflow, including the Paper frame comparison when an approved design applies.
 
 If `status` is `undecided` or `fork` is non-binding, resolve the task from the request and
 the main workflow; use [sources.md](sources.md) for lookup owners and specialist routing.
