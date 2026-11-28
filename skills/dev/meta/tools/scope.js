@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bind a herdr space label to one ledger folder (WORKFLOW §8). The bind is retired, so every
+// Bind a space label to one ledger folder (WORKFLOW §8). The bind is retired, so every
 // label is unbound and both forms below exit 1.
 //
 // node scope.js '<spaceLabel>'

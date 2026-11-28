@@ -8,7 +8,7 @@ not a destination.
 
 The eight `gsap-*` skills are a special case worth knowing. They exist, with
 `SKILL.md` files, only under
-`~/.herdr/worktrees/frontend/feature-marketplace-polish/.agents/skills/`. Devin
+`~/thoven/frontend-new-sign-up-flow/.agents/skills/`. Devin
 and Claude resolve project skills relative to the working directory, so they are
 reachable inside that worktree and nowhere else. A global table cannot name
 them. For scroll-scrubbed or pinned motion outside it, `/motion` picks the
