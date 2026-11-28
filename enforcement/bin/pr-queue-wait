@@ -18,6 +18,14 @@ if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || ! "$pr" =~ ^[0-9]+$ || !
 fi
 query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){state isInMergeQueue mergeQueueEntry{state position} autoMergeRequest{mergeMethod} mergeCommit{oid}}}}'
 prev="" queued=0
+# report <state> [msg]: shows the wait in Rex through rex-status beside this script. A missing helper
+# is skipped and a failing one never changes this script's output or exit code.
+report() {
+  local helper
+  helper="$(dirname "$0")/rex-status"
+  [ -x "$helper" ] || return 0
+  "$helper" "$1" --id "pr-queue/$pr" --app pr-queue-wait --title "$repo#$pr" ${2:+--msg "$2"} >/dev/null 2>&1 || true
+}
 # bounced: a merge_group run for this PR failed after the PR's last commit.
 bounced() {
   local since
@@ -28,23 +36,24 @@ bounced() {
     jq -e --arg pr "/pr-$pr-" --arg since "$since" \
       'any(.[]; (.headBranch | contains($pr)) and .createdAt > $since and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out"))' >/dev/null
 }
+report working
 while true; do
   line=$(gh api graphql -f query="$query" -F o="${repo%%/*}" -F r="${repo#*/}" -F n="$pr" --jq '.data.repository.pullRequest |
     "state=\(.state) inQueue=\(.isInMergeQueue) entry=\(.mergeQueueEntry.state // "-") auto=\(.autoMergeRequest.mergeMethod // "off") commit=\(.mergeCommit.oid // "-")"' 2>/dev/null) || { sleep "$interval"; continue; }
   [ "$line" != "$prev" ] && echo "$repo#$pr $line"
   prev="$line"
   case "$line" in
-    *state=MERGED*) exit 0 ;;
-    *state=CLOSED*) echo "$repo#$pr closed without merging"; exit 1 ;;
+    *state=MERGED*) report "done" merged; exit 0 ;;
+    *state=CLOSED*) echo "$repo#$pr closed without merging"; report error "left the queue"; exit 1 ;;
   esac
   [[ "$line" == *inQueue=true* ]] && queued=1
   if [ "$queued" = 0 ] && [[ "$line" == *state=OPEN*inQueue=false*auto=off* ]] && bounced; then
     echo "$repo#$pr was already removed from the merge queue: read its failed merge_group run"
-    exit 1
+    report error "left the queue"; exit 1
   fi
   if [ "$queued" = 1 ] && [[ "$line" == *inQueue=false* ]]; then
     echo "$repo#$pr left the merge queue without merging: read its failed merge_group run"
-    exit 1
+    report error "left the queue"; exit 1
   fi
   sleep "$interval"
 done

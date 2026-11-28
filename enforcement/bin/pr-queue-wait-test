@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Runs pr-queue-wait against a stub gh; never calls GitHub.
 set -uo pipefail
-TOOL="$(cd "$(dirname "$0")" && pwd)/pr-queue-wait"
+SRC="$(cd "$(dirname "$0")" && pwd)/pr-queue-wait"
 T=$(mktemp -d /tmp/pr-queue-wait-test.XXXXXX) || exit 1
 case "$T" in /tmp/pr-queue-wait-test.*) ;; *) exit 1 ;; esac
 trap 'rm -rf "$T"' EXIT
-mkdir -p "$T/bin"
+mkdir -p "$T/bin" "$T/plain" "$T/rex"
+# Two copies of the script: one with no rex-status beside it, one with a stub that records its argv.
+cp "$SRC" "$T/plain/pr-queue-wait"
+cp "$SRC" "$T/rex/pr-queue-wait"
+cat >"$T/rex/rex-status" <<'REXSTUB'
+#!/usr/bin/env bash
+echo "$*" >>"$STUB_DIR/rex.log"
+exit "${REX_STUB_EXIT:-0}"
+REXSTUB
+chmod +x "$T/rex/rex-status"
+TOOL="$T/plain/pr-queue-wait"
 # The stub answers the PR-state query from $T/states, one line per call (the last line repeats),
 # the last-commit query from $T/since, and `gh run list` from $T/runs.
 cat >"$T/bin/gh" <<'STUB'
@@ -56,6 +66,55 @@ expect "a failed queue run older than the last commit is not a bounce" "$(rc_wit
 setup "$OPEN_OUT"
 echo '[{"headBranch":"gh-readonly-queue/main/pr-77-abc","conclusion":"failure","createdAt":"2026-11-08T21:10:00Z"}]' >"$T/runs"
 expect "another PR's failed queue run is not a bounce" "$(rc_within 2 o/r 7 --interval 0)" running
+
+# The helper beside the script: working at start, then done or error at the exit.
+TOOL="$T/rex/pr-queue-wait"
+ID='--id pr-queue/7 --app pr-queue-wait --title o/r#7'
+rexlog() { : >"$T/rex.log"; }
+setup "state=MERGED inQueue=false entry=- auto=off commit=abc"
+rexlog
+expect "merged reports working then done" "$(rc_within 2 o/r 7 --interval 0)" 0
+expect "merged log" "$(cat "$T/rex.log")" "working $ID
+done $ID --msg merged"
+
+setup "state=CLOSED inQueue=false entry=- auto=off commit=-"
+rexlog
+expect "closed exits 1" "$(rc_within 2 o/r 7 --interval 0)" 1
+expect "closed reports working then error" "$(cat "$T/rex.log")" "working $ID
+error $ID --msg left the queue"
+
+setup "$QUEUED" "$OPEN_OUT"
+rexlog
+expect "removed from queue exits 1" "$(rc_within 3 o/r 7 --interval 0)" 1
+expect "removed from queue reports working then error" "$(cat "$T/rex.log")" "working $ID
+error $ID --msg left the queue"
+
+setup "$OPEN_OUT"
+echo '[{"headBranch":"gh-readonly-queue/main/pr-7-abc","conclusion":"failure","createdAt":"2026-11-08T21:10:00Z"}]' >"$T/runs"
+rexlog
+expect "a bounce exits 1" "$(rc_within 3 o/r 7 --interval 0)" 1
+expect "a bounce reports working then error" "$(cat "$T/rex.log")" "working $ID
+error $ID --msg left the queue"
+
+setup "state=MERGED inQueue=false entry=- auto=off commit=abc"
+rexlog
+expect "a failing helper leaves the exit code" "$(REX_STUB_EXIT=2 rc_within 2 o/r 7 --interval 0)" 0
+expect "a failing helper leaves the output" "$(cat "$T/out")" "o/r#7 state=MERGED inQueue=false entry=- auto=off commit=abc"
+
+setup "state=MERGED inQueue=false entry=- auto=off commit=abc"
+cp "$T/rex/rex-status" "$T/rex-status.bak"
+chmod -x "$T/rex/rex-status"
+rexlog
+expect "a non-executable helper is skipped" "$(rc_within 2 o/r 7 --interval 0)" 0
+expect "a non-executable helper is not called" "$(wc -c <"$T/rex.log" | tr -d ' ')" 0
+rm "$T/rex/rex-status"
+expect "no helper leaves the exit code" "$(rc_within 2 o/r 7 --interval 0)" 0
+expect "no helper leaves the output" "$(cat "$T/out")" "o/r#7 state=MERGED inQueue=false entry=- auto=off commit=abc"
+cp "$T/rex-status.bak" "$T/rex/rex-status"; chmod +x "$T/rex/rex-status"
+
+rexlog
+expect "usage errors exit 2" "$(rc_within 2 o/r abc)" 2
+expect "usage errors report nothing" "$(wc -c <"$T/rex.log" | tr -d ' ')" 0
 
 [ "$failed" -eq 0 ] || exit 1
 echo "all passed"
