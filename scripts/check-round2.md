@@ -16,17 +16,16 @@ the repos actually produce:
 | `test-results/**/trace.zip` | yes, Playwright trace |
 | `tmp/results.json` | **no. Nothing writes this. I invented it.** |
 
-And four real producers the hook cannot see:
+And three real producers the hook cannot see:
 
 | Producer, already on disk | Writes |
 |---|---|
-| `tests/preflight/lib/harness.mjs` | `.preflight-runs/<ts>/spine-results.json` |
 | `scripts/run-parent-p1-lighthouse.mjs` | `reports/lighthouse/parent-p1/manifest.json` |
 | `scripts/p1-parent-mounted-proof.sh` | `reports/runtime/parent-p1/fingerprints.json` |
 | backend rspec | nothing. No JSON formatter configured. |
 
 So the gate currently accepts a narrow slice of the proof this codebase already
-knows how to produce, and would reject a session that ran preflight.
+knows how to produce, and would reject a session that ran those producers.
 
 ## Predicates
 

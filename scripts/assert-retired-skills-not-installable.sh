@@ -28,6 +28,7 @@ must_not_exist=(
   "skills/dev/dogfood/SKILL.md"
   "skills/dev/preflight/SKILL.md"
   "skills/dev/no-mistakes/SKILL.md"
+  "skills/dev/test-master/SKILL.md"
 )
 
 echo "assert-retired-skills-not-installable"

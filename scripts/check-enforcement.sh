@@ -58,6 +58,15 @@ else
   fail "orchestrate not installed at ~/.agents/skills-on-demand"
 fi
 
+echo "== 7b skill catalogs name no retired skill"
+if [ -x "$SD/check-skill-routes.sh" ]; then
+  "$SD/check-skill-routes.sh" "$SD/../enforcement/config/skills-invocable.txt" \
+    "$SD/../skills/dev/workspace/references/development-environment.json" >/tmp/catalog-$$.txt 2>&1 \
+    && pass "skill catalogs name no retired skill" \
+    || fail "retired skills in catalogs: $(grep '^RETIRED' /tmp/catalog-$$.txt | awk '{print $2}' | paste -sd, -)"
+  rm -f /tmp/catalog-$$.txt
+fi
+
 echo "== 8 THV-640 evidence schema"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EV="$REPO/evals/schemas/evidence.json"

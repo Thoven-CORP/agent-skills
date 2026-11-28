@@ -7,9 +7,9 @@ selection is superseded. Keep Codex sign-in deferred.
 ## Read the inventory and release gate
 
 Read [development-environment.json](development-environment.json) before installing. Its snapshot
-contains 312 global skill folders, 283 lock entries across 26 sources, 30 project-local skill
+contains 301 global skill folders, 273 lock entries across 26 sources, 30 project-local skill
 folders, and 29 user-scoped Claude plugins. Seventeen plugins are enabled and twelve are disabled.
-The source checkout contributes 67 canonical development skills, including the new remote-check.
+The source checkout contributes 71 canonical development skills, the folders under `skills/dev`, including `run-on-mini`.
 These are dated inventory counts, not a promise that every installed folder has a known upstream.
 
 The manifest records names, source paths, hashes, plugin versions, and enabled state. It includes
@@ -85,7 +85,7 @@ Install these as part of the full manifest, not as a substitute for it:
   Interface Review, Explain Interface, Variant, and the four requested design additions.
 - Jane Street: `socratic-tutor` from [janestreet/agent_skills](https://github.com/janestreet/agent_skills).
   Instructions only. Upstream takes no PRs, so keep any adaptation as our own copy under a new name.
-- Poteto/pstack, `deslop`, `verify-this`, and review helpers: their recorded paths in `cursor/plugins`.
+- Poteto/pstack, `deslop`, `prove-claim`, and review helpers: their recorded paths in `cursor/plugins`.
   Preserve the Claude-specific pstack adapter, playbooks, principles, and referenced files.
 - Thermos: `cursor/plugins`, with `thermos`, `thermo-nuclear-review`, and
   `thermo-nuclear-code-quality-review`. Install the two named review agents too.
@@ -106,7 +106,7 @@ separately, including `poteto-agent` and both thermo review agents from `enforce
 Resolve the provenance of other custom definitions before copying them. Adapt host paths and
 supported model names. Do not copy global hook registrations to obtain an agent definition.
 
-The laptop's customized `verify-this` calls `classify` with a local schema. The upstream version
+The laptop's customized proof skill (now `prove-claim`) calls `classify` with a local schema. The upstream version
 read for this migration does not. Compare the installed customization first. Either preserve and
 provision its command/schema, or explicitly choose the reviewed upstream workflow and record that
 difference. Do not silently lose the customization or assume `classify` exists on the mini.
@@ -242,7 +242,7 @@ model-visible subset separately using the reviewed visibility procedure in the r
    keep coding agents in separate Git worktrees. Follow [run-on-mini](../../run-on-mini/SKILL.md)
    for exclusions, a stable capture, targeted execution, artifacts, and reconnect proof.
 5. Return the installed-versus-expected report, pinned revisions, pending human sign-ins, host
-   permissions, and a working remote-check example. Keep incomplete rows pending. Installing the
+   permissions, and a working run-on-mini example. Keep incomplete rows pending. Installing the
    full catalog does not prove every provider workflow or desktop tool works.
 
 ## Continue in the mini Claude session

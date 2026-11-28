@@ -46,6 +46,8 @@ orchestrate
 product-fundamentals
 prompt-generator
 publish
+qa-design
+review-change
 run-on-mini
 state-audit
 state-brief
@@ -69,7 +71,6 @@ reflect
 sol-loop
 state-machine
 takeover
-test-master
 to-tickets
 triage
 typescript-best-practices

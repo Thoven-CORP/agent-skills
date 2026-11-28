@@ -12,6 +12,15 @@
 # Usage:
 #   check-skill-routes.sh <file> [<file> ...]
 #
+# Two catalogs get a different check, because they list skills rather than
+# route to them: enforcement/config/skills-invocable.txt (one name per line)
+# and skills/dev/workspace/references/development-environment.json (each
+# skillPath). Both stayed green while they named retired skills (THV-2201).
+# A name fails when assert-retired-skills-not-installable.sh lists it as
+# retired and no SKILL.md folder of that name is in this repo. An empty
+# catalog or an empty retired list fails too, so the check cannot pass on
+# nothing. SKILLS_REPO and RETIRED_SOURCE override the repo and the list.
+#
 # Exits 1 if any destination does not resolve. It indexes global skills and
 # enabled plugins only. A project skill under a repo's .agents/skills resolves
 # for whoever works in that repo, never for a global routing table.
@@ -31,6 +40,30 @@ workflow-authoring claude-in-chrome fewer-permission-prompts dataviz"
 # rendered a 401px emoji"), and nothing in the token itself distinguishes an app
 # route from a skill. The list is short and closed, so enumerate it.
 APP_ROUTES="teacher student parent admin dev login signup onboarding"
+
+REPO="${SKILLS_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+RETIRED_SOURCE="${RETIRED_SOURCE:-$REPO/scripts/assert-retired-skills-not-installable.sh}"
+
+check_catalog() {
+  local file="$1" names retired name hits=0 count
+  if [[ "$file" == *.json ]]; then
+    names="$(jq -r '.. | objects | .skillPath? | strings' "$file" | while read -r p; do basename "$(dirname "$p")"; done | grep -vxF . | sort -u)"
+  else
+    names="$(sed 's/#.*//; s/[[:space:]]//g' "$file" | grep -v '^$' | sort -u)"
+  fi
+  retired="$([ -f "$RETIRED_SOURCE" ] && grep -oE '"skills/dev/[a-z0-9-]+/SKILL\.md"' "$RETIRED_SOURCE" | cut -d/ -f3 | sort -u)"
+  [ -n "$names" ] || { printf 'FAIL  no skill names in %s\n' "${file/#$HOME/~}"; return 1; }
+  [ -n "$retired" ] || { printf 'FAIL  no retired names read from %s\n' "${RETIRED_SOURCE/#$HOME/~}"; return 1; }
+  while read -r name; do
+    grep -qxF "$name" <<<"$retired" || continue
+    [ -n "$(find "$REPO/skills" -path "*/$name/SKILL.md" 2>/dev/null | head -1)" ] && continue
+    printf 'RETIRED %-42s %s\n' "/$name" "${file/#$HOME/~}"
+    hits=1
+  done <<<"$names"
+  count="$(wc -l <<<"$names" | tr -d ' ')"
+  [ "$hits" -eq 0 ] && printf 'ok    %-44s %s\n' "no retired skill in $count names" "${file/#$HOME/~}"
+  return "$hits"
+}
 
 index="$(mktemp)"; trap 'rm -f "$index"' EXIT
 printf '%s\n' $BUILTINS $APP_ROUTES >> "$index"
@@ -63,6 +96,9 @@ sort -u -o "$index" "$index"
 dead=0
 for file in "$@"; do
   [ -f "$file" ] || { printf 'FAIL  no such file: %s\n' "$file"; dead=1; continue; }
+  case "$(basename "$file")" in
+    skills-invocable.txt|development-environment.json) check_catalog "$file" || dead=1; continue ;;
+  esac
   while read -r name; do
     [ -n "$name" ] || continue
     if grep -qxF "$name" "$index"; then

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-10-28T23:44:35.773119+00:00",
+  "capturedAt": "2026-11-28T00:00:00+00:00",
   "purpose": "Full development-skill and user-plugin parity for the Mac mini, plus explicitly requested additions. Sanitized metadata, not an executable installer.",
   "evidencePaths": [
     "~/.agents/.skill-lock.json",
@@ -19,15 +19,16 @@
     "The authoring worktree is unpublished; use the approved published SHA, never this metadata snapshot as release approval.",
     "Native-app skills, MCP authorization, GUI permissions, plugins and referenced agent definitions require separate provisioning.",
     "Project scopes stay project scopes. Missing/unknown provenance must remain visible in the completion report.",
-    "No credentials, environment values, full settings files or third-party skill bodies are included."
+    "No credentials, environment values, full settings files or third-party skill bodies are included.",
+    "The 2026-11-28 update re-derived the canonical development list from skills/dev after the skill rename, and dropped retired skills from every list and count. Installed-folder hashes for new skills are not captured."
   ],
   "counts": {
-    "globalInstalledSkillFolders": 312,
-    "globalLockEntries": 283,
+    "globalInstalledSkillFolders": 301,
+    "globalLockEntries": 273,
     "globalLockedSourceGroups": 26,
-    "globalFoldersWithoutLock": 41,
+    "globalFoldersWithoutLock": 40,
     "globalMissingLockedFolders": 12,
-    "canonicalDevelopmentSkills": 67,
+    "canonicalDevelopmentSkills": 71,
     "userPlugins": 29,
     "enabledUserPlugins": 17,
     "disabledUserPlugins": 12,
@@ -39,14 +40,6 @@
     "source": "Thoven-CORP/agent-skills",
     "revision": "APPROVED_PUBLISHED_SHA_REQUIRED",
     "skills": [
-      {
-        "name": "andres-dev-evaluation",
-        "skillPath": "skills/andres-dev-evaluation/SKILL.md"
-      },
-      {
-        "name": "andres-mode",
-        "skillPath": "skills/andres-mode/SKILL.md"
-      },
       {
         "name": "accessibility-check",
         "skillPath": "skills/dev/accessibility-check/SKILL.md"
@@ -64,6 +57,10 @@
         "skillPath": "skills/dev/cco-audit/SKILL.md"
       },
       {
+        "name": "check-build",
+        "skillPath": "skills/dev/check-build/SKILL.md"
+      },
+      {
         "name": "class-activity",
         "skillPath": "skills/dev/class-activity/SKILL.md"
       },
@@ -74,6 +71,10 @@
       {
         "name": "create-migration",
         "skillPath": "skills/dev/create-migration/SKILL.md"
+      },
+      {
+        "name": "debug",
+        "skillPath": "skills/dev/debug/SKILL.md"
       },
       {
         "name": "delete-user-account",
@@ -96,8 +97,8 @@
         "skillPath": "skills/dev/doc-freshness/SKILL.md"
       },
       {
-        "name": "dogfood",
-        "skillPath": "skills/dev/dogfood/SKILL.md"
+        "name": "draw",
+        "skillPath": "skills/dev/draw/SKILL.md"
       },
       {
         "name": "edtech-learning-science",
@@ -136,8 +137,8 @@
         "skillPath": "skills/dev/interface-craft/SKILL.md"
       },
       {
-        "name": "investigate-thoven",
-        "skillPath": "skills/dev/investigate-thoven/SKILL.md"
+        "name": "journey-map",
+        "skillPath": "skills/dev/journey-map/SKILL.md"
       },
       {
         "name": "linear-project",
@@ -164,10 +165,6 @@
         "skillPath": "skills/dev/no-ai-slop/SKILL.md"
       },
       {
-        "name": "no-mistakes",
-        "skillPath": "skills/dev/no-mistakes/SKILL.md"
-      },
-      {
         "name": "orchestrate",
         "skillPath": "skills/dev/orchestrate/SKILL.md"
       },
@@ -176,12 +173,12 @@
         "skillPath": "skills/dev/pr-seo-pr-inbox/SKILL.md"
       },
       {
-        "name": "preflight",
-        "skillPath": "skills/dev/preflight/SKILL.md"
-      },
-      {
         "name": "product-fundamentals",
         "skillPath": "skills/dev/product-fundamentals/SKILL.md"
+      },
+      {
+        "name": "product-map",
+        "skillPath": "skills/dev/product-map/SKILL.md"
       },
       {
         "name": "product-strategy-brainstorming",
@@ -196,20 +193,20 @@
         "skillPath": "skills/dev/prompt-generator/SKILL.md"
       },
       {
+        "name": "prove-claim",
+        "skillPath": "skills/dev/prove-claim/SKILL.md"
+      },
+      {
         "name": "publish",
         "skillPath": "skills/dev/publish/SKILL.md"
       },
       {
-        "name": "qa",
-        "skillPath": "skills/dev/qa/SKILL.md"
+        "name": "qa-design",
+        "skillPath": "skills/dev/qa-design/SKILL.md"
       },
       {
-        "name": "qa-flow",
-        "skillPath": "skills/dev/qa-flow/SKILL.md"
-      },
-      {
-        "name": "remote-check",
-        "skillPath": "skills/dev/remote-check/SKILL.md"
+        "name": "qa-product",
+        "skillPath": "skills/dev/qa-product/SKILL.md"
       },
       {
         "name": "research",
@@ -220,8 +217,16 @@
         "skillPath": "skills/dev/research-orchestration/SKILL.md"
       },
       {
+        "name": "review-change",
+        "skillPath": "skills/dev/review-change/SKILL.md"
+      },
+      {
         "name": "rspec-map",
         "skillPath": "skills/dev/rspec-map/SKILL.md"
+      },
+      {
+        "name": "run-on-mini",
+        "skillPath": "skills/dev/run-on-mini/SKILL.md"
       },
       {
         "name": "safe-migrate",
@@ -236,16 +241,36 @@
         "skillPath": "skills/dev/session-memory/SKILL.md"
       },
       {
+        "name": "start-staging",
+        "skillPath": "skills/dev/start-staging/SKILL.md"
+      },
+      {
+        "name": "state-audit",
+        "skillPath": "skills/dev/state-audit/SKILL.md"
+      },
+      {
+        "name": "state-brief",
+        "skillPath": "skills/dev/state-brief/SKILL.md"
+      },
+      {
         "name": "subagent-creator",
         "skillPath": "skills/dev/subagent-creator/SKILL.md"
       },
       {
-        "name": "test-audit",
-        "skillPath": "skills/dev/test-audit/SKILL.md"
+        "name": "teach-course",
+        "skillPath": "skills/dev/teach-course/SKILL.md"
+      },
+      {
+        "name": "teardown",
+        "skillPath": "skills/dev/teardown/SKILL.md"
       },
       {
         "name": "testing-runbook-generator",
         "skillPath": "skills/dev/testing-runbook-generator/SKILL.md"
+      },
+      {
+        "name": "text-product-analysis",
+        "skillPath": "skills/dev/text-product-analysis/SKILL.md"
       },
       {
         "name": "thoven-art",
@@ -284,10 +309,6 @@
         "skillPath": "skills/dev/trace/SKILL.md"
       },
       {
-        "name": "verify",
-        "skillPath": "skills/dev/verify/SKILL.md"
-      },
-      {
         "name": "wireframe",
         "skillPath": "skills/dev/wireframe/SKILL.md"
       },
@@ -296,8 +317,12 @@
         "skillPath": "skills/dev/workspace/SKILL.md"
       },
       {
-        "name": "visual-artifacts",
-        "skillPath": "skills/visual-artifacts/SKILL.md"
+        "name": "workspace-sweep",
+        "skillPath": "skills/dev/workspace-sweep/SKILL.md"
+      },
+      {
+        "name": "write-tests",
+        "skillPath": "skills/dev/write-tests/SKILL.md"
       }
     ],
     "basedOnMainSha": "d87d4200306b71d53781dc132e0dfa2ff798f50e"
@@ -389,12 +414,6 @@
           "skillPath": "skills/sql-pro/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "fed91bc29fb2bc5bb6bf25eb46df26a4700f9c74"
-        },
-        {
-          "name": "test-master",
-          "skillPath": "skills/test-master/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "e03f049226f32b51b1a778a81fe8480f01557ae6"
         },
         {
           "name": "the-fool",
@@ -551,12 +570,6 @@
           "installedFolderHash": "82ae6314d8b298743506b424f0f9541dc571120e"
         },
         {
-          "name": "dogfood",
-          "skillPath": "skills/dev/dogfood/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "f30cc80129c43e9a9f6bf51bc87a81c1892d91e2"
-        },
-        {
           "name": "edtech-learning-science",
           "skillPath": "skills/dev/edtech-learning-science/SKILL.md",
           "installedFolderPresent": true,
@@ -629,12 +642,6 @@
           "installedFolderHash": "8c81ea5c5a3ac687368e33d9fcf4bb066f350943"
         },
         {
-          "name": "investigate-thoven",
-          "skillPath": "skills/dev/investigate-thoven/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "6251ab0c0e83a0523a63c9d8f15cc4ecb5a34aaf"
-        },
-        {
           "name": "lab",
           "skillPath": "skills/exec/lab/SKILL.md",
           "installedFolderPresent": true,
@@ -701,12 +708,6 @@
           "installedFolderHash": "01b6b7ff3662d04d861ccb8922c75f5b1e68a125"
         },
         {
-          "name": "no-mistakes",
-          "skillPath": "skills/dev/no-mistakes/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "7acfb9e0fa9a6555d5e679a798cfd595dd4f1384"
-        },
-        {
           "name": "notion-workspace-executor",
           "skillPath": "skills/exec/notion-workspace-executor/SKILL.md",
           "installedFolderPresent": true,
@@ -729,12 +730,6 @@
           "skillPath": "skills/dev/pr-seo-pr-inbox/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "72823a6c30e84ebf8eb88b50299c7502b87217ac"
-        },
-        {
-          "name": "preflight",
-          "skillPath": "skills/dev/preflight/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "5e388f8bf152f7d4da5106c17920c06d26c75eed"
         },
         {
           "name": "product-advisor",
@@ -785,18 +780,6 @@
           "installedFolderHash": "607fba933c5396797ef12924ad63c0ba66651056"
         },
         {
-          "name": "qa",
-          "skillPath": "skills/dev/qa/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "106f30c9baad60f03672d409ba9ad4df7811a482"
-        },
-        {
-          "name": "qa-flow",
-          "skillPath": "skills/dev/qa-flow/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "12d7808f9714c9bfb0f6fd7de1fa3d4dcad01abe"
-        },
-        {
           "name": "research",
           "skillPath": "skills/dev/research/SKILL.md",
           "installedFolderPresent": true,
@@ -837,12 +820,6 @@
           "skillPath": "skills/dev/subagent-creator/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "7a3ddfdf44465aa19dc0d01e2c4b7317213417c9"
-        },
-        {
-          "name": "test-audit",
-          "skillPath": "skills/dev/test-audit/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "70a4d35c84385aeb904547a179453ef6dde432ec"
         },
         {
           "name": "testing-runbook-generator",
@@ -933,12 +910,6 @@
           "skillPath": "skills/exec/vault-link/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "7d06452dbfcf5299c8e3aa65eb2ef44cbfe5f866"
-        },
-        {
-          "name": "verify",
-          "skillPath": "skills/dev/verify/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "ef892c56d593435ae2523fa1ab5de7a6787e3e3a"
         },
         {
           "name": "visual-artifacts",
@@ -1510,12 +1481,6 @@
           "installedFolderPresent": true,
           "installedFolderHash": "4e572dd70e5557f490e3991c52ea58f0dcee8936",
           "ref": "main"
-        },
-        {
-          "name": "verify-this",
-          "skillPath": "cursor-team-kit/skills/verify-this/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "11c9aa1407bc647693437c510bcf5a508244c738"
         },
         {
           "name": "weekly-review",
@@ -2246,12 +2211,6 @@
       "sourcePath": "~/.agents/skills/goal",
       "skillFileSha256": "9e4b10497711d9491a4424670560972e8ab095c25633145b1473478ac0333576",
       "status": "provenance unresolved; inspect package before migration"
-    },
-    {
-      "name": "herdr",
-      "sourcePath": "~/.agents/skills/herdr",
-      "skillFileSha256": "b16ba0d9a22adbaf259d2022cd323801f8e51d530c94cb0cd23a69069292506b",
-      "status": "outside destination setup per user instruction; do not provision its service"
     },
     {
       "name": "loop",

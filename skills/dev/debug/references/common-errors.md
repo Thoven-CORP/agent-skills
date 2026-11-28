@@ -802,14 +802,14 @@ Known error patterns for this project. Check here first when debugging.
 - **Root Cause:** A long-running `next dev` server's served HTML shell references chunk hashes that no longer exist on disk after enough recompiles/file churn — the shell and the chunk store have drifted apart. The page can never hydrate, so client-side loading states never resolve.
 - **Fix:** Restart the dev server (`Ctrl+C` → `pnpm run dev --port 3000`). Do NOT `rm -rf .next` in this repo (see DEBUGGING.md type:module/_document trap). After restart, warm-compile the routes you're about to drive (`curl` each once) so first-hit compile latency doesn't masquerade as a timeout.
 - **Prevention:** In any automated browser check, collect network 404s and check them BEFORE debugging app code — chunk 404s mean harness-environment problem, not app bug. Suspect this first whenever a previously-working route suddenly never finishes loading on a dev server that's been up for hours.
-- **Applies to:** Any long-running Next.js dev server; automated verification runs (Playwright, /preflight) driving local dev.
+- **Applies to:** Any long-running Next.js dev server; automated verification runs (Playwright, the e2e runner) driving local dev.
 - **Files:** dev server process, `.next/` (dev)
 - **Date Added:** 2026-07-17
-- **Reference:** /preflight pilot: `/student/dashboard` stuck on "Loading your dashboard…" with 404 on its `page.js`; server restart + route warming fixed it instantly. First hypothesis (component regression) was wrong — the collector output had the answer.
+- **Reference:** Browser-spec pilot: `/student/dashboard` stuck on "Loading your dashboard…" with 404 on its `page.js`; server restart + route warming fixed it instantly. First hypothesis (component regression) was wrong — the collector output had the answer.
 
 ---
 
-## Automated Browser Verification (Playwright / preflight)
+## Automated Browser Verification (Playwright / e2e)
 
 ### Error: Overlay Wait Anchored on Ambient Text (settle race)
 - **Symptom:** A Playwright script intermittently (or consistently) reports an element missing (button count 0) even though a manual probe with a longer sleep shows it present. Screenshots at the failure moment show the overlay open but its rows/actions not yet rendered.
@@ -817,19 +817,19 @@ Known error patterns for this project. Check here first when debugging.
 - **Fix:** Anchor readiness on something that only exists inside the overlay (its heading, a panel testid), then give the target selector its own bounded wait with a swallowed timeout (`waitForSelector(sel, {timeout}).catch(() => {})`) so a legitimately-absent element still becomes a clean FAIL, not a throw.
 - **Prevention:** Before waiting on any text, ask: can this string appear anywhere else on the page? Prefer testids/headings scoped to the surface under test. Never assert immediately after a text wait resolves.
 - **Applies to:** Any overlay/slide-over/modal driven by Playwright or Claude-in-Chrome; any page where fixture names echo in multiple components.
-- **Files:** `tests/preflight/*/spine.mjs`, any Playwright script
+- **Files:** any Playwright spec or script
 - **Date Added:** 2026-07-17
-- **Reference:** /preflight pilot: SANITY assert red-herring — fixture title matched the dashboard next-action card, Turn In counted 0; anchoring on "Homework & Assignments" + bounded TURN_IN wait made 6+ consecutive runs deterministic.
+- **Reference:** Browser-spec pilot: SANITY assert red-herring — fixture title matched the dashboard next-action card, Turn In counted 0; anchoring on "Homework & Assignments" + bounded TURN_IN wait made 6+ consecutive runs deterministic.
 
 ### Error: Resize-Mid-State Screenshot Artifacts (false responsive bugs)
 - **Symptom:** Responsive screenshots show clipped logos, off-canvas drawers, or truncated headers at mobile/tablet widths — but the same surface looks fine when a human opens it on a phone-sized window.
 - **Root Cause:** The harness opens a surface at desktop size, then `setViewportSize()` down to capture smaller widths. Fixed-position overlays and some navs compute their layout ON OPEN and do not fully re-layout on resize — the screenshot captures a state no real user can reach.
 - **Fix:** Before reporting any responsive Critical/Major from a resized screenshot, VERIFY by opening that exact surface in a fresh context created at the failing viewport. Real bug → reproduces fresh; artifact → renders fine. Exclude artifacts explicitly in the report (say so, don't silently drop).
 - **Prevention:** Treat resize-sweep screenshots as a cheap first pass, never as evidence on their own. Document the tradeoff in the harness header so copies inherit the warning.
-- **Applies to:** Any screenshot-gallery pipeline that resizes mid-state (preflight checkpoints, visual regression sweeps); fixed/absolute-positioned overlays especially.
-- **Files:** `tests/preflight/lib/harness.mjs` (`checkpoint()`), any visual-testing harness
+- **Applies to:** Any screenshot-gallery pipeline that resizes mid-state (checkpoint sweeps, visual regression sweeps); fixed/absolute-positioned overlays especially.
+- **Files:** any visual-testing harness
 - **Date Added:** 2026-07-17
-- **Reference:** /preflight pilot: 390px logo-sliver was a resize artifact (fresh-at-390 rendered fine) — but the 390 Add Homework drawer clip and 768 tab clip both REPRODUCED fresh, i.e. the verification step separates real from fake instead of discarding either.
+- **Reference:** Browser-spec pilot: 390px logo-sliver was a resize artifact (fresh-at-390 rendered fine) — but the 390 Add Homework drawer clip and 768 tab clip both REPRODUCED fresh, i.e. the verification step separates real from fake instead of discarding either.
 
 ### Error: Two-Clock Test Rot — Frozen App Clock vs Real External Clock
 - **Symptom:** A previously-green spec starts failing on a specific calendar date with a DB constraint violation (e.g. `check_proposed_date_not_past`) or an external-system rejection, blocking every commit via pre-commit hooks. Nothing in the diff touches that spec.
