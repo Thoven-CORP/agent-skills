@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# rex-status STATE [--id ID] [--app APP] [--kind KIND] [--title TEXT] [--msg TEXT]
+# Reports a script's state to Rex as an OSC 7501 program-status record, written to the tty
+# (never stdout). STATE is idle, working, done, blocked, error or clear. --kind (permission,
+# question, auth) goes with blocked only. Each report replaces its record, so repeat --app
+# and --title on every call. Exit 2 on a bad call, checked first so it fails the same inside
+# and outside Rex. Exit 0 and no output when REX_BLOCK is unset or the tty cannot be opened.
+set -uo pipefail
+usage() { echo "usage: rex-status STATE [--id ID] [--app APP] [--kind KIND] [--title TEXT] [--msg TEXT]" >&2; exit 2; }
+die() { echo "rex-status: $1" >&2; exit 2; }
+
+[ $# -ge 1 ] || usage
+state="$1"; shift
+case "$state" in idle | working | done | blocked | error | clear) ;; *) die "unknown state: $state" ;; esac
+
+have_id=0 have_app=0 have_kind=0 have_title=0 have_msg=0
+id="" app="" kind="" title="" msg=""
+while [ $# -gt 0 ]; do
+  [ $# -ge 2 ] || die "$1 needs a value"
+  case "$1" in
+    --id) have_id=1; id="$2" ;;
+    --app) have_app=1; app="$2" ;;
+    --kind) have_kind=1; kind="$2" ;;
+    --title) have_title=1; title="$2" ;;
+    --msg) have_msg=1; msg="$2" ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift 2
+done
+
+seg='[A-Za-z0-9_.+-]{1,32}'
+if [ "$have_id" = 1 ]; then
+  [[ "$id" =~ ^$seg(/$seg){0,7}$ ]] && [ "${#id}" -le 128 ] || die "bad id: $id"
+fi
+if [ "$have_app" = 1 ]; then
+  [[ "$app" =~ ^$seg$ ]] || die "bad app: $app"
+fi
+if [ "$have_kind" = 1 ]; then
+  [ "$state" = blocked ] || die "--kind applies to blocked only"
+  case "$kind" in permission | question | auth) ;; *) die "bad kind: $kind" ;; esac
+fi
+
+# A control character is anything in [:cntrl:] (C0 and DEL) or a UTF-8 C1 (0xC2 0x80-0x9F).
+has_control() {
+  local c1
+  c1=$(printf '\xc2')
+  case "$1" in *[[:cntrl:]]*) return 0 ;; esac
+  LC_ALL=C bash -c '[[ "$1" == *"$2"[$'"'"'\x80'"'"'-$'"'"'\x9f'"'"']* ]]' _ "$1" "$c1"
+}
+if [ "$have_title" = 1 ]; then has_control "$title" && die "control character in --title"; fi
+if [ "$have_msg" = 1 ]; then has_control "$msg" && die "control character in --msg"; fi
+
+[ -n "${REX_BLOCK:-}" ] || exit 0
+
+b64() { printf %s "$1" | base64 | tr -d '\n'; }
+body="state=$state"
+[ "$have_id" = 1 ] && body="$body:id=$id"
+[ "$have_app" = 1 ] && body="$body:app=$app"
+[ "$have_kind" = 1 ] && body="$body:kind=$kind"
+[ "$have_title" = 1 ] && body="$body:title=$(b64 "$title")"
+[ "$have_msg" = 1 ] && body="$body:msg=$(b64 "$msg")"
+
+# One printf, so the report is a single write. A tty that cannot be opened is a silent no-op.
+bs=$'\\'
+{ printf '\033]7501;%s\033%s' "$body" "$bs" >>"${REX_STATUS_TTY:-/dev/tty}"; } 2>/dev/null
+exit 0

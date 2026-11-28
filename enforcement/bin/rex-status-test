@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Runs rex-status against a plain file standing in for the tty; never opens the real /dev/tty.
+# REX_STATUS_BIN points the test at another copy of the script (the mutation check uses it).
+set -uo pipefail
+TOOL="${REX_STATUS_BIN:-$(cd "$(dirname "$0")" && pwd)/rex-status}"
+T=$(mktemp -d /tmp/rex-status-test.XXXXXX) || exit 1
+case "$T" in /tmp/rex-status-test.*) ;; *) exit 1 ;; esac
+trap 'rm -rf "$T"' EXIT
+failed=0
+bs=$'\\'
+expect() { if [ "$2" = "$3" ]; then printf 'PASS %s\n' "$1"; else printf 'FAIL %s: got %s (want %s)\n' "$1" "$2" "$3"; failed=1; fi; }
+
+# run <args...>: sets rc (exit code), out (stdout) and wrote (bytes written to the fake tty).
+run() {
+  : >"$T/tty"
+  out=$(REX_STATUS_TTY="$T/tty" REX_BLOCK=block:x "$TOOL" "$@" 2>/dev/null); rc=$?
+  wrote=$(wc -c <"$T/tty" | tr -d ' ')
+}
+# tty_is <report body>: the fake tty holds exactly ESC ] 7501 ; body ESC \ and nothing else.
+tty_is() {
+  printf '\033]7501;%s\033%s' "$1" "$bs" >"$T/want"
+  if cmp -s "$T/want" "$T/tty"; then echo yes; else echo no; fi
+}
+
+run
+expect "no arguments are refused" "$rc" 2
+expect "no arguments write nothing" "$wrote" 0
+
+run working --id t/1 --app test --title Title
+expect "working with id, app, title exits 0" "$rc" 0
+expect "working with id, app, title writes the exact bytes" \
+  "$(tty_is 'state=working:id=t/1:app=test:title=VGl0bGU=')" yes
+expect "nothing goes to stdout" "${#out}" 0
+
+run 'done' --msg 'All 12 passed'
+expect "msg is base64 after state" "$(tty_is 'state=done:msg=QWxsIDEyIHBhc3NlZA==')" yes
+
+run blocked --kind permission --app test --msg Approve
+expect "blocked with kind writes kind before the free text" \
+  "$(tty_is 'state=blocked:app=test:kind=permission:msg=QXBwcm92ZQ==')" yes
+
+run clear --id t/1
+expect "clear writes state and id only" "$(tty_is 'state=clear:id=t/1')" yes
+
+run working --title 'Zürich ✓'
+b64=$(tr -d '\033' <"$T/tty" | sed "s/.*title=//; s/[$bs]\$//")
+expect "non-ASCII title encodes and decodes back" "$(printf %s "$b64" | base64 -d 2>/dev/null)" 'Zürich ✓'
+
+run working --title 'a
+b'
+expect "newline in title is refused" "$rc" 2
+expect "newline in title writes nothing" "$wrote" 0
+run working --msg "$(printf 'a\tb')"
+expect "tab in msg is refused" "$rc" 2
+run working --msg "$(printf 'a\xc2\x85b')"
+expect "C1 control in msg is refused" "$rc" 2
+run working --msg "$(printf 'caf\xc3\xa9 \xe2\x9c\x93')"
+expect "accented and check-mark text is accepted" "$rc" 0
+
+run working --id 'a b'
+expect "id with a space is refused" "$rc" 2
+run working --id ''
+expect "empty id is refused" "$rc" 2
+run working --id "$(printf 'x%.0s' $(seq 33))"
+expect "33-character id segment is refused" "$rc" 2
+run working --id "$(printf 'x%.0s' $(seq 32))"
+expect "32-character id segment is accepted" "$rc" 0
+run working --id a/b/c/d/e/f/g/h/i
+expect "nine id levels are refused" "$rc" 2
+run working --id a//b
+expect "empty id segment is refused" "$rc" 2
+run working --app 'a:b'
+expect "app outside the value set is refused" "$rc" 2
+
+run bogus
+expect "unknown state is refused" "$rc" 2
+expect "unknown state writes nothing" "$wrote" 0
+run working --kind permission
+expect "kind with a state other than blocked is refused" "$rc" 2
+run blocked --kind sneeze
+expect "unknown kind is refused" "$rc" 2
+run working --title
+expect "an option with no value is refused" "$rc" 2
+run working --nope x
+expect "an unknown option is refused" "$rc" 2
+
+# A bad call fails the same outside Rex, before the no-op checks.
+out=$(env -u REX_BLOCK REX_STATUS_TTY="$T/tty" "$TOOL" bogus 2>/dev/null); rc=$?
+expect "bad call outside Rex is still refused" "$rc" 2
+out=$(env -u REX_BLOCK REX_STATUS_TTY="$T/tty" "$TOOL" 2>/dev/null); rc=$?
+expect "no arguments outside Rex is still refused" "$rc" 2
+
+: >"$T/tty"
+out=$(env -u REX_BLOCK REX_STATUS_TTY="$T/tty" "$TOOL" working --app test 2>&1); rc=$?
+expect "REX_BLOCK unset is a silent no-op, exit 0" "$rc" 0
+expect "REX_BLOCK unset prints nothing" "${#out}" 0
+expect "REX_BLOCK unset writes nothing to the tty" "$(wc -c <"$T/tty" | tr -d ' ')" 0
+
+out=$(REX_STATUS_TTY=/nonexistent/x REX_BLOCK=block:x "$TOOL" working --app test 2>&1); rc=$?
+expect "no tty is a silent no-op, exit 0" "$rc" 0
+expect "no tty prints nothing" "${#out}" 0
+
+[ "$failed" -eq 0 ] || exit 1
