@@ -58,8 +58,8 @@ done
 block1=$(rex block ls -s "$S1" -q | head -1); tail1=${block1: -6}
 
 # Watcher A has no --notify; watcher B has it. Both listen to S1 only.
-PATH="$T/bin-a:$PATH" watch --session "$S1" --for 20s --log "$T/log-a" 2>"$T/err-a" & pid_a=$!
-PATH="$T/bin-b:$PATH" watch --session "$S1" --for 20s --notify --log "$T/log-b" 2>"$T/err-b" & pid_b=$!
+PATH="$T/bin-a:$PATH" watch --session "$S1" --for 40s --log "$T/log-a" 2>"$T/err-a" & pid_a=$!
+PATH="$T/bin-b:$PATH" watch --session "$S1" --for 40s --notify --log "$T/log-b" 2>"$T/err-b" & pid_b=$!
 wait_for 10 listening "$T/err-a"; ready_a=$?
 wait_for 10 listening "$T/err-b"; ready_b=$?
 if [ "$ready_a$ready_b" != 00 ]; then echo "FAIL watchers did not start"; cat "$T/err-a" "$T/err-b"; exit 1; fi
@@ -104,7 +104,7 @@ expect "--notify calls osascript for turn-ended and blocked only" "$(lines "$T/o
 
 # A watcher whose session is killed logs watcher-stopped and exits 1.
 watch --session "$S3" --for 20s --log "$T/log-c" 2>"$T/err-c" & pid_c=$!
-wait_for 10 listening "$T/err-c" || echo "FAIL watcher C did not start"
+wait_for 10 listening "$T/err-c" || { echo "FAIL watcher C did not start"; failed=1; }
 rex kill "$S3" >/dev/null 2>&1
 wait "$pid_c"; rc=$?
 expect "a killed session ends the watcher with exit 1" "$rc" 1
