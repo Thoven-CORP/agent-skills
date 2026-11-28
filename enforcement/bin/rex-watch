@@ -45,7 +45,8 @@ fi
 mkdir -p "$(dirname "$log")" || die "cannot create the log directory"
 
 command -v rex >/dev/null 2>&1 || die "rex is not on PATH"
-lua="$(cd "$(dirname "$0")/../lua" && pwd)/rex-watch.lua"
+lua_dir="$(cd "$(dirname "$0")/../lua" 2>/dev/null && pwd)" || { echo "rex-watch: cannot find the lua directory next to this script" >&2; exit 1; }
+lua="$lua_dir/rex-watch.lua"
 
 args=("do" "$lua")
 [ "$have_session" = 1 ] && args+=(-s "$session")
