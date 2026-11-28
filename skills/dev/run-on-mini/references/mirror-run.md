@@ -18,9 +18,9 @@ Resolve the frontend and backend pair the task names, never whichever tree is cu
 
 ```bash
 mutagen sync flush <session>...
-ssh <host> 'thoven/bin/remote-check --label <name> --in frontend|backend --meta branch=<b> --meta head=<sha> -- <command>'
+mini-run -- thoven/bin/remote-check --label <name> --in frontend|backend --meta branch=<b> --meta head=<sha> -- <command>
 mutagen sync flush <session>...
-ssh <host> 'thoven/bin/remote-check --verify <run dir>'
+mini-run -- thoven/bin/remote-check --verify <run dir>
 ```
 
 Run it in the background and wait as SKILL.md, "Wait for a mini run", says. `--verify` prints STABLE when no laptop edit arrived mid-capture; CHANGED (exit 90) means rerun on a stable capture. Exit 91 is a missing mirror, 92 a failed dependency install. The run uses mini-local env, an isolated test database and unique ports, never production data.

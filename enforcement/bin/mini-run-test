@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Exercises mini-run with rex and ssh stubbed. Each case sets what the stubs do and checks the route,
+# the exit code, and whether the throwaway session was killed.
+set -uo pipefail
+
+TOOL="$(cd "$(dirname "$0")" && pwd)/mini-run"
+T=$(mktemp -d /tmp/mini-run-test.XXXXXX) || exit 1
+case "$T" in /tmp/mini-run-test.*) ;; *) exit 1 ;; esac
+trap 'rm -rf "$T"' EXIT
+
+failures=0
+pass() { printf 'PASS %s\n' "$1"; }
+fail() { printf 'FAIL %s: %s\n' "$1" "$2"; failures=$((failures + 1)); }
+expect_rc() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "exit $2, want $3"; fi; }
+has() { if grep -qF -- "$3" "$2"; then pass "$1"; else fail "$1" "'$3' not in $(basename "$2")"; fi; }
+absent() { if [ -e "$1" ]; then fail "$2" "$(basename "$1") exists"; else pass "$2"; fi; }
+
+# Stub rex: logs argv, skips the global flags, then answers per FAKE_* variables.
+mkdir -p "$T/shim" "$T/nobin"
+cat > "$T/shim/rex" <<SH
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$T/rex.calls"
+while [ "\$#" -gt 0 ]; do case "\$1" in -S | --timeout) shift 2 ;; *) break ;; esac; done
+case "\$1" in
+  whoami) [ "\${FAKE_WHOAMI:-ok}" = ok ] ;;
+  new) [ "\${FAKE_NEW:-ok}" = ok ] ;;
+  run) [ "\${FAKE_RUN:-ok}" = nostart ] && exit 4
+       echo '{"block_ids":["block:b1"]}'; exit "\${FAKE_RC:-0}" ;;
+  capture) echo captured-output ;;
+  kill) : ;;
+esac
+SH
+cat > "$T/nobin/ssh" <<SH
+#!/usr/bin/env bash
+printf '%s\n' "\$@" > "$T/ssh.args"
+echo ssh-output
+exit "\${FAKE_SSH_RC:-0}"
+SH
+cp "$T/nobin/ssh" "$T/shim/ssh"
+chmod +x "$T/shim/rex" "$T/shim/ssh" "$T/nobin/ssh"
+
+REX_P="$T/rex.json"; SSH_P="$T/ssh.json"
+printf '{ "role": "laptop", "heavyHost": "mini-alias", "rexHost": "mini.example.ts.net" }\n' > "$REX_P"
+printf '{ "role": "laptop", "heavyHost": "mini-alias" }\n' > "$SSH_P"
+printf '{ "role": "laptop", "rexHost": "mini.example.ts.net" }\n' > "$T/nohost.json"
+
+# run PROFILE [VAR=val...] -- ARGS: runs the tool under the shim PATH; stdout and stderr land in $T/out.
+run() {
+  local prof="$1"; shift
+  rm -f "$T/rex.calls" "$T/ssh.args"
+  local envs=(); while [ "$1" != -- ]; do envs+=("$1"); shift; done; shift
+  env ${envs[@]+"${envs[@]}"} PATH="$T/shim:$PATH" MINI_RUN_PROFILE="$prof" "$TOOL" -- "$@" > "$T/out" 2>&1
+  rc=$?
+}
+
+run "$REX_P" --; expect_rc "no command is refused" "$rc" 2
+run "$T/missing.json" -- echo hi; expect_rc "missing profile is refused" "$rc" 2
+run "$T/nohost.json" -- echo hi; expect_rc "profile without heavyHost is refused" "$rc" 2
+absent "$T/rex.calls" "refusals never call rex"
+absent "$T/ssh.args" "refusals never call ssh"
+
+run "$REX_P" -- thoven/bin/remote-check --verify r1
+expect_rc "rex route returns exit 0" "$rc" 0
+has "rex route is named" "$T/out" "route=rex"
+has "rex output comes back" "$T/out" "captured-output"
+has "rex route kills its session" "$T/rex.calls" "kill mini-run-"
+has "rex route runs the args" "$T/rex.calls" "remote-check --verify r1"
+has "rex capture unwraps" "$T/rex.calls" "--unwrap"
+absent "$T/ssh.args" "rex route does not touch ssh"
+
+run "$REX_P" FAKE_RC=7 -- false
+expect_rc "rex route returns the command's exit code" "$rc" 7
+has "failed command still kills the session" "$T/rex.calls" "kill mini-run-"
+absent "$T/ssh.args" "a started command is never rerun over ssh"
+
+run "$REX_P" FAKE_WHOAMI=bad -- echo hi
+has "unanswered rexHost falls back" "$T/out" "route=ssh"
+has "fallback output comes back" "$T/out" "ssh-output"
+run "$REX_P" FAKE_NEW=bad -- echo hi
+has "failed session create falls back" "$T/out" "falling back to ssh"
+run "$REX_P" FAKE_RUN=nostart -- echo hi
+has "run that never started falls back" "$T/out" "falling back to ssh"
+has "fallback after a failed start still kills the session" "$T/rex.calls" "kill mini-run-"
+
+run "$SSH_P" -- echo hi
+has "no rexHost uses ssh" "$T/out" "route=ssh host=mini-alias"
+absent "$T/rex.calls" "no rexHost never calls rex"
+run "$SSH_P" FAKE_SSH_RC=9 -- echo hi
+expect_rc "ssh route returns the command's exit code" "$rc" 9
+
+rm -f "$T/rex.calls" "$T/ssh.args"
+env PATH="$T/shim:$PATH" MINI_RUN_PROFILE="$REX_P" "$TOOL" --ssh -- echo hi > "$T/out" 2>&1
+has "--ssh skips rex" "$T/out" "route=ssh"
+absent "$T/rex.calls" "--ssh never calls rex"
+
+env PATH="$T/nobin:/usr/bin:/bin" MINI_RUN_PROFILE="$REX_P" "$TOOL" -- echo hi > "$T/out" 2>&1
+has "rex absent falls back" "$T/out" "route=ssh"
+
+if [ "$failures" -gt 0 ]; then printf '%s failed\n' "$failures"; exit 1; fi
+printf 'all passed\n'

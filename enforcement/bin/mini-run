@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Runs one command on the Mac mini from the laptop and exits with the command's exit code. The route
+# is Rex when the laptop's host profile names a rexHost that answers, else ssh to heavyHost. Output
+# goes to stdout and the route to stderr. Once the command has started it never reruns on the other
+# route, so a failed command is never run twice.
+set -uo pipefail
+
+usage() {
+  cat <<'USAGE'
+usage: mini-run [--ssh] -- COMMAND [ARG...]
+
+  Runs COMMAND from the mini's home directory and exits with its exit code.
+  --ssh   skip Rex and use ssh to heavyHost.
+
+  The laptop profile (~/.config/thoven/host.json, env MINI_RUN_PROFILE) names two hosts:
+    heavyHost   the ssh alias of the mini (required)
+    rexHost     the host label that `rex hosts` prints, not the ssh alias (optional)
+  Rex route: a throwaway session on the mini holds one block that runs COMMAND with --wait, which
+  returns the command's exit code. The screen and scrollback come back with `rex capture`, and the
+  session is killed on exit. A command that writes a long log keeps it on the mini. Falls back to
+  ssh when rex is absent, the rexHost does not answer, or Rex fails before the command starts.
+  Exit codes: the command's own, 2 usage or profile problem.
+USAGE
+}
+
+say() { printf 'mini-run: %s\n' "$*" >&2; }
+
+force_ssh=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --ssh) force_ssh=1; shift ;;
+    -h | --help) usage; exit 0 ;;
+    --) shift; break ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+[ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
+
+profile="${MINI_RUN_PROFILE:-$HOME/.config/thoven/host.json}"
+[ -f "$profile" ] || { say "$profile is missing"; exit 2; }
+ssh_host="$(jq -r '.heavyHost? // "" | strings' "$profile" 2>/dev/null)" || ssh_host=""
+rex_host="$(jq -r '.rexHost? // "" | strings' "$profile" 2>/dev/null)" || rex_host=""
+[ -n "$ssh_host" ] || { say "$profile has no heavyHost; only a laptop profile runs this"; exit 2; }
+
+run_ssh() {
+  say "route=ssh host=$ssh_host"
+  # shellcheck disable=SC2029 # the command is quoted here on purpose and runs on the mini
+  ssh "$ssh_host" "$(printf '%q ' "$@")"
+}
+
+session=""
+started=0
+cleanup() { [ -z "$session" ] || rex -S "$rex_host" --timeout 10s kill "$session" >/dev/null 2>&1; }
+trap cleanup EXIT
+
+run_rex() {
+  local out blk rc
+  session="mini-run-$$-$(date +%s)"
+  rex -S "$rex_host" --timeout 10s new "$session" >/dev/null 2>&1 || return 1
+  # --wait writes the creation result, then waits and returns the command's exit code. That result
+  # on stdout is the proof the command started; --timeout does not bound the wait.
+  # shellcheck disable=SC2016 # the mini's shell expands $HOME and "$@", not this one
+  out="$(rex -S "$rex_host" --timeout 10s run -s "$session" --wait --keep-open --focus=false --json -- \
+    sh -c 'cd "$HOME" && exec "$@"' sh "$@" 2>/dev/null)"
+  rc=$?
+  blk="$(printf '%s' "$out" | jq -r '.block_ids[0]? // empty' 2>/dev/null)"
+  [ -n "$blk" ] || return 1
+  started=1
+  rex -S "$rex_host" --timeout 10s capture -b "$blk" --unwrap --trim 2>/dev/null
+  return "$rc"
+}
+
+if [ "$force_ssh" = 0 ] && [ -n "$rex_host" ] && command -v rex >/dev/null 2>&1 \
+  && rex -S "$rex_host" --timeout 5s whoami >/dev/null 2>&1; then
+  say "route=rex host=$rex_host"
+  run_rex "$@"; rc=$?
+  [ "$started" = 1 ] && exit "$rc"
+  say "rex failed before the command started; falling back to ssh"
+fi
+run_ssh "$@"

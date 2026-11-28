@@ -27,6 +27,12 @@ From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/en
 
 **Done when:** the block is in your report, with each FAIL row fixed or raised by name.
 
+## Run a command on the mini
+
+`~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. `--help` has the rest.
+
+**Done when:** the exit code and the `route=` line are in your notes.
+
 ## Wait for a mini run
 
 A mini run outlasts one foreground call, and a bare `sleep N` is blocked. Start it in the background writing a laptop log that ends in a marker, then wait on the marker with one Monitor loop whose `timeout_ms` is the run's budget:
@@ -37,7 +43,7 @@ log=<scratch dir>/<run>.log
 until grep -q '^RUN_END' "$log"; do sleep 5; done; tail -n 40 "$log"     # Monitor
 ```
 
-Wrap an `ssh <host> 'thoven/bin/remote-check …'` call the same way. macOS has no `timeout`, so `timeout_ms` is the bound.
+Wrap a `mini-run -- thoven/bin/remote-check …` call the same way. macOS has no `timeout`, so `timeout_ms` is the bound.
 
 **Done when:** `RUN_END` is in the log and you have read its exit code and the run's last lines.
 

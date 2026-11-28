@@ -5,6 +5,14 @@ New entries go on top. Keep each one to: what happened, why, what changed.
 
 ---
 
+## 2026-11-28 — reach the mini over Rex when it answers
+
+> manual · 2026-11-28 · rex-upgrade plan · tooling · applied · seen 1
+
+**What happened.** Every mini call went over ssh, and a long run needed a background log and a Monitor loop to learn its exit code.
+**Why.** Rex `run --wait` returns the command's exit code. A preview.25 laptop drove the preview.20 mini with it, and `--timeout` did not bound the wait (a 41 s run finished under `--timeout 10s`).
+**What changed.** New `mini-run` with a stubbed test: Rex when `rexHost` answers, ssh otherwise, and never a rerun once the command started. "Run a command on the mini" points at it, and mirror-run step 3 calls it. `remote-verify` keeps its own ssh bundle.
+
 ## 2026-11-23 — wait on a mini run with a background log and a Monitor loop
 
 > reflect · 2026-11-23 · e2006d67 · skill-gap · applied · seen 25
