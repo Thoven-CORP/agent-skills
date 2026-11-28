@@ -25,7 +25,7 @@ ASK       Only when blocked on what only main or Andres can answer. With SendMes
 REPORT    Your final message, once the whole dispatch is built or you are blocked:
   Status    DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED, then THV-<<id>> and one line
   Eval      one row per exit criterion: met or not, with its measurement (command, host and
-            result line; file:line; capture path)
+            result line, or file:line; a capture only when the criterion names one)
   Checks    each command standing.md names, with its result line and the SHA it ran at
   Commits   SHAs and git diff --stat against base
   Rulings   what you decided that the ticket did not, and why

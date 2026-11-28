@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-28 — builders set up once, write no run files and leave wide suites to landing
+
+> THV-2193 reconcile · 2026-11-28 · broken-rule · applied · seen 3
+
+**What happened.** The THV-2193 diagnosis traced three costs to builder steps. First, a mini run took 8 to 15 minutes, mostly reseeding and a cold dev server, and the commit waited on it. Second, one build wrote 495 markdown files, so nobody trusted any single record and everything got verified again. Third, standing.md still told builders to rerun `bin/verify` mid-build. The THV-2198 rewrite fixed the verifier pane, the per-task eval and the sorted fix round, but not these three.
+**Why.** The rewrite changed main's half of dispatch (review.md). standing.md and brief.md kept the evidence-folder and capture-per-criterion lines, and the bin/verify rerun.
+**What changed.** standing.md: set up once per build and never wait on a mini run to commit. Builders run no `bin/verify` or whole suite. Results go in the REPORT and no run files are written. brief.md: the Eval row asks for a capture only when the criterion names one. The run log that replaces report files is THV-2217.
+
+---
+
 ## 2026-11-23 — minor findings join the fix round; Noticed lines are sorted, not filed
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1

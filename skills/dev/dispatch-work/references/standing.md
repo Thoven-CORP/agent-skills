@@ -14,17 +14,22 @@ it does not say.
   `api-types:check` and `contract-check`, and `pnpm run knip` when exports or files change. Heavy
   runs go to the mini (`run-on-mini`). Wider suites run when the branch lands.
 - Tests run one file per run, one process at a time, no watch mode. A load gate exit 75 means the
-  wait ran out: rerun once, then ask main.
+  wait ran out: wait once more, then ask main.
+- Set up once per build: one dev server and one seeded database, started when first needed and
+  reused until the build ends. Cold setup was most of a mini run's 8 to 15 minutes (THV-2193).
+  Commit and keep building while a mini run works; a commit never waits on one.
 - Read by section: `rg -n` finds the spot, then read that line range. Route big logs and wide
   reads through a subagent and keep its summary.
 - Before any capture, temporary checkout, install or build, read
   [check-build: disk budget](../../check-build/references/disk-budget.md).
-- When `bin/verify` comes back BLOCKED only because `origin/main` moved, merge main once and rerun
-  once. If main moves again, report the block with every row and the base SHA you merged.
-- Dev server: it runs for the capture and stops after it, on your own port. Delete your `.next-*`
+- You do not run `bin/verify` or a whole suite. Those run once, when the branch lands
+  (`check-build`, "When the branch lands").
+- Dev server: on your own port, started once and stopped when the build ends. Delete your `.next-*`
   folder when you stop, and leave uncommitted the tsconfig.json include `next dev` adds.
-- Evidence: outside the repo you write only `~/.thoven-artifacts/THV-<id>/evidence/` (logs and
-  captures; overwrite your earlier run of a check).
+- Results go in your REPORT as command, host and result line. Write no notes, briefs, state or
+  log files. A capture is saved only when an exit criterion names one, as one file under
+  `~/.thoven-artifacts/THV-<id>/evidence/`, overwritten on each run. One build left 495 files and
+  lost its source of truth (THV-2193).
 - A user-facing change is walked as its users with `qa-product`
   ([walk.md](../../qa-product/references/walk.md)) when its exit criteria ask for it.
 - Skills: [skills.md](skills.md) names the moment each Thoven skill fires. Load each one there.
