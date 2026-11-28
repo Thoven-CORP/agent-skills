@@ -90,10 +90,11 @@ comment for the listed issues, the Rex ping log for the wait panes, and named-pa
 against the watermark SHAs.
 
 `wait_panes` holds 6-character block tails, because the log stores the last 6
-characters of the block id. A log line is tab-separated: epoch, event, block
-tail, id, state, app, title. Events are `turn-ended`, `blocked`, `done`,
-`error`, `removed` and `watcher-stopped`. `watcher-stopped` has no block, and
-means the watch ended early, so liveness after it is unknown.
+characters of the block id. Each log line is tab-separated. Its fields are
+epoch, event, block tail, id, state, app and title. Events are `turn-ended`,
+`blocked`, `done`, `error`, `removed` and `watcher-stopped`.
+`watcher-stopped` has no block, and means the watch ended early, so liveness
+after it is unknown.
 
 A builder citing a file or ADR outside that list is `HALLUCINATION`. The
 watcher does not fetch more docs, and does not open workspace or
@@ -125,7 +126,7 @@ status: quiet | landed | drifted | hallucinated | stuck | recap
 kind: design_check | build_landed | plan_landed | files | req_gap | stuck | quiet_recap
 issue: ISSUE-… or none
 linear: In Progress | In Review | Merged | Done | Todo | …
-pane: Rex block id or none
+pane: last 6 characters of the Rex block id, or none
 files: named paths only
 quotes: ledger rows touched (verbatim)
 verdict: PASS | DRIFT | HALLUCINATION
@@ -167,15 +168,19 @@ fired).
 From Meta, after the layout matches WORKFLOW §8. Skip this section when
 `rearm` is `stopped` unless Andres says to arm again.
 
-1. Write or refresh the lane watermark. `rearm` starts as `heartbeat-only` for
-   observe-while-he-works, or `one-task` when waiting on a single pane to land.
+1. Write or refresh the lane watermark, and set `rex_since` to the current
+   epoch seconds (`date +%s`) on every arm, in Rex or not. `rearm` starts as
+   `heartbeat-only` for observe-while-he-works, or `one-task` when waiting on a
+   single pane to land.
 2. Launch one cheap background Task only when a pane wait is worth a cycle.
    Otherwise heartbeat-only.
 3. Start the local loop at the interval on the watermark (default 1800s).
    Sentinel `AGENT_LOOP_TICK_<lane>_monitor`.
 4. Only when `REX_BLOCK` is set, start the Rex watcher in the background with
-   `rex-watch --session <S> &` and record its pid. Set `rex_since` to now.
-   Outside Rex, skip this step and the plain path is unchanged.
+   `~/thoven/agent-skills/enforcement/bin/rex-watch --session <S> &` and record
+   its pid. `<S>` is this pane's session, from
+   `rex whoami --json | jq -r .session_id`. Outside Rex, skip this step and the
+   plain path is unchanged.
 
 Re-arm a Task only when the kill switch did not fire. Record Task id, loop
 pid and watcher pid on the watermark.

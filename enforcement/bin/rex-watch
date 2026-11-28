@@ -6,6 +6,7 @@
 # turn ends and blocks. Without --session it watches the session this pane is in, and refuses
 # to run outside Rex. --all is refused. Exit 2 on a bad call. Exit 0 when --for runs out; any
 # other end of rex do (a killed session, a server restart) logs watcher-stopped and exits 1.
+# Exit 1 also when the lua directory next to this script is missing.
 set -uo pipefail
 usage() { echo "usage: rex-watch [--session S] [--for DURATION] [--notify] [--log FILE]" >&2; exit 2; }
 die() { echo "rex-watch: $1" >&2; exit 2; }
