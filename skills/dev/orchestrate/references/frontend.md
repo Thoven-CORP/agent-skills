@@ -7,11 +7,10 @@ destinations here, including `expert-team`. A name without the slash is prose,
 not a destination.
 
 The eight `gsap-*` skills are a special case worth knowing. They exist, with
-`SKILL.md` files, only under a
-frontend worktree's `.agents/skills/`. Devin and Claude resolve project skills relative to the working directory, so they are
-reachable inside a worktree that has them and nowhere else. A global table cannot name
-them. For scroll-scrubbed or pinned motion outside it, `/motion` picks the
-layer.
+`SKILL.md` files, only in a frontend checkout's `.agents/skills/`. Devin and
+Claude resolve project skills relative to the working directory, so they are
+reachable only inside such a checkout, and a global table cannot name them.
+Outside one, `/motion` picks the layer for scroll-scrubbed or pinned motion.
 
 This file carries **when to reach for a skill**, which looking cannot tell you.
 It does not carry what each skill does. The skill's own description does that,
