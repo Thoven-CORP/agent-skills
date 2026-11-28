@@ -11,7 +11,7 @@ Project brief, relevant document bodies, issues/milestones and latest Update. Mi
 project folders or state files do not block orientation.
 
 Resolve the Project from the named issue, session or current workspace. Rex, SSH and local
-sessions are valid; herdr is optional. A conflicting label is a finding to resolve, not permission
+sessions are valid; Rex pane status is optional. A conflicting label is a finding to resolve, not permission
 to switch projects. Report the product surface, what changed, current work and the next decision
 that is actually needed. Do not require a question when the next authorized action is clear.
 

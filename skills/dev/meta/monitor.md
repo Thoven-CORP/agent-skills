@@ -54,7 +54,7 @@ Higher wins. Meta repairs the lower one, after go.
 1. Ledger files (what to build). Ticket bodies **point** (location stamp). They
    do not restate the spec.
 2. Linear (lifecycle: In Progress / In Review / Merged / Done). Done is in `main`.
-3. herdr (liveness). `working` is not shipped.
+3. Rex pane status (liveness), from `~/.local/state/thoven/rex-watch/pings.log`. `working` is not shipped.
 4. Named-path git (what landed). Stage the paths you wrote.
 
 `STATE.md` Now and Log are Meta's digest of the four above. Writing them is a
@@ -83,7 +83,7 @@ do_not_prompt_panes: true unless Andres just approved a paste
 only if new evidence exists, then exits. Arm again when Andres says to.
 
 The watcher reads `closed_read_list` plus the watermark, Linear status+last
-comment for the listed issues, herdr for the wait panes, and named-path git
+comment for the listed issues, the Rex ping log for the wait panes, and named-path git
 against the watermark SHAs. A builder citing a file or ADR outside that list
 is `HALLUCINATION`. The watcher does not fetch more docs, and does not open
 workspace or feature-ledger.
@@ -92,7 +92,7 @@ workspace or feature-ledger.
 
 1. Read the watermark. If `rearm` is `stopped` and nothing moved, write
    `status: quiet` / `meta_todo: stop` and exit.
-2. Sweep herdr on `wait_panes` only.
+2. Read the Rex ping log for `wait_panes` only. Without Rex the log is absent, so write `pane: none`.
 3. Fetch Linear status for the listed issues.
 4. Diff named-path git against watermark SHAs.
 5. Quote contract rows you check. Copy the row.
@@ -111,7 +111,7 @@ status: quiet | landed | drifted | hallucinated | stuck | recap
 kind: design_check | build_landed | plan_landed | files | req_gap | stuck | quiet_recap
 issue: ISSUE-… or none
 linear: In Progress | In Review | Merged | Done | Todo | …
-pane: herdr pane id or none
+pane: Rex block id or none
 files: named paths only
 quotes: ledger rows touched (verbatim)
 verdict: PASS | DRIFT | HALLUCINATION
