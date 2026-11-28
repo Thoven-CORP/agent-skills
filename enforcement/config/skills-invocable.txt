@@ -34,6 +34,8 @@ thermo-nuclear-review
 thermo-nuclear-code-quality-review
 deslop
 visual-artifacts
+# Rex's installed stub must stay unmodified so `rex skill status` stays current.
+rex
 # Thoven skills that ~/thoven/CLAUDE.md, the repo CLAUDE.md files, ~/.claude/CLAUDE.md
 # or andres-mode tell agents to use by name (reflect 2026-11-05). Part E of
 # reapply-skill-patches.py blocks every skill not listed here or routed by poteto-mode.

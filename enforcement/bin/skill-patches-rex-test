@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Runs reapply-skill-patches.py against a fixture HOME under /tmp; never touches the real HOME.
+# Pins that Rex's installed stub stays byte-identical when rex is in skills-invocable.txt.
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT="$HERE/../hooks/reapply-skill-patches.py"
+ALLOWLIST="$HERE/../config/skills-invocable.txt"
+T=$(mktemp -d /tmp/skill-patches-rex-test.XXXXXX) || exit 1
+case "$T" in /tmp/skill-patches-rex-test.*) ;; *) exit 1 ;; esac
+trap 'rm -rf "$T"' EXIT
+failed=0
+expect() { if [ "$2" = "$3" ]; then printf 'ok %s\n' "$1"; else printf 'FAIL %s: got %s (want %s)\n' "$1" "$2" "$3"; failed=1; fi; }
+
+# fixture <allowlist-file>: a fresh HOME with the Rex stub in both trees and the given allowlist.
+fixture() {
+  rm -rf "${T:?}/home"
+  mkdir -p "$T/home/.agents/skills/rex" "$T/home/.claude/skills"
+  cat >"$T/home/.agents/skills/rex/SKILL.md" <<'STUB'
+---
+name: rex
+description: Use the rex CLI to manage Rex sessions, open tabs, arrange panes, run commands, inspect terminal output, and control connected Rex apps.
+metadata:
+  rex-stub: "2"
+---
+<!-- Installed by "rex skill setup". Remove it with "rex skill remove". -->
+
+Run `rex __internal skill --feature-session-naming=false` and follow the guide it prints. The guide comes from
+the installed Rex CLI, so it describes the commands available in that version.
+
+If the command fails, the installed Rex version predates the guide. Start with
+`rex whoami --json`, then use `rex --help` and `rex COMMAND --help`.
+STUB
+  cp -R "$T/home/.agents/skills/rex" "$T/home/.claude/skills/rex"
+  cp "$T/home/.agents/skills/rex/SKILL.md" "$T/stub.orig"
+  cp "$1" "$T/home/.claude/skills-invocable.txt"
+}
+run() { HOME="$T/home" python3 -I "$SCRIPT" >"$T/out" 2>&1; echo $?; }
+same() { cmp -s "$T/stub.orig" "$T/home/.agents/skills/rex/SKILL.md" && cmp -s "$T/stub.orig" "$T/home/.claude/skills/rex/SKILL.md" && echo identical || echo changed; }
+
+echo prove-claim >"$T/without-rex"
+printf 'prove-claim\nrex\n' >"$T/with-rex"
+: >"$T/empty"
+
+fixture "$T/without-rex"
+expect "rex missing from the allowlist exits 0" "$(run)" 0
+expect "rex missing from the allowlist gets blocked" "$(grep -c '^disable-model-invocation: true$' "$T/home/.agents/skills/rex/SKILL.md")" 1
+
+fixture "$T/with-rex"
+expect "rex in the allowlist exits 0" "$(run)" 0
+expect "rex in the allowlist stays byte-identical" "$(same)" identical
+
+fixture "$T/empty"
+expect "an empty allowlist exits 0 (the script refuses by blocking nothing)" "$(run)" 0
+expect "an empty allowlist leaves the stub untouched" "$(same)" identical
+expect "an empty allowlist reports no blocked skills" "$(grep -c blocked "$T/out")" 0
+
+# The shipped allowlist must carry rex, or the first session start rewrites the stub again.
+expect "the shipped allowlist lists rex" "$(grep -cx 'rex' "$ALLOWLIST")" 1
+fixture "$ALLOWLIST"
+run >/dev/null
+expect "the shipped allowlist keeps the stub byte-identical" "$(same)" identical
+
+[ "$failed" -eq 0 ] || exit 1
