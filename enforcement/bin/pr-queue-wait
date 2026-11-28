@@ -44,7 +44,7 @@ while true; do
   prev="$line"
   case "$line" in
     *state=MERGED*) report "done" merged; exit 0 ;;
-    *state=CLOSED*) echo "$repo#$pr closed without merging"; report error "left the queue"; exit 1 ;;
+    *state=CLOSED*) echo "$repo#$pr closed without merging"; report error "closed"; exit 1 ;;
   esac
   [[ "$line" == *inQueue=true* ]] && queued=1
   if [ "$queued" = 0 ] && [[ "$line" == *state=OPEN*inQueue=false*auto=off* ]] && bounced; then

@@ -81,7 +81,7 @@ setup "state=CLOSED inQueue=false entry=- auto=off commit=-"
 rexlog
 expect "closed exits 1" "$(rc_within 2 o/r 7 --interval 0)" 1
 expect "closed reports working then error" "$(cat "$T/rex.log")" "working $ID
-error $ID --msg left the queue"
+error $ID --msg closed"
 
 setup "$QUEUED" "$OPEN_OUT"
 rexlog
