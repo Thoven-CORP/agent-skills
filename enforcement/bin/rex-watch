@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# rex-watch [--session S] [--for DURATION] [--notify] [--log FILE]
+# Watches one Rex session and appends a line to a log for each pane turn end, blocked, done
+# or error report, and each cleared subagent record. Runs enforcement/lua/rex-watch.lua with
+# `rex do`. DURATION is digits then s, m or h. --notify also shows a macOS notification for
+# turn ends and blocks. Without --session it watches the session this pane is in, and refuses
+# to run outside Rex. --all is refused. Exit 2 on a bad call. Exit 0 when --for runs out; any
+# other end of rex do (a killed session, a server restart) logs watcher-stopped and exits 1.
+set -uo pipefail
+usage() { echo "usage: rex-watch [--session S] [--for DURATION] [--notify] [--log FILE]" >&2; exit 2; }
+die() { echo "rex-watch: $1" >&2; exit 2; }
+
+session="" have_session=0 duration="" have_for=0 notify=0 log=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --all) die "--all is refused; watch one session" ;;
+    --notify) notify=1; shift; continue ;;
+    --session | --for | --log) [ $# -ge 2 ] || die "$1 needs a value" ;;
+    -h | --help) usage ;;
+    *) die "unknown option: $1" ;;
+  esac
+  case "$1" in
+    --session) have_session=1; session="$2" ;;
+    --for) have_for=1; duration="$2" ;;
+    --log) log="$2" ;;
+  esac
+  shift 2
+done
+
+if [ "$have_session" = 1 ]; then
+  [ -n "$session" ] || die "empty --session"
+else
+  [ -n "${REX_BLOCK:-}" ] || die "no --session and not inside Rex"
+fi
+limit=0
+if [ "$have_for" = 1 ]; then
+  [[ "$duration" =~ ^[0-9]+[smh]$ ]] || die "bad --for: $duration (digits then s, m or h)"
+  n=${duration%[smh]}
+  case "$duration" in *s) mult=1 ;; *m) mult=60 ;; *h) mult=3600 ;; esac
+  limit=$((10#$n * mult))
+fi
+if [ -z "$log" ]; then
+  log="$HOME/.local/state/thoven/rex-watch/pings.log"
+fi
+mkdir -p "$(dirname "$log")" || die "cannot create the log directory"
+
+command -v rex >/dev/null 2>&1 || die "rex is not on PATH"
+lua="$(cd "$(dirname "$0")/../lua" && pwd)/rex-watch.lua"
+
+args=("do" "$lua")
+[ "$have_session" = 1 ] && args+=(-s "$session")
+[ "$have_for" = 1 ] && args+=(--for "$duration")
+
+start=$SECONDS
+REX_WATCH_LOG="$log" REX_WATCH_NOTIFY="$notify" rex "${args[@]}"
+rc=$?
+elapsed=$((SECONDS - start))
+
+# A --for run that reaches its limit exits 0. Anything else means the watch ended early.
+if [ "$have_for" = 1 ] && [ "$rc" -eq 0 ] && [ "$((elapsed + 1))" -ge "$limit" ]; then
+  exit 0
+fi
+printf '%s\twatcher-stopped\t\t\t\t\t\n' "$(date +%s)" >>"$log"
+exit 1

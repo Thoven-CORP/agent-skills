@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Runs rex-watch against throwaway Rex sessions and drives them with rex-status. Skips with
+# exit 0 when rex is absent. Logs go under a mktemp dir, never the default path, and an
+# osascript stub on PATH stands in for notifications. REX_WATCH_BIN points the test at another
+# copy of the wrapper (the mutation check uses it).
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+TOOL="${REX_WATCH_BIN:-$HERE/rex-watch}"
+STATUS="$HERE/rex-status"
+command -v rex >/dev/null 2>&1 || { echo "SKIP rex is not on PATH"; exit 0; }
+T=$(mktemp -d /tmp/rex-watch-test.XXXXXX) || exit 1
+case "$T" in /tmp/rex-watch-test.*) ;; *) exit 1 ;; esac
+S1="rex-watch-test-$$"
+S2="rex-watch-test2-$$"
+S3="rex-watch-test3-$$"
+cleanup() {
+  jobs -p | xargs kill 2>/dev/null
+  local s
+  for s in "$S1" "$S2" "$S3"; do rex kill "$s" >/dev/null 2>&1; done
+  rm -rf "$T"
+}
+trap cleanup EXIT
+failed=0
+expect() { if [ "$2" = "$3" ]; then printf 'PASS %s\n' "$1"; else printf 'FAIL %s: got %s (want %s)\n' "$1" "$2" "$3"; failed=1; fi; }
+# wait_for <seconds> <command...>: polls the command every 0.2s until it succeeds.
+wait_for() {
+  local n=$(($1 * 5)); shift
+  while [ "$n" -gt 0 ]; do "$@" && return 0; sleep 0.2; n=$((n - 1)); done
+  return 1
+}
+lines() { [ -f "$1" ] && wc -l <"$1" | tr -d ' ' || echo 0; }
+has_lines() { [ "$(lines "$1")" -ge "$2" ]; }
+listening() { grep -q listening "$1" 2>/dev/null; }
+
+# The watcher must hear only the session it names, so run it outside any pane.
+watch() { env -u REX_BLOCK "$TOOL" "$@"; }
+
+# Argument errors need no Rex session.
+watch --session x --for 5 >/dev/null 2>&1; expect "duration without a unit is refused" "$?" 2
+watch --session x --for 5x >/dev/null 2>&1; expect "duration with a bad unit is refused" "$?" 2
+watch --session x --for '' >/dev/null 2>&1; expect "empty duration is refused" "$?" 2
+watch --session '' >/dev/null 2>&1; expect "empty session is refused" "$?" 2
+watch --all >/dev/null 2>&1; expect "--all is refused" "$?" 2
+watch --session x --nope >/dev/null 2>&1; expect "an unknown option is refused" "$?" 2
+watch --session x --log >/dev/null 2>&1; expect "an option with no value is refused" "$?" 2
+watch --log "$T/none" >/dev/null 2>&1; expect "no session outside Rex is refused" "$?" 2
+expect "refusals leave no log" "$(find "$T" -mindepth 1 | wc -l | tr -d ' ')" 0
+
+mkdir -p "$T/bin-a" "$T/bin-b"
+for d in a b; do
+  printf '#!/bin/sh\necho "$@" >>"%s"\n' "$T/osa-$d" >"$T/bin-$d/osascript"
+  chmod +x "$T/bin-$d/osascript"
+done
+
+for s in "$S1" "$S2" "$S3"; do
+  rex new "$s" >/dev/null 2>&1 || { echo "FAIL cannot create throwaway session $s"; exit 1; }
+done
+block1=$(rex block ls -s "$S1" -q | head -1); tail1=${block1: -6}
+
+# Watcher A has no --notify; watcher B has it. Both listen to S1 only.
+PATH="$T/bin-a:$PATH" watch --session "$S1" --for 20s --log "$T/log-a" 2>"$T/err-a" & pid_a=$!
+PATH="$T/bin-b:$PATH" watch --session "$S1" --for 20s --notify --log "$T/log-b" 2>"$T/err-b" & pid_b=$!
+wait_for 10 listening "$T/err-a"; ready_a=$?
+wait_for 10 listening "$T/err-b"; ready_b=$?
+if [ "$ready_a$ready_b" != 00 ]; then echo "FAIL watchers did not start"; cat "$T/err-a" "$T/err-b"; exit 1; fi
+
+# emit <session> <rex-status args...>: runs rex-status inside that session's pane.
+emit() { local s="$1"; shift; rex send -s "$s" "$STATUS $*" && rex send -s "$s" $'\r'; }
+
+emit "$S1" working --app t --title Root          # plain working: nothing
+emit "$S1" idle --app t --title Root             # root working to idle: turn-ended
+emit "$S1" working --id sub/1 --app t --title Kid # plain working child: nothing
+emit "$S1" idle --id sub/1 --app t --title Kid   # idle child: nothing
+emit "$S1" blocked --id sub/2 --kind permission --app t --title Ask  # blocked
+emit "$S1" "done" --id sub/3 --app t --title Fin   # done
+emit "$S1" error --id sub/4 --app t --title Bad  # error
+emit "$S1" clear --id sub/2                      # removed
+emit "$S1" idle --app t --title Root             # idle again, no working before: nothing
+wait_for 15 has_lines "$T/log-a" 5
+expect "five events are logged and nothing else" "$(lines "$T/log-a")" 5
+expect "root working then idle logs turn-ended, blocked, done, error, removed in order" \
+  "$(cut -f2 "$T/log-a" | paste -sd, -)" "turn-ended,blocked,done,error,removed"
+expect "plain working logs nothing" "$(grep -c working "$T/log-a")" 0
+expect "turn-ended line carries block, empty id, state, app, title" \
+  "$(sed -n 1p "$T/log-a" | cut -f3-7 | tr '\t' '|')" "$tail1||idle|t|Root"
+expect "blocked child line carries its id, state, app, title" \
+  "$(sed -n 2p "$T/log-a" | cut -f3-7 | tr '\t' '|')" "$tail1|sub/2|blocked|t|Ask"
+expect "done line" "$(sed -n 3p "$T/log-a" | cut -f4,5 | tr '\t' '|')" "sub/3|done"
+expect "error line" "$(sed -n 4p "$T/log-a" | cut -f4,5 | tr '\t' '|')" "sub/4|error"
+expect "clear of a child logs removed with its id" "$(sed -n 5p "$T/log-a" | cut -f2,4 | tr '\t' '|')" "removed|sub/2"
+expect "the first field is an epoch" "$(cut -f1 "$T/log-a" | grep -Ec '^[0-9]{10}$')" 5
+expect "both watchers log the same events" "$(cut -f2- "$T/log-b")" "$(cut -f2- "$T/log-a")"
+
+# A second session emits; the watchers on S1 must not hear it.
+emit "$S2" working --app t --title Other
+emit "$S2" idle --app t --title Other
+emit "$S2" blocked --id x --app t --title Other
+sleep 2
+expect "another session is not heard" "$(lines "$T/log-a")" 5
+
+expect "no --notify never calls osascript" "$(lines "$T/osa-a")" 0
+wait_for 5 has_lines "$T/osa-b" 2
+expect "--notify calls osascript for turn-ended and blocked only" "$(lines "$T/osa-b")" 2
+
+# A watcher whose session is killed logs watcher-stopped and exits 1.
+watch --session "$S3" --for 20s --log "$T/log-c" 2>"$T/err-c" & pid_c=$!
+wait_for 10 listening "$T/err-c" || echo "FAIL watcher C did not start"
+rex kill "$S3" >/dev/null 2>&1
+wait "$pid_c"; rc=$?
+expect "a killed session ends the watcher with exit 1" "$rc" 1
+expect "a killed session logs watcher-stopped" "$(cut -f2 "$T/log-c" | tail -1)" watcher-stopped
+expect "a killed session leaves nothing else in the log" "$(lines "$T/log-c")" 1
+
+wait "$pid_a"; expect "a --for run that reaches its limit exits 0" "$?" 0
+wait "$pid_b"; expect "the --notify watcher exits 0 at its limit" "$?" 0
+expect "a clean --for end logs no watcher-stopped" "$(grep -c watcher-stopped "$T/log-a")" 0
+
+[ "$failed" -eq 0 ] || exit 1
