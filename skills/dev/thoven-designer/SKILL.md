@@ -10,7 +10,7 @@ Judge a surface on the rendered page, never on its class list or its token match
 ## Authority
 
 1. A Paper frame, for the surface it shows: build its values, never the nearest token or role (Thoven law, "Build the design").
-2. Token modules and their tests (`lib/*-tokens.ts`), then `DESIGN.md` and `design/*.md`. Where a doc and a token module disagree, the doc is the bug.
+2. Token modules (`lib/*-tokens.ts`), then `DESIGN.md` and `design/*.md`. Where a doc and a token module disagree, the doc is the bug.
 3. A ruling made this session that no file carries yet: apply it, then hand it to `workspace` `capture`.
 
 ## Scope

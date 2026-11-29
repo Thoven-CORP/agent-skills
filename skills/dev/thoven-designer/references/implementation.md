@@ -53,8 +53,8 @@ the main workflow; use [sources.md](sources.md) for lookup owners and specialist
 | `stack_md` | frontend `DESIGN.md#build-or-take` |
 | `design_md` | `DESIGN.md` |
 
-A token question the table does not name: `design/tokens.md` lists every token module, what it
-locks and its test.
+A token question the table does not name: `design/tokens.md` lists every token module and what it
+locks.
 
 **A ruling made this session is not in a file yet.** Check what this session already ruled
 before answering from files, then hand it to `workspace` `capture`.
@@ -140,4 +140,4 @@ The browser is Andres's, not a scratch surface.
 - The 44px tap minimum comes from the transparent hit-area pseudo-element in `design/buttons.md` (Hit target row). Never enlarge a component's visible size to meet it.
 - Every component covers loading, empty, error and disabled before it is called done.
 - An action that saves or sends runs ThovenButton's full state machine: `loading` with `loadingLabel`, `success` with `successLabel`, and its error as a `role="alert"` footer line. Copy `components/teacher/private-lessons/session/SendNotesButton.tsx` with `components/teacher/private-lessons/session/useSendNotes.ts`, `components/teacher/private-lessons/session/sendErrorCopy.ts` and the send footer in `components/teacher/private-lessons/session/SessionBody.tsx` (on the private-lessons-rework integration branch until it merges to `main`). A hand-drawn spinner, chip or error style is a defect.
-- Values found by feel go through `dialkit` and land as a token module with a test at **Build**, not during Design. While a surface is still being designed the value lives in the proto.
+- Values found by feel go through `dialkit` and land as a token module at **Build**, not during Design. While a surface is still being designed the value lives in the proto.

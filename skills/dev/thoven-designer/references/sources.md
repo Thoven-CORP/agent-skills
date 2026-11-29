@@ -8,10 +8,10 @@ Four tiers and a generated index. **One tier binds.** Established 2026-07-28, ph
 design track; index added 2026-11-12 (THV-1735).
 
 ```
-Tier 0   lib/*-tokens.ts + tests        the ONLY binding layer
+Tier 0   lib/*-tokens.ts                the ONLY binding layer
          tools/build-palette.mjs        generates the palette
 Index    design/components.md           every components/ui component: status, when to use, options
-         design/tokens.md               every token module, what it locks, its test
+         design/tokens.md               every token module and what it locks
          design/blocks.md               every composite, who draws loading, empty and error
 Tier 1   DESIGN.md                      the hub - decisions and why
 Tier 2   design/*.md                    deep reference per part
@@ -34,9 +34,9 @@ reference only for intent and rationale.
 | Type ramp, fonts, weights | `app/globals.css` type roles; `__tests__/type-roles.test.ts`; `lib/cn-type-roles.test.ts` | `design/typography.md` |
 | Existing content-title roles and `text-supporting` colour (muted is state-specific) | `app/globals.css` semantic colour aliases and existing type roles; `components/teacher/private-lessons/LessonsOverview.sheet.browser.test.tsx` computed browser paint | `design/typography.md` and `design/color.md` |
 | Buttons, ledges, variants | `thovenButtonTokens` in `lib/live-lesson-tokens.ts:53`; `components/ui/thoven-button.tsx`; `__tests__/design-system-doc.test.ts` | `design/buttons.md` |
-| Icons, the two tiers, K2 | `lib/icon-tokens.ts`; `__tests__/icon-tier-scan.test.ts`, `__tests__/icon-tokens.test.ts`, `__tests__/openmoji-icon-map.test.ts` | `DESIGN.md#icons` |
+| Icons, the two tiers, K2 | `lib/icon-tokens.ts`; `__tests__/icon-tier-scan.test.ts`, `__tests__/openmoji-icon-map.test.ts` | `DESIGN.md#icons` |
 | Motion, springs, reduced motion | `lib/motion-config.ts` | `DESIGN.md#motion` |
-| Async loading, unavailable, degraded, action, field-error, and empty states | `lib/loading-tokens.ts`; `components/ui/shimmer-text.tsx`; `components/shared/RowSkeleton.tsx`; `Skeleton` from `skullet/react` for a page or section whose shape is known; `components/ui/thoven-button.tsx`; the owning feature component listed below. The loader for a waiting control outside `ThovenButton` is not ruled, and `components/ui/spinner.tsx` is not it | `docs/design/async-states.md` |
+| Async loading, unavailable, degraded, action, field-error, and empty states | `components/ui/shimmer-text.tsx`; `components/shared/RowSkeleton.tsx`; `Skeleton` from `skullet/react` for a page or section whose shape is known; `components/ui/thoven-button.tsx`; the owning feature component listed below. The loader for a waiting control outside `ThovenButton` is not ruled, and `components/ui/spinner.tsx` is not it | `docs/design/async-states.md` |
 | Layout, viewport, spacing | *(no token module)* | `design/layout.md` |
 | What a thing is **called** | *(no token module)* | frontend `design/lexicon/LEXICON.md` - LIVING, not frozen |
 | Does a component exist? | `design/components.md`: status (`current`, `deprecated` with its replacement or "none ruled yet", `unused`; `on Radix` marks the old stack), when to use it, options, slots | [Does it already exist](#does-it-already-exist) |
@@ -54,8 +54,8 @@ consumer's retry policy.
 
 | State | Use | Authority |
 |---|---|---|
-| Known collection shape | Reserved row skeletons | `components/shared/RowSkeleton.tsx` backed by `lib/loading-tokens.ts` |
-| Unknown Material collection size | Text shimmer | `components/ui/shimmer-text.tsx` backed by `lib/loading-tokens.ts` |
+| Known collection shape | Reserved row skeletons | `components/shared/RowSkeleton.tsx` |
+| Unknown Material collection size | Text shimmer | `components/ui/shimmer-text.tsx` |
 | Held action and success feedback | The canonical button states | `components/ui/thoven-button.tsx` |
 | Notification feed unusable | Inline recovery inside the rows region | `components/teacher/NotificationsPanel/NotificationsUnavailableState.tsx` |
 | Notification refresh degraded while usable rows remain | One warning toast per failure episode; content stays mounted | `components/teacher/dashboard/TeacherDashboardNotificationsCoordinator.tsx`; `components/teacher/NotificationsPanel/notifications-toast.ts` |
@@ -91,8 +91,7 @@ but it must not invent retry, reload, dismissal, or empty-state semantics.
 | **Enforced** | A token module plus a unit test | **Yes.** Drift fails the suite |
 | **Declared** | `DESIGN.md`, `design/`, or a sprint decision log | Advisory. A human has to notice |
 
-`lib/entry-morph-tokens.ts` is the reference shape: values, a comment naming them LOCKED, and a
-test pinning them.
+`lib/entry-morph-tokens.ts` is the reference shape: values and a comment naming them LOCKED.
 
 **Declared locks are not discoverable by grep.** Enforced ones are - token modules turn up in a
 file listing. Declared ones do not, so *check `DESIGN.md` explicitly even when a grep came back
@@ -100,7 +99,7 @@ empty.* The 2026-06-12 system lock (amber-500, the button families, sky/emerald/
 in prose, as do all sprint locks.
 
 **Converting declared to enforced is a contribution.** Any declared lock a sprint touches should
-leave as a token module with a test.
+leave as a token module.
 
 ## Does it already exist?
 
@@ -174,6 +173,6 @@ Route to the narrow skill, not the broad one.
 | Presenting an unlocked value as a ruling | Mark an exploratory choice provisional; a binding decision needs Andres and a decision log |
 | Restating a value into a spec | Point at the source. Restatement is how the 21 contradictions happened |
 | Ignoring a ruling made minutes ago because it is in no file | It binds now. Answer with it, then hand it to `workspace` `capture` |
-| Writing a token test for a value still in Design | The proto holds it until Build |
+| Writing a token module for a value still in Design | The proto holds it until Build |
 | Leaving his browser at a viewport you set | Restore it. He reviews through that window |
 | Reviewing at a viewport you chose | His. The shell was fitted to it |

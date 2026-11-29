@@ -59,7 +59,7 @@ Full vocabulary (gates, three-lens taxonomy, emotion archetypes, easing matrix, 
 - **When no preset fits, that is not permission to invent one.** Go to frontend `DESIGN.md#primitives`
   → **REFERENCE** (transitions.dev for the whole transition, svg.guide for SVG technique,
   melt-effect while the motion is still open), dial it on the real component in `dialkit`, and land
-  it as a token module with a test. Then it is a preset and the next person reaches for it.
+  it as a token module. Then it is a preset and the next person reaches for it.
 
 ## Output shape
 Answer as: **layer → preset/params → ~duration → one-line why.**

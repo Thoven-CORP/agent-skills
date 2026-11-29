@@ -19,7 +19,7 @@
         "colour_palette": "The question is which colour, hue, palette, or status colour to use. Open tools/build-palette.mjs (PALETTE) and __tests__/palette.test.ts.",
         "type_ramp": "Type ramp, fonts, weights. Open app/globals.css type roles, __tests__/type-roles.test.ts and lib/cn-type-roles.test.ts; role selection in design/typography.md.",
         "buttons": "Buttons, ledges, variants. Open thovenButtonTokens in lib/live-lesson-tokens.ts and components/ui/thoven-button.tsx.",
-        "icons": "Icons and the two tiers. Open lib/icon-tokens.ts and the icon tests.",
+        "icons": "Icons and the two tiers. Open lib/icon-tokens.ts.",
         "motion": "Motion, springs, reduced motion. Open lib/motion-config.ts.",
         "layout": "Layout, viewport, spacing. Open design/layout.md; consult the implementation reference for current Linear rulings.",
         "lexicon": "What a thing is called. Open design/lexicon/LEXICON.md in the frontend repo.",

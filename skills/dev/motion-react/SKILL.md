@@ -19,7 +19,7 @@ import { springs, staggers, cardHover, subtleHover, getTransition } from '@/lib/
 
 **If none of them fit, do not invent a number in the component.** The route is
 frontend `DESIGN.md#primitives` → **REFERENCE** (transitions.dev) → `dialkit` on the real component →
-a token module with a test → import it here like any other preset. A value that never makes that
+a token module → import it here like any other preset. A value that never makes that
 trip is a value the next person will guess at again.
 
 ## Imports
