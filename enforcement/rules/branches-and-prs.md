@@ -33,7 +33,7 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   from Andres, UI included: he reviews screens on staging (Andres, 2026-11-05). The gate is the required checks green and the PR not DIRTY, never merge state CLEAN: read the required checks from the ruleset, `gh api repos/<owner>/<repo>/rules/branches/main` (branch protection returns 404 here). UNSTABLE from a pending check that is not required, such as the Cursor GitHub App's "Cursor Approval Agent: Pull Request Router", is not a hold. `main` runs GitHub's
   merge queue (THV-1707): a push to the PR runs no check, and `CI` passes in seconds only so the
   queue can take the PR (THV-1751). Before `gh pr merge --auto`, run the changed tests, lint
-  (oxlint and ESLint on the frontend) and type-check locally: the queue is the first CI run, and
+  (Oxlint, the one frontend linter since THV-2213) and type-check locally: the queue is the first CI run, and
   a failure there re-runs every PR behind it (#707 passed ESLint and failed oxlint in the queue).
   The lint and type-check part is one command in each repo, run from the PR's tree on its committed
   HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). Exit 0 is the

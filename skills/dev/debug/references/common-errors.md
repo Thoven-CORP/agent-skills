@@ -135,7 +135,7 @@ Known error patterns for this project. Check here first when debugging.
 ### Error: Missing useEffect Dependency
 - **Symptom:** Effect doesn't re-run when expected, stale data displayed
 - **Root Cause:** Dependency array missing required values
-- **Fix:** Add all referenced variables to dependency array, use ESLint exhaustive-deps rule
+- **Fix:** Add all referenced variables to dependency array, and let the `react-hooks/exhaustive-deps` lint rule flag the rest
 - **Files:** Any component with useEffect
 - **Date Added:** 2026-01-08
 

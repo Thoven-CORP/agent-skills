@@ -46,8 +46,7 @@ Preserve unrelated dirty files. Never stage broad paths.
    `pnpm run type-check`, `pnpm run test:run app/sitemap.test.ts`,
    `pnpm run test:run lib/resource-articles.test.ts`, and
    `pnpm run test:run .agents/skills/pr-seo-pr-inbox/scripts/pr-seo-pr-inbox-check.test.mjs`.
-   Never gate on `pnpm run lint` — it has ~700 pre-existing errors; use
-   `pnpm exec eslint <changed files>` instead.
+   Lint with `pnpm run lint:oxlint`, which fails only on hits beyond its frozen baseline.
 7. Merge locally only after the PR branch is reviewed and green:
    `git switch main`, `git pull --ff-only origin main`,
    `git merge --no-ff origin/seo/<slug>`, then push `main`.
