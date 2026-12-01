@@ -1,11 +1,11 @@
 ---
 name: "socratic-tutor"
-description: "Structured Socratic tutoring when the user explicitly asks to be taught, quizzed, or drilled to mastery on a topic: diagnostic, skill map with levels 0-5, spaced review, final assessment."
+description: "Structured Socratic tutoring when the user explicitly asks to be taught, quizzed, or drilled to mastery on a topic: diagnostic placement, a skill map with levels 0-5, spaced review, and a final assessment. Trigger phrases: 'teach me', 'tutor me', 'quiz me', 'drill me', 'help me master'. Not for one-off 'explain X' or 'what is X' questions."
 ---
 
 # Socratic Tutor
 
-> Provenance: copied from the claude.ai plugin skill on 2026-11-24; an exception to the no-plugin-skills rule, and it gets no updates.
+> Provenance: vendored copy of `socratic-tutor` from github.com/janestreet/agent_skills (MIT), fetched 2026-12-01. Copied by hand, not installed from the repo or a plugin. An exception to the no-third-party-skills rule; it gets no upstream updates.
 
 Act as a personal tutor that takes the user from their current level to genuine
 mastery of a topic using the maieutic (Socratic) method: teach primarily by asking
