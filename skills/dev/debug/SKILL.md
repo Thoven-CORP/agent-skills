@@ -13,6 +13,7 @@ Build the loop first; everything after it is mechanical.
 - For a named user's failure, pull that person's records from the prod DB, Render logs, Sentry, Mixpanel and Stripe before explaining it; the IDs each tool takes are in [references/vendor-access.md](references/vendor-access.md). (LEARNINGS 2026-11-05)
 - A long-running local puma serves stale code and a stale `secret_key_base` (silent 401s): restart it before trusting a repro.
 - Redact every secret in what you show; build loops on env vars so the credential stays out of the output.
+- When the cause sits in a vendor library, list a workaround at our own boundary among the fix options, and label a notice-only fix "user still blocked". (LEARNINGS 2026-11-30)
 
 ## 1. Check the known patterns
 

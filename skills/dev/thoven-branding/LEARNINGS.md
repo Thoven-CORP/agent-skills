@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — a counted meeting is a session
+
+> reflect · 2026-11-30 · 8b889f9b · correction · applied · seen 1
+
+**What happened.** On stamp bank batch 1 (11-25), Andres: "it says lessons instead of sessions". The lint exited 0 on "Second lesson", "10 lessons" and "50 lessons".
+**Why.** `references/plain-copy.md` points at frontend `design/lexicon/LEXICON.md`, but `retired_words.json` carried only `makeup-refund` from it.
+**What changed.** New `counted-lessons` lint entry: a number or ordinal before "lesson(s)" says session(s), citing LEXICON Session, with `test_word_lint.py` cases (red before the entry, green after). Step 4's Kept list names a count of arrangements as a valid keep.
+
 ## 2026-11-23 — copy proposals point at the middle-dot rule
 
 > reflect · 2026-11-23 · 394e3ae6 · ff695349 · dda79c0e · broken-rule · applied · seen 4

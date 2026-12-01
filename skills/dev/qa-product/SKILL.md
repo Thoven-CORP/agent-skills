@@ -19,6 +19,8 @@ agent-browser is the QA tool. A journey that walks clean and is stable becomes a
 
 Every run ends with [references/diagnose-and-report.md](references/diagnose-and-report.md).
 
+A user-facing parent is walked once, before it lands; its exit criteria choose which journeys, never whether. A fix round between Andres's own walks gets `check-build`'s narrowest check instead of a walk.
+
 ## Steps
 
 1. **Personas and journeys.** Run `journey-map` for the change. Its `JOURNEYS.md` names each persona the change reaches, every journey to walk, and the seed each one needs. Done when `JOURNEYS.md` sits in this run's folder and every journey in it has a seed line.

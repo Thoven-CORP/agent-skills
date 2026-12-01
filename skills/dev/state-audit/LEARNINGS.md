@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — Step 3 proof held
+
+> reflect · 2026-11-30 · 1c87b338 · success · applied · seen 1
+
+**What happened.** agent-afx-SA (under 1c87b338, 2026-11-26) reported five findings: four "shown by a probe test that I ran and then deleted; one is shown by reading the code", each with `file:line`. agent-aal-architecture added a TLC run (14 invariants, 8.4M states).
+**Why.** Step 3 asks every reachable-bad-state claim for a failing test, a live repro or a model path, else the label inferred, and the audit followed it exactly.
+**What changed.** Nothing; keep step 3 as written.
+
 ## 2026-11-23 — a lint candidate is a proposal, not a Linear line
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1

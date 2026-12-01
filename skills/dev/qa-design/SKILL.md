@@ -7,6 +7,10 @@ description: Judge a built Thoven screen by eye, one lens per frontend DESIGN.md
 
 A visual read of a built screen, the way a designer looks at it: does it feel like Thoven, does the eye land in the right place, does it hold together. Judge what the eye sees, never the arithmetic: a 2 px offset that reads aligned is aligned, and a grid-perfect screen that reads heavy is wrong. The method is `interface-craft`'s Design Critique (`design-critique.md` in that skill); the standard is the frontend `DESIGN.md`. This skill reports and fixes nothing. A walk as a user is `qa-product`.
 
+## Pitfalls
+
+- Read what assistive technology hears on every state you judge: accessible names match the visible words, live regions read right for 1 and for N ("1 teacher loaded", never "1 teachers"), and a dialog's description fits the viewer who opens it. (LEARNINGS 2026-11-30)
+
 ## Steps
 
 1. **Open the screen as its user reaches it.** On the route, with production-shaped data (`journey-map`, step 3), at the persona's device: 390 wide for a parent or teen on a phone, a 1280×720 window for a teacher at a desk. Take one `agent-browser screenshot` per state you judge (loaded, empty, error, the busiest real data). Done when you hold a screenshot of each state the change touches.

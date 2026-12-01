@@ -311,6 +311,13 @@ for c in "${heavy[@]}"; do
   case "$(hreason "$c")" in "heavy work runs on the mini: $want"*) ok "laptop denies $c with $want" ;; *) fail "laptop denies $c with $want" "$(hreason "$c")" ;; esac
 done
 for c in "${light[@]}"; do expect "laptop allows $c" "$(decision claude "$c" "$WT")" "allow"; done
+# A command that only lists or explains stays here: the merge message tells agents to run
+# bin/verify --print-merge-specs first (015910a4 was refused it).
+for c in "bin/verify --print-merge-specs" "bin/verify --print-draft-specs --base origin/main" "./bin/verify --help" \
+  "pnpm exec playwright test --list" "npx playwright test e2e/login.spec.ts --list" "playwright test --help"; do
+  expect "laptop allows listing $c" "$(decision claude "$c" "$WT")" "allow"
+done
+expect "laptop: a listing flag allows one command, not the next" "$(decision claude "bin/verify --print-merge-specs && bin/verify" "$WT")" "deny"
 expect "laptop: THOVEN_LOCAL_HEAVY=1 bin/verify is allowed" "$(decision claude "THOVEN_LOCAL_HEAVY=1 bin/verify --base main" "$WT")" "allow"
 expect "laptop: THOVEN_LOCAL_HEAVY=1 pnpm build is allowed" "$(decision claude "THOVEN_LOCAL_HEAVY=1 pnpm build" "$WT")" "allow"
 expect "laptop: THOVEN_LOCAL_HEAVY=1 allows one command, not the next" "$(decision claude "THOVEN_LOCAL_HEAVY=1 pnpm build; bin/verify" "$WT")" "deny"

@@ -5,6 +5,46 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — rulings reach the spec and Andres in plain words
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23
+
+**What happened.** A pendulum. The 11-12 instructions rewrite answered a 22,138-word decisions log with literal rules (rulings quoted, exactly as wide as his words, logged verbatim), and the 11-09 and 11-27 budget cuts removed the brakes ("nothing is drawn until he says yes", stay in the current mode) while keeping the accelerators. Across 23 sessions his raw dictation landed in specs, tickets and briefs (1c87b338, 26f69803), his analogies were built literally (01a20a6a), engineering detail went to him as questions (1c87b338, 96ab14f6), and brainstorms turned into work (0ed692bc, 6b300bb1).
+**Why.** The Pitfall wrote each chat ruling into the spec "in his words", a NEEDS_CONTEXT product call went to him "word for word", and the pending brief.md Pitfall blamed narrowing on main's words, so builders got his raw dictation ("His verbatim words:" in 26f69803 briefs).
+**What changed.** The ruling Pitfall says plain words linked to its Log entry; a NEEDS_CONTEXT product call goes to Andres in plain words; the brief.md Pitfall keeps its pointer and drops the "main's words" clause. The brief points at the exit criteria, which carry the scope.
+
+---
+
+## 2026-11-30 — the close-out after a merge lives in babysit-pr
+
+> reflect · 2026-11-30 · 6b300bb1 · skill-gap · applied · seen 8
+
+**What happened.** After each merge Andres typed the close-out by hand: "Confirm THV-2070 and THV-1987 closed in Linear and reopen anything the merge wrongly closed" (6b300bb1), "Remove the worktree … since #814 merged" (d1fe6a9e), and the same in c5ac5aef, ba0d2e89, 987d2f5d, 5b933539, 015910a4 and 394e3ae6. babysit-pr was loaded in four of them.
+**Why.** The babysit-pr override stopped when `pr-queue-wait` exited 0. §6 Close held these steps, but only for dispatched tickets.
+**What changed.** The babysit-pr override (`enforcement/skill-overrides/babysit-pr.SKILL.md`) gained "After the merge": `workspace update merged`, reopen what the merge cascade-closed, `thoven-worktree remove` the PR's own tree, `thoven-branch-prune --delete`. §6 step 1 points at it and step 3 is gone.
+
+---
+
+## 2026-11-30 — follow-up and fix units go through brief.md
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 1
+
+**What happened.** Main hand-wrote a builder prompt that narrowed the ruling "25 yes" to "the ask and teen faces" and left out the already-picked state. Andres: "how did it not pass I am confused, did we not spec it out." About 250 prompts in that session were hand-written against roughly 9 from the template.
+**Why.** Step 2 says the filled brief is the prompt, but a small follow-up unit felt too small for it, and main restated the ruling in its own words.
+**What changed.** A Pitfall: every follow-up and fix unit goes through brief.md, pointed at the ticket's exit criteria.
+
+---
+
+## 2026-11-30 — a batch Andres reports is grouped by cause before any fix
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 1
+
+**What happened.** Andres hand-reported 35 findings and main fanned out fixes. Andres: "you're trying to paralyze not even understanding what is the root cause… group the 35". The architecture pass that followed told its explorers to skip what the fix tickets touched, which excluded the sign-up state machine: "/improve-codebase-architecture that would have caught again the intial state machine".
+**Why.** review.md "Handling findings" groups a builder's findings by cause, and nothing routed a batch Andres reports through it. The architecture pass was scoped by churn.
+**What changed.** A Pitfall: his batch goes through "Handling findings" before any fix dispatches, and a cause that is a module's shape gets an architecture pass over that flow before the fix round.
+
+---
+
 ## 2026-11-28 — builders set up once, write no run files and leave wide suites to landing
 
 > THV-2193 reconcile · 2026-11-28 · broken-rule · applied · seen 3

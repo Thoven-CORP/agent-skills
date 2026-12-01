@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — a variant starts from the information groups and one grammar
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 1
+
+**What happened.** Variant builders (agent-akt-lobby, agent-akt-tracker) had loaded this skill and still mapped every field and four parallel tables onto the screen. Andres, 11-30: "you keep getting caught up in the form factor, just listing out everything", then "Find places where the information is shared and should be grouped", after asking earlier to "reduce the complexity by like 3x instead of four different tables".
+**Why.** Scope's "A variant rethinks the screen from first principles" and step 2's grouping say it, but nothing made a builder show it first.
+**What changed.** Pitfall: a variant's first output is the grouped content inventory, parallel tables merged, plus one grammar per control, each used one way.
+
 ## 2026-11-23 — name the frame and its status before building from it
 
 > reflect · 2026-11-23 · c9717ba8 · 93acf8c7 · ff695349 · d132e0ed · correction · applied · seen 4

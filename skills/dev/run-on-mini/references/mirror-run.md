@@ -1,6 +1,6 @@
 # Run a check through the test mirrors
 
-Each laptop checkout syncs to a disposable mini mirror (`~/thoven/mirrors/<repo>`) through a named Mutagen session, laptop to mini, `one-way-replica`. The mini-side `thoven/bin/remote-check` runs a command against a frozen copy of the mirrors, never the mirrors themselves, and prints the run folder on its last line.
+A pushed commit runs in a throwaway mini worktree at its SHA. Unpushed edits travel instead: each laptop checkout syncs to a disposable mini mirror (`~/thoven/mirrors/<repo>`) through a named Mutagen session, laptop to mini, `one-way-replica`. The mini-side `thoven/bin/remote-check` runs a command against a frozen copy of the mirrors, never the mirrors themselves, and prints the run folder on its last line.
 
 ## 1. Pick the input and the command
 
@@ -8,13 +8,15 @@ Resolve the frontend and backend pair the task names, never whichever tree is cu
 
 **Done when:** the pair and the command are written down.
 
-## 2. Check the sessions
+## 2. Pick the transport
 
-`mutagen sync list` shows a session per selected checkout, targeting a mirror under `~/thoven/mirrors*/` or `~/thoven-test-mirrors/` and never a coding tree, primary clone or home itself. A missing session is a setup gap: creating one needs Andres's setup go-ahead. A new session ignores VCS metadata, `.env` and secret paths, keys, `node_modules`, caches, build output, logs and local DB volumes, and keeps source, migrations, fixtures and lockfiles ([Mutagen ignores](https://mutagen.io/documentation/synchronization/ignores/)). Never sync a credential to make a test pass.
+A pushed commit (push a committed input first) runs in a throwaway worktree, the shape `remote-verify` uses: `mini-run -- git -C ~/thoven/<repo> fetch -q origin <sha>`, then `git -C ~/thoven/<repo> worktree add --detach ~/thoven/runs/<label> <sha>`, install its dependencies, run the command there with `mini-run`, and `git worktree remove` it when the run ends. Skip step 3.
 
-**Done when:** each session targets its mirror and shows no errors or conflicts.
+Only unpushed edits take the mirror route. `mutagen sync list` shows a session per selected checkout, targeting a mirror under `~/thoven/mirrors*/` or `~/thoven-test-mirrors/` and never a coding tree, primary clone or home itself. A missing session for unpushed edits is a setup gap: creating one needs Andres's setup go-ahead. A new session ignores VCS metadata, `.env` and secret paths, keys, `node_modules`, caches, build output, logs and local DB volumes, and keeps source, migrations, fixtures and lockfiles ([Mutagen ignores](https://mutagen.io/documentation/synchronization/ignores/)). Never sync a credential to make a test pass.
 
-## 3. Capture and run
+**Done when:** the worktree sits at the pushed SHA and the run's exit code is in hand, or each session targets its mirror and shows no errors or conflicts.
+
+## 3. Capture and run through the mirrors
 
 ```bash
 mutagen sync flush <session>...

@@ -30,8 +30,8 @@ it does not say.
   log files. A capture is saved only when an exit criterion names one, as one file under
   `~/.thoven-artifacts/THV-<id>/evidence/`, overwritten on each run. One build left 495 files and
   lost its source of truth (THV-2193).
-- A user-facing change is walked as its users with `qa-product`
-  ([walk.md](../../qa-product/references/walk.md)) when its exit criteria ask for it.
+- Whether a user-facing change is walked as its users, and which journeys, is `qa-product`
+  ("Pick the run", [SKILL.md](../../qa-product/SKILL.md)).
 - Skills: [skills.md](skills.md) names the moment each Thoven skill fires. Load each one there.
 - Browser driving and screenshots go to a Sonnet subagent with a narrow brief that returns paths
   and a verdict; you judge the shots. Send Escape in-page (dispatchEvent of a keydown), never with

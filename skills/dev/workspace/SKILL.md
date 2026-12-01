@@ -49,7 +49,7 @@ Each kind of writing has one home. Write it there; everywhere else links to it.
 |---|---|---|
 | Current truth: the goal and why, what each screen shows and does, its rules and design source | The Project's Spec document, from the Spec template | Builders, reviewers, Andres |
 | How it is built: shape, units, data, payload fields, modules by path, the seam between the repos | The Project's Architecture document, from the Architecture template | Builders, reviewers |
-| History: the question asked, his answer verbatim, options turned down and why, the chat it came from | The Project's Log document, from the Log template | Main and grills, before asking or ruling |
+| History: what we worked on, what he decided, what we brainstormed and turned down and why, paraphrased, and the chat it came from | The Project's Log document, from the Log template | Main and grills, before asking or ruling |
 | One unit of work | The issue, from the Build ticket template (Work item for other work). It is the builder's brief | The builder |
 | Where the Project stands | The description's first block, "Where we are": 200 words at most | Andres |
 | Purpose, scope, approach, sources of truth | The Project description, through `$linear-project` | Everyone |
@@ -61,12 +61,12 @@ The connector cannot apply a template. To make a Spec, Architecture or Log, read
 
 ### How to write a Project document
 
-- **One page, one job.** The Spec states what is true now. The Architecture states where it lives in the code. The Log explains why, in his words. A ticket says what to build and when it is done. A sentence of another kind moves to its own page.
+- **One page, one job.** The Spec states what is true now. The Architecture states where it lives in the code. The Log is a short paraphrased history, so a later session sees what was already worked on, decided and brainstormed instead of asking again; his raw words stay in the session transcript. A ticket says what to build and when it is done. A sentence of another kind moves to its own page.
 - **One decision, one line, one home.** Every other page links to that line.
 - **Every rule carries its reason** after "because". A reason several rules share is written once, on the area's "Why" line.
-- **A Spec gives the why, never a retelling of the design.** It holds the guiding principles, the user stories, the decisions and the reason for each: the idea and the story that neither the design nor the Architecture can show. Nobody rebuilds a screen from the Spec, because the frame is the design. Write "these components swap the footer for a new Thoven primitive, in the design's colours", never "the button is orange and small". (Andres, 2026-11-18: "I do not need tobe able to reconsturct the design 1:1 from specs because that is what the design does".)
+- **A Spec gives the why, never a retelling of the design.** It holds the guiding principles, the user stories, the decisions and the reason for each: the idea and the story that neither the design nor the Architecture can show. Nobody rebuilds a screen from the Spec, because the frame is the design. Write "these components swap the footer for a new Thoven primitive, in the design's colours", never "the button is orange and small". (Andres, 2026-11-18.)
 - **Plain sentences.** Present tense. One thought per sentence. Say who does what. Write the real screen, file or field name, and keep one name per thing.
-- **Picture first.** Each page leads with a Mermaid diagram, a chart or a table, and the prose explains it, because Andres reads the picture before the words (`andres-mode`, "Documents default to visual").
+- **Picture first.** Each page leads with a Mermaid diagram or a chart, and the prose explains it, because Andres reads the picture before the words (`andres-mode`, "Documents default to visual").
 
 | Page | Limit |
 |---|---|
@@ -82,11 +82,10 @@ The connector cannot apply a template. To make a Spec, Architecture or Log, read
 
 When Andres rules, or a grill or spec session ends, write the ruling before the next task. This pass does not wait for capture, close, or log.
 
-1. A design pick lands as the "Design exploration" row says. Any other ruling: edit the Spec or Architecture line it changes, in place, so it states the new current truth. Delete the sentences it replaces; Linear's version history keeps the old text. A rule that came from chat uses his words and links its Log entry. His name sits only on his quoted words, as the law's "Records" has it.
-2. Add one Log entry in the Log template's shape: Asked, Andres (verbatim), Changed, Turned down, Reading only when needed, and Chat, which says where the exchange is. An entry you write on your own says Asked "unprompted" and has no Andres line.
-3. Write no more than his words cover. A part of the question his answer skipped stays open: it goes under the page's Open questions with its default, and the next question asks it.
-4. Read back the edited line and the Log entry, with the size counter's line for each page when the counter prints one. Say the edited heading in one line.
-5. A ruling that a listed item is not a defect strikes it in the same pass, wherever it is listed: an issue's checklist, and its title when the title names it. The struck line reads `~~item~~ Struck <date>: not an issue (Andres). Do not reopen.` A struck item is settled; a status or remaining-work list leaves it out. (2026-11-12: THV-1469 kept two ruled contrast items as open boxes, and a session read them back as open work.)
+1. A design pick lands as the "Design exploration" row says. Any other ruling: edit the Spec or Architecture line it changes, in place, so it states the new current truth. Delete the sentences it replaces; Linear's version history keeps the old text. A rule that came from chat is written in plain product words and links its Log entry, which carries the date he said yes (law, "Records").
+2. Add one Log entry in the Log template's shape: Asked, Andres (his answer, paraphrased), Changed, Turned down, Reading only when needed, and Chat, which says where the exchange is. An entry you write on your own says Asked "unprompted" and has no Andres line.
+3. Read back the edited line and the Log entry, with the size counter's line for each page when the counter prints one. Say the edited heading in one line.
+4. A ruling that a listed item is not a defect strikes it in the same pass, wherever it is listed: an issue's checklist, and its title when the title names it. The struck line reads `~~item~~ Struck <date>: not an issue (Andres). Do not reopen.` A struck item is settled; a status or remaining-work list leaves it out. (2026-11-12: THV-1469 kept two ruled contrast items as open boxes, and a session read them back as open work.)
 
 ## Recipe
 
@@ -113,7 +112,10 @@ When Andres rules, or a grill or spec session ends, write the ruling before the 
 6. For capture, close, or log, mine first, then show one exact Project-scoped write set. List every
    ruling and status change in this session, including a recalled ruling from step 5. Mark each one
    written, amended, missing, or contradicted against the Spec and the Log. Each missing one
-   is a write-set entry. A ruling already written by the Ruling section stays marked written. Apply
+   is a write-set entry. A ruling already written by the Ruling section stays marked written. Then
+   give every open Project ticket outside the write set one row: fixed, superseded or still valid,
+   with one evidence line (a SHA, a PR, the ruling that replaced it); a fixed or superseded one
+   joins the write set. Apply
    only after approval, serially. Re-run the snapshot and report its new fingerprint and the
    before/after open-issue count per Project.
 
@@ -127,10 +129,10 @@ When Andres rules, or a grill or spec session ends, write the ruling before the 
 | `pr <number>` | Linear sets In Review when the PR opens. Read the status back; when it still reads In Progress, run `set-status.js "In Review" THV-n`. Then one comment: `PR #<number> opened` |
 | `report <STATUS>` | One comment: the report's status line and its Eval rows, nothing else, copied from the builder subagent's final REPORT message |
 | `merged <number>` | Linear sets Merged (into an integration branch) or Done (into `main`). Read the status back, then one comment: `Merged #<number>`. List the open tickets the merge may close; moving them needs the Recipe |
-| `grill` | Ruling, steps 1–4. Comment on THV-n with links to the edited headings. |
-| `brief` | Ruling, steps 1–4, for each settled choice. A Project Update links the edited headings. The slot map stays on the design board the Spec section links. |
+| `grill` | Ruling, steps 1–3. Comment on THV-n with links to the edited headings. |
+| `brief` | Ruling, steps 1–3, for each settled choice. A Project Update links the edited headings. The slot map stays on the design board the Spec section links. |
 
-A `started`, `pr`, `report`, or `merged` row that also carries a ruling runs Ruling steps 1–4 and posts a Project Update that links the edited headings.
+A `started`, `pr`, `report`, or `merged` row that also carries a ruling runs Ruling steps 1–3 and posts a Project Update that links the edited headings.
 
 When the issue is already at or past the target state, report that state and leave it. Reply with one line per issue, the state `set-status.js` read back, and stop.
 
@@ -139,7 +141,7 @@ When the issue is already at or past the target state, report that state and lea
 The main session has read the snapshot fingerprint and can account for every mechanical blocker
 and unknown. A write operation is complete only when the approved writes are applied and the
 post-write snapshot has been read. A dispatch update is complete when every issue in it has its
-read-back line. A content write is complete when a read-back shows each mined ruling stated in its Spec or Architecture section and its Log entry holding his words. End the reply with one line naming the surfaces touched and the surfaces
+read-back line. A content write is complete when a read-back shows each mined ruling stated in its Spec or Architecture section and its Log entry. End the reply with one line naming the surfaces touched and the surfaces
 checked and left unchanged. A new snapshot fingerprint does not prove the text of a document, a
 description, a comment, or a Project Update.
 

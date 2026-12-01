@@ -14,7 +14,7 @@ Local project files are optional context, never a startup prerequisite.
 1. **Executed evidence:** git objects, working-tree state, production imports and mounts, test or QA
    receipts tied to the current fingerprint, and live Linear fields.
 2. **Binding authority:** locked token modules and tests, current components for their own surface,
-   current accepted design artifacts, his quoted rulings, and the Project's Spec and Architecture documents.
+   current accepted design artifacts, his dated rulings, and the Project's Spec and Architecture documents.
 3. **Planning records:** PRD, plans, Project `STATE.md`, `CONTINUE_HERE.md`, issue descriptions, and
    related-session receipts.
 4. **Compatibility and advisory context:** audience-level state, old handoffs, prose estimates, and

@@ -5,13 +5,21 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — A vendor-side cause still gets a workaround at our boundary
+
+> reflect · 2026-11-30 · THV-1782 · broken-rule · applied · seen 1
+
+**What happened.** THV-1782 (2026-11-12) diagnosed Daily misreading Chrome on iPad's `Version/11.1.1` as Safari 11, yet listed "Making Chrome on iPad pass Daily's check" as out of scope and offered only a notice, citing no ruling. The same refusal hit three times on 11-26 (Sentry JAVASCRIPT-NEXTJS-2C), and the user stayed blocked until THV-2162, when Andres picked "Make Chrome on iPad join".
+**Why.** Step 5 sends product-changing fixes to Andres with fix options, but nothing said a vendor-side cause still needs a workaround at our edge among them (law: a one-off failure gets a fix at its cause).
+**What changed.** Pitfall: when the cause sits in a vendor library, list a workaround at our own boundary among the fix options, and label a notice-only fix "user still blocked".
+
 ## 2026-11-23 — the Mixpanel organization and Render workspace IDs are written down
 
-> reflect · 2026-11-23 · f89bf100 · d5c04bcd · skill-gap · applied · seen 16
+> reflect · 2026-11-23 · f89bf100 · d5c04bcd · 5b933539 · skill-gap · applied · seen 17
 
-**What happened.** Mixpanel's `Get-Business-Context` failed with "organization_id is required when project_id is not provided" in 16 sessions (f89bf100 and many subagents), and Render MCP calls failed with "no workspace selected" in 15 (d5c04bcd and others).
+**What happened.** Mixpanel's `Get-Business-Context` failed with "organization_id is required when project_id is not provided" in 16 sessions (f89bf100 and many subagents), and Render MCP calls failed with "no workspace selected" in 15 (d5c04bcd and others). On 2026-11-28 5b933539 stopped with "I haven't found the Neon branch staging uses", since the file listed only production.
 **Why.** `vendor-access.md` named the Mixpanel project but not its organization, had no Render line, and analytics and staging sessions never load this skill.
-**What changed.** `references/vendor-access.md`: Mixpanel organization `3073149` (from a real `List-Organizations` result) and which ID each call takes; a Render line with workspace `tea-dao3d9qjnfac73aebo90` from `render workspaces`, the MCP's `select_workspace` and the CLI's `render workspace set`. The pointer for sessions that never load this skill lives in `~/thoven/CLAUDE.md` (Andres's ruling Q3, 2026-11-23).
+**What changed.** `references/vendor-access.md`: Mixpanel organization `3073149` (from a real `List-Organizations` result) and which ID each call takes; a Render line with workspace `tea-dao3d9qjnfac73aebo90` from `render workspaces`, the MCP's `select_workspace` and the CLI's `render workspace set`. The pointer for sessions that never load this skill lives in `~/thoven/CLAUDE.md` (Andres's ruling Q3, 2026-11-23). 2026-11-30: a staging database line, Neon project `hidden-pond-15385458` (`thoven-staging`), branch `staging`, checked against `neonctl` that day.
 
 ## 2026-11-05 — vendor access is written down, not guessed
 

@@ -6,7 +6,7 @@
 
 **Branches and PRs.** Read `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md` before you cut a tree or touch a PR. One parent issue gets one branch and one PR per repo, and every fix is appended there. Production moves only through `publish`'s `promote.sh`. A new required request field stays optional until the frontend that sends it is live, because the backend deploys first (backend #278).
 
-**Records.** Linear holds the record, and every fact has one home that other places point at. "Andres ruled" sits only on his quoted, dated words; any other line is labelled as its writer's reading. A ticket's exit criteria say what done is and how it is measured for that kind of task, never a list of steps to run. How a Project document is written is `workspace`.
+**Records.** Linear holds the record, and every fact has one home that other places point at. "Andres ruled" sits on a rule written in plain product words with the date he said yes; any other line is labelled as its writer's reading. A ticket's exit criteria say what done is and how it is measured for that kind of task, never a list of steps to run. How a Project document is written is `workspace`.
 
 **Lexicon.** Use the product's nouns from frontend `design/lexicon/LEXICON.md`: a "Session" is one meeting, "Lessons" is the arrangement, and a surface goes by its component name.
 
@@ -22,7 +22,7 @@
 
 **Build the design.** A designed surface is built from its source, in this order: the Paper frame for a static screen or the main lab for a multi-screen flow, then the token module, then frontend `DESIGN.md`. A difference from the source is a question to main before anyone builds it.
 
-**Own what you find.** Make the edit the ticket asks for, then fix every problem in or touching that work on its branch in the same round. A product call, or an edge case real users will hit, goes to Andres. Work bigger than the brief stops and reports. A fix too big for the round is a sub-issue of its ticket, and a standalone ticket waits for his yes. Before scoping a data fix, name one real record (environment, id) that shows it. Done means a user can reach it.
+**Own what you find.** Make the edit the ticket asks for, then fix every problem in or touching that work on its branch in the same round. A product call goes to Andres; an edge case is decided and stated in one line. Work bigger than the brief stops and reports. A fix too big for the round is a sub-issue of its ticket, and a standalone ticket waits for his yes. Before scoping a data fix, name one real record (environment, id) that shows it. Done means a user can reach it.
 
 **Platform actions run on the laptop**, where Render, Vercel, Neon, Stripe, Mixpanel, Linear and Sentry are signed in. Keys stay on the laptop.
 

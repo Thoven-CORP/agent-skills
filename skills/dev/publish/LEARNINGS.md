@@ -5,6 +5,22 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — Step 11 resolves the Sentry issues the release fixes
+
+> reflect · 2026-11-30 · d1fe6a9e · skill-gap · applied · seen 7
+
+**What happened.** Andres resolved shipped Sentry issues by hand after releases in d1fe6a9e ("note it deploys with the next /publish"), ba0d2e89 ("tag release … and resolve Sentry RUBY-RAILS-8V and 8X"), 3f13d556, 987d2f5d, 9853427d, 3225bbde and b2e8e5c1. The `sentry-debug-issue` patch says to resolve `inRelease` after `/publish`, but nothing performed it.
+**Why.** Step 11 had no Sentry step, and neither did `debug`, `triage` or the third-party Sentry skills, which end at the PR.
+**What changed.** production.md step 11: collect `Fixes <SENTRY-ID>` from the range's PR bodies, resolve each `inRelease` on the new release (reopening any already resolved first), and add a "Sentry resolved in release" Checks row. No new Stop or Done, so the tick list is unchanged.
+
+## 2026-11-30 — The go-per-command flow held
+
+> reflect · 2026-11-30 · 3f13d556 · success · applied · seen 2
+
+**What happened.** Releases prod/2026-11-24-1 and -2 (3f13d556) ran with Andres answering "go" step by step and no correction, and the planning steps caught three out-of-memory Vercel production builds before any promote. Releases -3 and -4 (8b889f9b, 11-26), including a NOT NULL migration, passed every check with nothing redone.
+**Why.** The route table, the checklist drift check, the Stops and the Checks table were followed as written.
+**What changed.** Nothing; later edits keep the Stops, the route table and the Checks table.
+
 ## 2026-11-16 — A release goes from main straight to production
 
 > Andres · 2026-11-16 · ruling · applied

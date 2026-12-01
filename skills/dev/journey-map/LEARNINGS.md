@@ -5,6 +5,30 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — Expected screens come from the spec, the frames and main, not the branch
+
+> reflect · 2026-11-30 · 1c87b338 · skill-gap · applied · seen 1
+
+**What happened.** On 2026-11-28 the seat map was built "read from the code on the branch", and the recorded walk passed the Passport: "The parent finished the Passport and landed on the family home." On 11-29 Andres wrote: "regression on the passport creation animation… losing the first journey stamp unwrap… moved immediately to the dashboard." Sign-up closed the step on Create, so the print, the first stamp and the showcase never ran, and no ruling cut them.
+**Why.** Step 2 said "Read expected values from the code at the SHA", so the branch under test was its own answer key. CONFLICT fires only when code and spec disagree, and the spec never listed those moments.
+**What changed.** Step 2 and Inputs: expected screens come from the spec, the frames and the journey as `origin/main` runs it; the code at the SHA supplies only exact strings; a step `main` shows that the branch skips is a finding.
+
+## 2026-11-30 — Every way into a flow gets its own journey
+
+> reflect · 2026-11-30 · THV-2148 · skill-gap · applied · seen 1
+
+**What happened.** On 2026-11-25 a real parent clicked Schedule Free Intro on a teacher's profile while signed out, and the passport flow opened over the profile (THV-2148). Mixpanel showed rage clicks, dead clicks and two reloads; nothing reached Sentry or Render. The passport was built "from any of the three starts" (THV-1701), and checking the other ways in went to manual QA.
+**Why.** Step 2 asks for one entry per journey, so nothing asked for every way in, or for an intent that starts signed out and has to survive sign-up.
+**What changed.** Pitfall: list every way into a flow (public-page buttons signed out, dashboard, email or gift link), walk each to its end, and check that only one flow is on screen at a time.
+
+## 2026-11-30 — Seeds carry the longest real content, not only real-length names
+
+> reflect · 2026-11-30 · THV-2224 · skill-gap · applied · seen 1
+
+**What happened.** A long session note broke out of its card in Private Lessons → Sessions (THV-2224, screenshot 2026-11-29). A dogfooder found it, not a QA run.
+**Why.** Step 3 asks for names of real length and for past sessions and notes, but not for the longest real body a surface shows.
+**What changed.** Pitfall: seed each persona with the longest real body for every text field its journeys show, with the maximum length read from production.
+
 ## 2026-11-28 — Persona and journey creator from a roster; the inert-test scan leaves
 
 > session · 2026-11-28 · THV-2197 · correction · applied · seen 1

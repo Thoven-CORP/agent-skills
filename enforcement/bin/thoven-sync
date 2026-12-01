@@ -175,11 +175,35 @@ report() {
   done
 }
 
+# skill_drift: an installed skill whose SKILL.md differs from agent-skills HEAD is a stale install
+# (a subagent ran the old journey-map four hours after its fix landed, reflect 2026-11-30). Warns
+# once per HEAD, never fails. reapply-skill-patches.py sets disable-model-invocation on installed
+# copies, so that line is not a difference.
+SKILLS_REPO="${THOVEN_SKILLS_REPO:-$THOVEN_ROOT/agent-skills}"
+INSTALLED_SKILLS="${THOVEN_INSTALLED_SKILLS:-$HOME/.agents/skills}"
+skill_drift() {
+  local head path name installed
+  head="$(git -C "$SKILLS_REPO" rev-parse --verify --quiet HEAD 2>/dev/null)" || return 0
+  while IFS= read -r path; do
+    name="$(basename "$(dirname "$path")")"
+    installed="$INSTALLED_SKILLS/$name/SKILL.md"
+    [ -f "$installed" ] || continue
+    if diff -q <(git -C "$SKILLS_REPO" show "HEAD:$path" | grep -v '^disable-model-invocation: true$') \
+               <(grep -v '^disable-model-invocation: true$' "$installed") >/dev/null; then
+      rm -f "$STATE/skill-$name.warned" 2>/dev/null
+    elif [ "$(cat "$STATE/skill-$name.warned" 2>/dev/null)" != "$head" ]; then
+      emit "WARN skill $name: installed SKILL.md differs from agent-skills HEAD. Run: npx skills@latest add Thoven-CORP/agent-skills -g -y -a claude-code -a cursor --skill $name"
+      mkdir -p "$STATE"; printf '%s' "$head" > "$STATE/skill-$name.warned"
+    fi
+  done < <(git -C "$SKILLS_REPO" ls-tree -r --name-only HEAD -- skills | grep '/SKILL\.md$')
+}
+
 case "${1:-}" in
   "")
     take_lock || exit 0
     trap 'rm -rf "$LOCK"' EXIT
     report
+    skill_drift
     ;;
   *) echo "usage: thoven-sync" >&2; exit 2 ;;
 esac

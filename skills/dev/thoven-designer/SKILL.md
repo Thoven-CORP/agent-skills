@@ -7,6 +7,10 @@ description: Design, critique, or polish a Thoven surface; draw, mock or edit fr
 
 Judge a surface on the rendered page, never on its class list or its token match. `toHaveClass` passes while the colours fight, and the eye sees edges the box model does not.
 
+## Pitfalls
+
+- Open a variant with two lists before drawing: what the screen must say, grouped by what belongs together with parallel tables merged into one structure, and its grammar (one navigation pattern, one step marker, the button variants), each used one way. (LEARNINGS 2026-11-30)
+
 ## Authority
 
 1. A Paper frame, for the surface it shows: build its values, never the nearest token or role (Thoven law, "Build the design").

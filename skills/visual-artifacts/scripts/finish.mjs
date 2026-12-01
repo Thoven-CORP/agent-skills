@@ -2,6 +2,8 @@
 // Usage: node finish.mjs <file.html>
 // Inlines artifact.css (and workbook.js when <html data-workbook>), renders Mermaid to SVG with the
 // vendored Pele, and prepares each live flow (a diagram with data-live and its cases script).
+// Prints each section's visible words and fails a section over WORDS: the first screen is the main
+// visual, and dda79c0e's 27,000-word brief showed a page with no budget reads as text.
 // Idempotent: rerunning on a finished file rewrites nothing.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { render } from './vendor/pele.js';
@@ -12,6 +14,7 @@ const file = process.argv[2];
 if (!file) { console.error('usage: node finish.mjs <file.html>'); process.exit(2); }
 
 const before = readFileSync(file, 'utf8');
+if (!before.trim()) { console.error(`finish.mjs: ${file}: REFUSE the file is empty, nothing to measure`); process.exit(2); }
 const css = readFileSync(here('../assets/artifact.css'), 'utf8').trim();
 const js = readFileSync(here('../assets/workbook.js'), 'utf8').trim();
 const liveJs = readFileSync(here('../assets/liveflow.js'), 'utf8').trim();
@@ -76,6 +79,32 @@ for (const m of scripts) if (!lives.some((l) => l.id === m[2])) errors.push(`cas
 // Any diagram or live-flow failure stops the run before the file is touched
 if (errors.length) fail(errors.join('\n'));
 
+// Words: at most WORDS visible words a section; diagrams, scripts and styles are not counted
+const WORDS = 150;
+const visible = (s) => {
+  let t = s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
+  while (/<svg\b/i.test(t)) {
+    const next = t.replace(/<svg\b(?:(?!<svg\b)[\s\S])*?<\/svg>/gi, ' ');
+    if (next === t) break;
+    t = next;
+  }
+  return decode(t.replace(/<[^>]+>/g, ' ')).replace(/&[a-z0-9#]+;/gi, ' ');
+};
+const wordsIn = (s) => (visible(s).match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu) || []).length;
+const body = (html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i) || [null, html])[1];
+const sections = [];
+const top = body.replace(/<section\b([^>]*)>([\s\S]*?)<\/section>/gi, (_, attrs, inner) => {
+  const h2 = inner.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+  const id = attrs.match(/\sid="([^"]*)"/);
+  const name = (h2 ? visible(h2[1]).replace(/\s+/g, ' ').trim() : '') || (id && id[1]) || `section ${sections.length + 1}`;
+  sections.push({ name: name.length > 40 ? `${name.slice(0, 39)}…` : name, words: wordsIn(inner) });
+  return ' ';
+});
+sections.unshift({ name: 'top of page', words: wordsIn(top) });
+const counts = sections.map((s) => `${s.name} ${s.words}`).join(', ');
+const over = sections.filter((s) => s.words > WORDS);
+if (over.length) fail(`over ${WORDS} visible words a section; lead with the picture and cut the prose\n${over.map((s) => `  ${s.name}: ${s.words}`).join('\n')}\nwords: ${counts}`);
+
 // The page is the only scroll: a box grows to fit its content
 const blank = (m) => m.replace(/[^\n]/g, '');
 const own = html.replace(between('artifact.css'), blank).replace(between('workbook.js'), blank).replace(between('liveflow.js'), blank);
@@ -116,6 +145,7 @@ if (lives.length) {
 }
 
 if (html !== before) writeFileSync(file, html);
+console.log(`words: ${counts}`);
 console.log(`finished ${file}: css ✓, diagrams ${count}, workbook ${isWorkbook ? '✓' : '–'}${lives.length ? `, live ${lives.length}` : ''}`);
 
 function fail(msg) {

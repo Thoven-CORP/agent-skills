@@ -5,6 +5,76 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — a co-owner, not a stenographer: literal rules out, brakes back
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23
+
+**What happened.** A pendulum. The 11-12 rewrite answered a 22,138-word decisions log with literal rules: "Andres ruled" only on his quoted words, a ruling exactly as wide as his words, every unnamed flag or surface a question to him, every clause an exit criterion, restates "in his words". The 11-09 and 11-27 budget cuts then removed the brakes ("nothing is drawn until he says yes", stay in the current mode) and kept the accelerators. The hook reprints Pitfalls after each compaction, and three of four were the literal rules. Result across 23 sessions: his dictation pasted raw into specs, tickets and briefs (1c87b338, 26f69803, THV-2220); his analogies built literally (01a20a6a); engineering detail put to him as grill questions (1c87b338, 96ab14f6, 3f13d556); brainstorms turned into subagents and Paper calls (0ed692bc, 6b300bb1). He asks to be taught in about 3 of 10 sessions.
+**Why.** The rules cast him as the spec's author and the agent as its recorder. Nothing said to work out what he means, own the engineering detail, and bring him the shape and the tradeoffs.
+**What changed.** Pitfalls: the quoted-"Andres ruled" line is cut; a ruling is as wide as what he meant, read back when ambiguous; his ask becomes exit criteria once he confirms the reading. Scope: each confirmed point of a build ask is an exit criterion; "A question is not a work order" merges into "Read the mode of the ask" (talk stays talk until he says build or go); "Restate before acting" is in your own words with analogies translated, then shape and tradeoffs, and nothing starts until he says yes; reversible work runs without asking only once he has asked for work. Delegation: fan-out only after he approves a plan. Replies: a table is reference, never the picture. Records and the Log paraphrase; his raw words stay in the session transcripts (Andres, 2026-11-30). Supersedes the 2026-11-12 Pitfalls and the 2026-10-25 "in his words" restate form.
+
+---
+
+## 2026-11-30 — a Dia page opens once, then refreshes
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 2
+
+**What happened.** Andres, 11-30: "can you also stop opening a new dia page for every leittle thing, You keep opening more tabs" (1c87b338, about 337 `open -a Dia` calls, 147 on 11-30). In 224f263a he said "dia is not needed".
+**Why.** The work-session page bullet said "Open finished work in Dia the moment it lands, hard-reloaded… a later save updates the same tab". A shell `open` with a cache-busting URL opens a new tab every time, and visual-artifacts `references/delivery.md` (fixed 11-28) says the opposite: open once, refresh the known tab.
+**What changed.** Replaced that sentence with a pointer to `delivery.md`: "Open a new artifact" once, then "Update an open artifact". Supersedes the 2026-11-05 "finished work opens itself, hard-reloaded" entry. The words it freed paid for this run's other rows.
+
+---
+
+## 2026-11-30 — close a wave before dispatching the next
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 5
+
+**What happened.** Main dispatched again each time an agent came back. Andres, 11-30: "pause and reconcile everything… you keep pushing ahead instead of cleaning everything up, showing me the plan" (1c87b338). Also 26f69803 ("can we stop adn reconcile everything that has changed"), 224f263a, 0ed692bc, 6b300bb1.
+**Why.** Delegation said "independent units fan out at once" and nothing closed a batch; with the law's "Own what you find", every report chained a new dispatch.
+**What changed.** Delegation's fan-out line gained: the next wave dispatches only after the last one is closed (changes on the work-session page, Linear updated, next units shown to him in order). No line removed; it extends the fan-out rule.
+
+---
+
+## 2026-11-30 — a flow few users reached is rebuilt in one pass
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 3
+
+**What happened.** Sessions kept parallel old paths and adapters on a flow few users had reached. Andres, 11-30: "we're a pre-seed startup… you're oversaturated on this incremental build… Why are there two doors?" (1c87b338); "solve the premise that started the issues" (b82cef24); 03b9395b's production-count audit was "not what I wanted". Counter-case: core infra migrates later (ba0d2e89, 11-24).
+**Why.** The law's "Subtract before you add" says to delete what a change replaces, but nothing said when a one-pass rebuild beats a gradual one, so sessions defaulted to adapters and defended them as main's own decision.
+**What changed.** Scope and asks gained "Rebuild, don't layer": one deep module in one pass, replaced paths deleted in the same change, keeping an old path is a question with its cost in lines, core infrastructure (scheduling, money) migrates later. Paid for by the Dia sentence removed in this run.
+
+---
+
+## 2026-11-30 — subagent reports fold into the one page
+
+> reflect · 2026-11-30 · b7e860dd · broken-rule · applied · seen 3
+
+**What happened.** Main listed seven subagent report files to Andres: "Can you consllidate it into one report why do we have so many" (b7e860dd, 11-30). Ad-hoc briefs asked 15 subagents to write `report.md`, which the harness refused (26f69803, 3f13d556).
+**Why.** "One canonical artifact per topic" covered main's page, not what subagents hand back.
+**What changed.** "Evidence is short and visual" gained: a subagent returns its report as its final message and saves only evidence files; main folds those reports into the topic's one page and never lists them as files.
+
+---
+
+## 2026-11-30 — demo names spelled out; no legal counsel
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 3
+
+**What happened.** Main, 11-30: "I will switch the demo teacher to Maya Chen (the real seed teacher)" (1c87b338), and the compaction summary carried it on. A review page told Andres to "ask counsel".
+**Why.** Records said "Andres Martinez or real fixtures, never an invented name", so a seeded "Maya" read as allowed. Both rules lived only in frontend memory (`feedback_demo_names`, `project_no_legal_counsel`), which subagents never read.
+**What changed.** Records' demo-data sentence is replaced: demo names are Andres, Toomy, Manolo and Pepe, and a Maya, Leo, Priya or Ava, even in a real seed, is renamed on sight. New line: "Thoven has no legal counsel: state the risk, recommend, Andres rules."
+
+---
+
+## 2026-11-30 — "I don't see it" opens what he is looking at
+
+> reflect · 2026-11-30 · 4530f269 · correction · applied · seen 3
+
+**What happened.** Andres: "I also dont see it in paper" (4530f269, 11-26), "where are the stamps" (8b889f9b, 11-25), "dude I literally do not see those teacehrs" (1c87b338, 11-29). Main answered in words.
+**Why.** 4f6a769ce (the THV-2195 budget cut) removed "When he says he does not see the change, open the artifact he is looking at first"; "where he saw it" was narrower.
+**What changed.** "Show, then ask" gained: when he says he does not see something, open what he is looking at and name its file, page and frame. Restores the cut line, paid for by the Dia sentence removed in this run.
+
+---
+
 ## 2026-11-27 — writing-for-agents and automate-me audit
 
 > THV-2201 · 2026-11-27 · audit · applied
@@ -151,7 +221,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 **What happened.** Asked what was live, the agent read `render.yaml` and never tried the loaded Render plugin. Andres wrote "I am confused… and we need to deprecate this flag" and the explanation came about 600 lines later, after the work. "Includes plus per_page limit" shipped without `per_page` and the gap surfaced after the PR opened as "left alone".
 **Why.** A config file is intent, a work order in the same message outranked the Confused rule, and a clause dropped silently reads as scope creep avoided.
-**What changed.** Three sentences added, none removed, since no line covered them: "Look before you claim or ask" (what is live comes from the vendor's tool), "Confused" (it holds when the message also orders work), "Hold his scope" (each clause is an exit line, asked before dropping).
+**What changed.** Three sentences added, none removed, since no line covered them: "Look before you claim or ask" (what is live comes from the vendor's tool), "Confused" (it holds when the message also orders work), "Hold his scope" (each clause is an exit line, asked before dropping). 2026-11-30: that clause now reads "each point of a build ask he confirmed".
 
 ---
 
@@ -175,11 +245,11 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-11-12 — andres-mode is main's file; Pitfalls is the writer's card
 
-> session · 2026-11-12 · meta-analysis instructions rewrite · broken-rule · applied · seen 2+
+> session · 2026-11-12 · meta-analysis instructions rewrite · broken-rule · Pitfalls superseded 2026-11-30 · seen 2+
 
 **What happened.** Builders read all 4,289 words, and parity, the verify cadence and the fix-round rule each had up to five other copies that disagreed.
 **Why.** One rule with many homes means a change reaches some of them.
-**What changed.** Parity and the builder's checks moved to the law and `verify`; Records and Spec writing point at `workspace`; Hard rules hold each rule once; Pitfalls is four writing rules. Details: `releases/2026-11-12-instructions-rewrite.md`.
+**What changed.** Parity and the builder's checks moved to the law and `verify`; Records and Spec writing point at `workspace`; Hard rules hold each rule once; Pitfalls is four writing rules. Details: `releases/2026-11-12-instructions-rewrite.md`. 2026-11-30: superseded for Pitfalls: the quoted-words and as-wide-as-his-words rules are gone (see 2026-11-30, "a co-owner, not a stenographer").
 
 ## 2026-11-09 — hard rules go first; CI runs on the integration landing, not each ticket
 
@@ -288,11 +358,11 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-11-05 — finished work opens itself, hard-reloaded
 
-> reflect · 2026-11-05 · e55ecd26 · aa149f6a · broken-rule · applied · seen 2
+> reflect · 2026-11-05 · e55ecd26 · aa149f6a · broken-rule · superseded 2026-11-30 · seen 2
 
 **What happened.** Andres asked twice for finished work to be opened for him: "open it when it's done instead of asking me" (e55ecd26), "open and refresh it so we dont have stale css" (aa149f6a).
 **Why.** The rule lived only in a ~/thoven auto-memory that frontend sessions never load.
-**What changed.** Replies, the visual-explainer bullet: anything background work produces for him to look at opens the moment it lands with a cache-busting hard reload (`open -a Dia "<url>?r=$(date +%s)"`), the reply says what was opened, and it never asks first.
+**What changed.** Replies, the visual-explainer bullet: anything background work produces for him to look at opens the moment it lands with a cache-busting hard reload (`open -a Dia "<url>?r=$(date +%s)"`), the reply says what was opened, and it never asks first. Superseded 2026-11-30: the hard-reload URL opened a new tab on every save; opening and refreshing now follow visual-artifacts `references/delivery.md` (see "a Dia page opens once, then refreshes").
 
 ## 2026-11-05 — restate his scope and hold to it
 
@@ -432,11 +502,11 @@ In migration session 01a17981, Andres corrected the proposed transfer ceremony: 
 
 ## 2026-10-25 — restate multi-point design feedback before redrawing
 
-> reflect · 2026-10-25 · 0f23577b · 389b9590 · 01a16fa4 · 95c4b104 · 6b300bb1 · dda79c0e · 861c1941 · 5320f873 · 7528effe (+8) · skill-gap · applied · seen 20
+> reflect · 2026-10-25 · 0f23577b · 389b9590 · 01a16fa4 · 95c4b104 · 6b300bb1 · dda79c0e · 861c1941 · 5320f873 · 7528effe (+8) · 1c87b338 · 4530f269 · skill-gap · superseded 2026-11-30 · seen 22
 
 **What happened.** Andres asked four times in three sessions for his feedback to be played back before anything was drawn: "Restate your understanding of my feedback. before drawing and tweaking I want you to mockup with ascii in chat" (0f23577b), "Restate my decisions so you can align" (389b9590). When the restate was skipped, the lightbox came back full-screen: "it should be small popup not the full screen".
 **Why.** No rule asked for a restate before a redraw, so each round went straight to drawing.
-**What changed.** Replies: "Restate before redrawing" now covers two or more points on art, copy, or layout. 2026-10-31: still missed with andres-mode loaded (95c4b104). Seen 7. 2026-11-23: Andres typed `/in-your-own-words` himself in 13 sessions, because the rule covered only art, copy and layout and "Hold his scope" only the start of a task. "Restate before redrawing" is replaced by "Restate before acting": any message with two or more points, or a new idea, comes back as a numbered list before work starts; "Hold his scope" points at it. Seen 20.
+**What changed.** Replies: "Restate before redrawing" now covers two or more points on art, copy, or layout. 2026-10-31: still missed with andres-mode loaded (95c4b104). Seen 7. 2026-11-23: Andres typed `/in-your-own-words` himself in 13 sessions, because the rule covered only art, copy and layout and "Hold his scope" only the start of a task. "Restate before redrawing" is replaced by "Restate before acting": any message with two or more points, or a new idea, comes back as a numbered list before work starts; "Hold his scope" points at it. Seen 20. 2026-11-30: restates kept the form but compressed his points: "this is such a oversimplification… add in plain English name of the component" (1c87b338), "inlcude the paths to the screenshtos" (4530f269). "Restate before acting" now gives one row per point naming the component and screen in plain words, with his screenshot paths, and anything unclear as a question. Seen 22. 2026-11-30: superseded: the restate is in the agent's own words, analogies translated, then shape and tradeoffs, and nothing starts until he says yes (see 2026-11-30, "a co-owner, not a stenographer").
 
 ## 2026-10-25 — a ruling amends its row and every stale copy
 
@@ -692,11 +762,11 @@ In migration session 01a17981, Andres corrected the proposed transfer ceremony: 
 
 ## 2026-09-14 — plain product language, no ids in chat
 
-> reflect · 2026-09-14 · memory:feedback_plain_language_reports_no_ticket_ids · 39a12a43 · d9f3ef92 · b40065c8 · 96659353 · e55ecd26 · 16b02206 · broken-rule · applied · seen 8
+> reflect · 2026-09-14 · memory:feedback_plain_language_reports_no_ticket_ids · 39a12a43 · d9f3ef92 · b40065c8 · 96659353 · e55ecd26 · 16b02206 · 8b889f9b · 1c87b338 · 4530f269 · e2ee8938 · broken-rule · applied · seen 19
 
 **What happened.** On 09-07, after about 50 autonomous turns with no report, Andres could not follow references like ticket and decision ids: "You're speaking to me as if I have the full context of all of Linear". On 09-14 grill questions phrased as "settles ADR5, D1" got "Can you stop speaking to me in adr 5 and d1".
 **Why.** Ids point into context he does not carry. This holds even when a skill or brief asks to cite ledger rows; they belong in the ledger write.
-**What changed.** Step in Replies, the "Lead with the finding" line: a plain report after a long stretch; no ticket or decision ids in chat or a question. 2026-10-25: three more sessions led status lists with ids ("describe the tickets in actual words instead of jus thet e ticket number", 39a12a43); promoted to a Pitfall naming each item by feature, PR and worktree. 2026-11-05: questions named things he could not place ("the 51 accounts, is this teachers", 96659353; "what you said was not selected", e55ecd26; "q2) idk what this is talking about", 16b02206). The Lead-with-the-finding bullet now says every question or open item names what the thing is and where he saw it, so it stands without scrollback.
+**What changed.** Step in Replies, the "Lead with the finding" line: a plain report after a long stretch; no ticket or decision ids in chat or a question. 2026-10-25: three more sessions led status lists with ids ("describe the tickets in actual words instead of jus thet e ticket number", 39a12a43); promoted to a Pitfall naming each item by feature, PR and worktree. 2026-11-05: questions named things he could not place ("the 51 accounts, is this teachers", 96659353; "what you said was not selected", e55ecd26; "q2) idk what this is talking about", 16b02206). The Lead-with-the-finding bullet now says every question or open item names what the thing is and where he saw it, so it stands without scrollback. 2026-11-30 (reflect, seen 19): about 11 sessions had "I'm confused" turns caused by internal labels ("match your BD33 rows", 8b889f9b: "i have no context on what screeen and what feature for who"; "answer 25's row", 1c87b338; "not a release 1 problem", 4530f269; also e2ee8938, 394e3ae6, 73b93158, b7e860dd), and Andres typed `/bro` 34 times across 19 sessions. The rule sat in Replies, and the `thoven-andres-mode` hook reprints only Pitfalls after a compaction (1c87b338 had about 45). The "Eight lines or fewer… appears only when he must act on it" sentences and the "Confused." line moved word for word into Pitfalls.
 
 ---
 

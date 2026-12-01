@@ -5,6 +5,22 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — A status, header or redirect promise is tested against a built server
+
+> reflect · 2026-11-30 · THV-2255 · skill-gap · applied · seen 1
+
+**What happened.** Search Console flagged a Soft 404 on 2026-11-29 (THV-2255): a missing teacher or unknown lesson slug returned 200. `app/lessons/[instrument]/page.test.tsx` (2d02995c8, THV-1481) asserted that `generateMetadata(...)` returned `{}` and that render throws, and passed while production streamed a 200 marked index, follow. The fix (9adc2342c) moved `notFound()` into `generateMetadata`, proved by `curl -I`.
+**Why.** A streamed Next page sends its status before the body throws, so a render-level throw can never fail on the status. Step 2 named no seam for HTTP promises.
+**What changed.** Pitfall: a promise about an HTTP status, header or redirect is tested against a built server's response (`next build && next start`, `curl -I`).
+
+## 2026-11-30 — Red, then green held
+
+> reflect · 2026-11-30 · 1c87b338 · success · applied · seen 1
+
+**What happened.** Builders under 1c87b338 proved each fix red on base and green at the fix with no rework: agent-athv-2228-builder, "fails at `d0c774f3f` and passes at `431cac74d`", and agent-abuild-2242 (also agent-afix-2242).
+**Why.** Step 3 asks for the red run and the green run of the same command, and the builders reported both.
+**What changed.** Nothing; keep step 3 as written.
+
 ## 2026-11-23 — an audit deletes the dead code it finds
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1

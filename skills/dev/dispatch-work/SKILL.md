@@ -16,9 +16,11 @@ ticket. Main owns Linear, pushes and product calls; the builder owns the code on
 
 - Make a small visual correction from Andres yourself, exactly as worded, and measure its computed style before you report. Dispatch multi-file builds only. (LEARNINGS 2026-10-01)
 - Compare the ticket's flow wording with the frames it names before you dispatch. The frame wins on what it shows: fix the ticket in Linear first. (LEARNINGS 2026-10-09)
-- Write each ruling Andres gave in chat into the spec before dispatch, in his words with its Log entry, and link it from the ticket's Build from. (LEARNINGS 2026-09-27)
+- Write each ruling Andres gave in chat into the spec before dispatch, in plain words linked to its Log entry, and link it from the ticket's Build from. (LEARNINGS 2026-09-27)
 - Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
 - Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-22)
+- Put a batch of findings Andres reports through [review.md](references/review.md) "Handling findings", grouped by cause, before any fix dispatches. A cause that is a module's shape gets an architecture pass over that flow first. (LEARNINGS 2026-11-30)
+- Send every follow-up and fix unit through [brief.md](references/brief.md), pointed at the ticket's exit criteria. (LEARNINGS 2026-11-30)
 
 ## 1. Ready, then pick the model
 
@@ -65,7 +67,7 @@ The builder's final message is its REPORT ([brief.md](references/brief.md)).
 | `DONE`, each exit criterion measured | Step 5 |
 | `DONE` with a criterion unmeasured | Send it back: "Measure every exit criterion." |
 | `DONE_WITH_CONCERNS` | As `DONE`; the concerns join the review's findings |
-| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres word for word, and his answer goes into the spec |
+| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres in plain words, and his answer goes into the spec |
 | `BLOCKED` | Context gap: answer it. Too hard: a fresh builder one model tier up. Too big: split the ticket |
 
 A correction is an edit to the ticket line in Linear, then one message to a running builder:
@@ -84,11 +86,10 @@ finding is handled as review.md says.
 
 ## 6. Close
 
-1. Arm auto-merge once the review passes; after the merge, `workspace` `update THV-x merged <n>`.
+1. Arm auto-merge once the review passes; after the merge, run `/babysit-pr` "After the merge".
    Comment where the work lives: "Merged on `<branch>`, reaches `main` when the branch lands", or
    "Done on `main`, on staging".
 2. Every sub-issue opened for a finding is Done before this ticket closes.
-3. Remove the ticket's own tree with `thoven-worktree remove`, never a live integration tree.
 
 **Done when:** the ticket reads Merged or Done with that comment, and `git worktree list` no longer
 shows its own tree.

@@ -91,8 +91,8 @@ working: all Todo. How ready it is lives in its Exit criteria and its cycle, nev
 status. Linear's Active view hides Backlog, so an issue there drops out of sight; 92 agent-created
 issues landed there before this rule.
 
-**Backlog takes Andres's words.** An issue moves to Backlog only when Andres parks it in this
-session, and the move's comment quotes his line. A reconcile, a cleanup, or a subagent leaves Todo as
+**Backlog takes Andres's yes.** An issue moves to Backlog only when Andres parks it in this
+session, and the move's comment says so in plain words with the date. A reconcile, a cleanup, or a subagent leaves Todo as
 Todo.
 
 **Work moves the status the turn it starts.** Any session that starts work on an issue sets
@@ -106,7 +106,7 @@ the same write if the parent reads Todo or Backlog.
 |---|---|
 | **Spec** | Current truth: what each surface shows and does. A native Linear document. |
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
-| **Log** | Why the Spec or Architecture changed: the question, his words, options turned down, the chat it came from. A native Linear document. |
+| **Log** | A short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again (workspace SKILL.md, "Writing to Linear"). A native Linear document. |
 | **Plan** | The builder's scratch file for its own session. Never a Project document. |
 | **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Build the design"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>` (`feature-ledger` `references/RECONCILIATION.md`). A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
@@ -354,8 +354,8 @@ worktree, paired-repo and proof provenance.
 **Projects are Features, never repos.** A Project spans frontend and backend. A standing Project
 (`Tech debt`, `Small fixes`, `Operations`) has no end date.
 
-**The workspace has two labels, `Follow-up` and `Tech debt`,** because "the labels need to be
-actually something useful" (Andres, 2026-11-12); the ticket header already says its kind. `Bug`,
+**The workspace has two labels, `Follow-up` and `Tech debt`,** because only labels that change
+what someone does are useful (Andres, 2026-11-12); the ticket header already says its kind. `Bug`,
 `Feature` and `Improvement` are retired: old tickets keep them, no new ticket gets one. Deployment's
 own labels are untouched.
 
@@ -368,7 +368,7 @@ A problem found during a build is fixed in its round, or becomes a sub-issue of 
 | A deferral of work in the feature's own code | `Follow-up` | The same Project, milestone **Follow-ups** (its last stage) |
 | A problem outside the feature's code | `Tech debt` | The inbox (Triage). Andres accepts it into the `Tech debt` Project, declines it, or marks it a duplicate |
 
-The ticket quotes his yes and carries its evidence, because a quiet follow-up never closes.
+The ticket states his dated yes in plain words and carries its evidence, because a quiet follow-up never closes.
 
 ### Priority
 

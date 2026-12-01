@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — the law drops quoted rulings; poteto-mode proceeds only on a work ask
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23
+
+**What happened.** A pendulum. The 11-12 instructions rewrite answered a 22,138-word decisions log with literal rules (rulings quoted, exactly as wide as his words, logged verbatim), and the 11-09 and 11-27 budget cuts removed the brakes ("nothing is drawn until he says yes", stay in the current mode) while keeping the accelerators. Across 23 sessions his raw dictation landed in specs, tickets and briefs (1c87b338, 26f69803), his analogies were built literally (01a20a6a), engineering detail went to him as questions (1c87b338, 96ab14f6), and brainstorms turned into work (0ed692bc, 6b300bb1).
+**Why.** The law's Records put "Andres ruled" only on his quoted words, and "Own what you find" sent every edge case real users will hit to him. poteto-mode's "restate… then proceed", "Just do it" and "Never Block on the Human" carried brainstorms into work (6b300bb1: "Do not build do not build yet").
+**What changed.** Law, Records: "Andres ruled" sits on a rule in plain product words with the date he said yes; his raw words stay in the session transcripts (Andres, 2026-11-30). Own what you find: a product call goes to Andres; an edge case is decided and stated in one line. New `skill-overrides/poteto-mode.SKILL.md`, a full copy of the patched installed skill with three lines changed: proceed only when the message asks for work, and a brainstorm or grill waits for the user's yes. An upstream poteto-mode update is now replaced by this copy until it is refreshed.
+
+---
+
 ## 2026-11-12 — the landing line, and where a leftover problem goes
 
 > session · 2026-11-12 · linear system · ruling · applied · seen 1

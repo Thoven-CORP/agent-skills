@@ -5,6 +5,22 @@ New entries go on top. Keep each one to: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — a listing flag runs on the laptop
+
+> reflect · 2026-11-30 · 015910a4 · tooling · applied · seen 2
+
+**What happened.** On 11-28 015910a4 was denied "heavy work runs on the mini: remote-verify --help" and "remote-verify --print-draft-specs --base origin/main", stopped before verify and asked Andres. 23 transcripts in the window carry the same denial for `--help`, `--print-merge-specs`, `--print-draft-specs` or `playwright test --list`.
+**Why.** `heavy_table` in `thoven-guard-bash` matched the `bin/verify` and `playwright test` prefixes with any arguments, though the guard's own `gh pr merge` message and `branches-and-prs.md` say to run `bin/verify --print-merge-specs` first.
+**What changed.** The guard lets a `bin/verify` or `playwright test` whose arguments carry `--help`, `--print-merge-specs`, `--print-draft-specs` or `--list` run on the laptop; a run that executes tests still goes to the mini. Cases in `thoven-guard-bash-test`.
+
+## 2026-11-30 — a pushed commit runs in a throwaway worktree, not a Mutagen mirror
+
+> reflect · 2026-11-30 · d9af4370 · skill-gap · applied · seen 2
+
+**What happened.** In d9af4370 (11-30) `mutagen sync list` showed no session for the ticket's worktree, the agent stopped with "the production-build proof hasn't run", and PR #847 shipped without it. In 1c87b338 (11-28) a subagent hit the same dead session and hand-built a mini worktree at the pushed branch, which worked.
+**Why.** mirror-run step 2 called a missing session a setup gap needing Andres, and the law gives each parent its own worktree, so almost every check hit it.
+**What changed.** mirror-run step 2 defaults to a throwaway mini worktree fetched at the pushed SHA, as `remote-verify` does; Mutagen stays for unpushed edits.
+
 ## 2026-11-28 — reach the mini over Rex when it answers
 
 > manual · 2026-11-28 · rex-upgrade plan · tooling · applied · seen 1

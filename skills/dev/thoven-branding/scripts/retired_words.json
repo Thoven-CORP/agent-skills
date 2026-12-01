@@ -106,5 +106,11 @@
     "pattern": "\\bmake-?ups?\\b[^.!?\\n]*\\b(?:refund|credit)\\w*|\\b(?:refund|credit)\\w*\\b[^.!?\\n]*\\bmake-?ups?\\b",
     "say": "a makeup is a missed session the teacher gives back",
     "why": "thoven-branding plain-copy, Lexicon: a makeup is a missed session the teacher gives back, never a refund or a credit (Andres, 2026-11-24)"
+  },
+  {
+    "id": "counted-lessons",
+    "pattern": "\\b(?:\\d+(?:st|nd|rd|th)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+lessons?\\b",
+    "say": "session(s): a counted meeting is a session, and lessons name the arrangement",
+    "why": "frontend design/lexicon/LEXICON.md, Session: the unit, one live meeting; a session is a unit of lessons (Andres, 2026-11-25: \"it says lessons instead of sessions\")"
   }
 ]

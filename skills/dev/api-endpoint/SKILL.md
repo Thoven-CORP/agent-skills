@@ -3,86 +3,61 @@ name: api-endpoint
 description: "Use when the user asks to create a new API integration file, add a new backend endpoint function, scaffold a fetch wrapper, or add a new -api.ts file in lib/. Triggers on keywords: API, endpoint, fetch, backend, integration, rails."
 ---
 
-## File Naming
+## Placement
 
-Kebab-case with `-api.ts` suffix in `lib/`. Examples: `teacher-booking-api.ts`, `parent-calendar-api.ts`.
+A file one area reads lives in that area's folder (`lib/<area>/`, beside its readers); the `lib/` root holds what two or more areas read. Name it kebab-case with an `-api.ts` suffix. `__tests__/invariants/lib-placement-scan.test.ts` refuses a new single-area file in the `lib/` root.
 
 ## Quick Reference
 
 | Element | Pattern |
 |---|---|
-| **Imports** | `import { API_BASE_URL, handleApiError } from './api'` |
-| **Auth headers** | `import { getAuthenticatedRailsHeaders } from './rails-headers'` |
-| **Public headers** | `import { getRailsHeaders } from './rails-headers'` |
-| **GET (auth)** | `fetch(\`${API_BASE_URL}/api/v1/...\`, { method: 'GET', headers: getAuthenticatedRailsHeaders() })` |
-| **GET (public)** | `fetch(\`${API_BASE_URL}/api/v1/...\`, { method: 'GET', headers: getRailsHeaders() })` |
-| **POST/PATCH/DELETE** | Add `body: JSON.stringify(data)` to fetch options |
-| **Function prefixes** | `fetch*` (GET list), `get*` (GET single), `create*` (POST), `update*` (PATCH/PUT), `delete*` (DELETE), `list*` (paginated GET) |
-| **Response unwrap** | `const data = await response.json(); return data.data` |
+| **Transport** | `import { railsFetch } from '@/lib/api/boundary'`. Only `lib/api/boundary.ts` calls `fetch`; `__tests__/invariants/raw-fetch-scan.test.ts` refuses it anywhere else |
+| **Base URL** | `import { API_BASE_URL } from '@/lib/api-config'`; every path starts `/api/v1/` |
+| **Headers** | `getAuthenticatedRailsHeaders()` (signed in) or `getRailsHeaders()` (public) from `@/lib/rails-headers` |
+| **Reply** | `railsFetch` returns `{ kind: 'ok', status, body }` or an `http` refusal (`status`, `body`), and throws only when the request never arrived |
+| **Validated read** | `railsJson(url, init, zodSchema, { http: '<what did not load>' })` from `@/lib/private-lessons/rails-json` parses the body and throws `RailsHttpError` or `RailsPayloadInvalid` |
+| **Function prefixes** | `get*` (GET), `create*` (POST), `update*` (PATCH/PUT), `delete*` (DELETE), `list*` (paginated GET) |
 
-## Code Example (from codebase)
+## Code Example (from `lib/check-in-notes-api.ts`)
 
 ```typescript
-import { API_BASE_URL, handleApiError } from './api'
-import { getAuthenticatedRailsHeaders } from './rails-headers'
+import { z } from 'zod'
 
-// --- TypeScript interfaces first ---
+import { API_BASE_URL } from '@/lib/api-config'
+import { railsFetch } from '@/lib/api/boundary'
+import { railsJson, RailsHttpError } from '@/lib/private-lessons/rails-json'
+import { getAuthenticatedRailsHeaders } from '@/lib/rails-headers'
 
-export interface BookingRequest {
-  id: string
-  student_name: string
-  status: 'pending' | 'confirmed' | 'rejected'
+const NOTES_URL = `${API_BASE_URL}/api/v1/teachers/check_in_notes`
+
+const notesSchema = z.object({
+  items: z.array(z.object({ id: z.string(), read: z.boolean() })),
+  unread_count: z.number().int().nonnegative(),
+})
+
+// --- Validated GET ---
+
+function getCheckInNotes() {
+  return railsJson(
+    NOTES_URL,
+    { method: 'GET', headers: getAuthenticatedRailsHeaders() },
+    notesSchema,
+    { http: 'Unable to load check-in notes', invalid: 'Invalid check-in notes response', notFound: 'http' },
+  )
 }
 
-// --- Authenticated GET ---
+// --- POST with no body to read ---
 
-export const fetchBookingRequests = async (): Promise<BookingRequest[]> => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/teachers/requests`, {
-      method: 'GET',
-      headers: getAuthenticatedRailsHeaders(),
-    })
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch booking requests: ${response.status}`)
-    }
-
-    const data = await response.json()
-    return data.data
-  } catch (error: any) {
-    console.error('Error fetching booking requests:', error)
-    throw new Error(handleApiError(error))
-  }
-}
-
-// --- Authenticated PATCH ---
-
-export const updateRequestStatus = async (
-  requestId: string,
-  status: 'confirmed' | 'rejected'
-): Promise<void> => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/teachers/requests/${requestId}`, {
-      method: 'PATCH',
-      headers: getAuthenticatedRailsHeaders(),
-      body: JSON.stringify({ status })
-    })
-
-    if (!response.ok) {
-      throw new Error(`Failed to update request status: ${response.status}`)
-    }
-  } catch (error: any) {
-    console.error('Error updating request status:', error)
-    throw new Error(handleApiError(error))
+async function markCheckInNotesRead(checkInIds: readonly string[]): Promise<void> {
+  const reply = await railsFetch(`${NOTES_URL}/mark_read`, {
+    method: 'POST',
+    headers: getAuthenticatedRailsHeaders(),
+    body: JSON.stringify({ check_in_ids: checkInIds }),
+  })
+  if (reply.kind !== 'ok') {
+    throw new RailsHttpError(reply.status, {}, 'Unable to mark check-in notes read', { cause: reply })
   }
 }
 ```
 
-## Common Mistakes
-
-- **Wrong import**: Using `API_CONFIG` instead of `API_BASE_URL` from `./api`
-- **Missing `/api/v1/` prefix**: All endpoints start with `/api/v1/`
-- **Using `fetch` headers directly**: Always use `getRailsHeaders()` (public) or `getAuthenticatedRailsHeaders()` (auth) -- never manually build Content-Type/Accept headers
-- **Forgetting `handleApiError`**: Always wrap thrown errors with `throw new Error(handleApiError(error))`
-- **Not unwrapping response**: Backend wraps data in `data.data`, not `data` directly
-- **Direct component fetch calls**: Never call `fetch()` in components -- always create a function in `lib/*-api.ts`
+Components reach these functions through a hook or a query (the file above exports `useCheckInNotesQuery`), never through `fetch`.

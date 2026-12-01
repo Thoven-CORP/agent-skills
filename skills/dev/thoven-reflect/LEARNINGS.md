@@ -5,6 +5,22 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — a stale install warns at the next sync
+
+> reflect · 2026-11-30 · 2466a230 · tooling · applied · seen 1
+
+**What happened.** journey-map was rebuilt in fc43933fc (11-27 23:03), but the installed copy stayed old until 11-28 17:19, so subagent agent-ajourney-map-2466a230 (11-28 03:46) ran the deleted seat-based steps.
+**Why.** A commit to this repo changes nothing on the machine until someone reinstalls, and nothing compared the two.
+**What changed.** `thoven-sync` warns once per HEAD when an installed `~/.agents/skills/<name>/SKILL.md` differs from `skills/**/<name>/SKILL.md` at HEAD (ignoring `disable-model-invocation`), naming the skill and the install command. It never fails. Case in `thoven-sync-test`, which also had six assertions left stale by cb650f180; they now match the tool.
+
+## 2026-11-30 — a skill a brief names must be model-invocable
+
+> reflect · 2026-11-30 · 1c87b338 · tooling · applied · seen 2
+
+**What happened.** 1c87b338's build brief said to load emil-design-eng and better-layout; the Skill tool refused them for subagents agent-afix-2241 and agent-abuild-2243, refused interface-review for agent-atable-2242, and refused terminal-browser in d1fe6a9e. afix-2241 went to code without either SKILL.md.
+**Why.** All four carry `disable-model-invocation: true` while orchestrate, thoven-designer `sources.md` and visual-artifacts `delivery.md` name them, and none was in `skills-invocable.txt`.
+**What changed.** The four are in `enforcement/config/skills-invocable.txt`; copied to `~/.claude/skills-invocable.txt` and `reapply-skill-patches.py` unblocked them in `~/.agents/skills`.
+
 ## 2026-11-23 — review every skill in use, not only the last one loaded before a correction
 
 > reflect · 2026-11-23 · e2ee8938 · skill-gap · applied · seen 1

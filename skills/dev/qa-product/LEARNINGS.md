@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — qa-product owns when a walk is owed
+
+> reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 2
+
+**What happened.** standing.md said a change is walked "when its exit criteria ask for it", so THV-2016 merged on Nov 24 unwalked and its first walk (THV-2116) found three notice bugs. In 1c87b338 the opposite: "do not overdo the walkthroughs just test in a different format, this is what is taking so long", and "some of these things are like I will see".
+**Why.** The law says a parent is walked before it lands, standing.md made it optional, and "Pick the run" said when to walk but never when a walk is not owed.
+**What changed.** "Pick the run": a user-facing parent is walked once before it lands, its exit criteria choose which journeys and never whether, and a fix round between Andres's own walks gets `check-build`. dispatch-work standing.md points here.
+
 ## 2026-11-28 — Renamed to qa-product; dogfood and preflight folded in; design judgment moved to qa-design
 
 > session · 2026-11-28 · THV-2197 · correction · applied · seen 1

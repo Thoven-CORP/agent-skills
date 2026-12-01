@@ -127,3 +127,18 @@ otherwise report that the PR is ready. Right before a merge, and in any reply th
 check the PR again, because the user may have acted in the GitHub UI. Never merge when it is DIRTY. Without a merge queue, also never
 merge when it is BEHIND or when base commits that landed after the last green run
 touch this PR's files: rebase, push, and wait for green again.
+
+## After the merge
+
+On a Thoven repo, once the PR merges (`pr-wait` or `pr-queue-wait` exits 0), close it out in the
+same turn:
+
+1. `workspace` `update THV-x merged <n>` for each ticket the PR carries.
+2. A merge also closes the sub-issues and unbuilt parents above a merged ticket. Reopen each one
+   whose work is not on its target branch, back to the status it had.
+3. Remove the PR's own tree with `~/thoven/agent-skills/enforcement/bin/thoven-worktree remove <path>`,
+   never a live integration tree or one another session works in.
+4. Prune the merged branch: `~/thoven/agent-skills/enforcement/bin/thoven-branch-prune --delete`.
+
+Done when each ticket reads Merged or Done, every ticket the merge closed holds merged work,
+`git worktree list` no longer shows the PR's tree, and its branch is gone.

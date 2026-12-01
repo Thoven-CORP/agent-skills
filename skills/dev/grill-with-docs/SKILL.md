@@ -9,8 +9,9 @@ description: >-
 
 ## Pitfalls
 
-- Derive the item list only from the Linear Project description and what Andres pasted; add nothing from your own research, and leave items he called resolved closed. Your own findings go in a separate list labelled as yours, never into a grill question. (LEARNINGS 2026-10-08)
-- Before putting a fork to Andres, read the Linear Project description and parent decisions, grep prior session transcripts and Mem0 for a ruling, quote it with its date, and ask only what it leaves open. (LEARNINGS 2026-09-14)
+- Grill toward his goal: his examples illustrate it and never become items of their own. Leave items he called resolved closed, and keep your own findings in a separate list labelled as yours. (LEARNINGS 2026-10-08, 2026-11-30)
+- Before putting a fork to Andres, read the Linear Project description and parent decisions, grep prior session transcripts and Mem0 for a ruling, state it in plain words with its date, and ask only what it leaves open. (LEARNINGS 2026-09-14)
+- No issue means a brainstorm: skip the gate, ask, write nothing. (LEARNINGS 2026-11-30)
 
 ## Session gate
 
@@ -23,15 +24,15 @@ JSON
 ```
 
 Exit 1 → `workspace` `start` (claim In Progress, milestone, assignee, tool comment). Re-run.
-When the gate is green, invoke the `grilling` skill.
+When the gate is green, invoke the `grilling` skill. Every round goes to Andres through AskUserQuestion, at most four questions per call, with any table a question needs inside its body or preview; this replaces `grilling`'s ❓ prose format. You own the engineering choices (data, states, layout counts, defaults) and state each in one line; put to him only the shape (flow, state machine) and the tradeoffs, taught in plain words with a picture. This replaces `grilling`'s "the decisions are the user's".
 
 Shipped product code is out of scope. Protos and `app/dev/` routes are in. The issue's
 `Writes to:` path is the only document this session must finish.
 
 ## Close
 
-When Andres answers, run workspace `update THV-n grill` in that turn. His words, the question and
-the options he turned down go in a Log entry. The Spec or Architecture section the
+When Andres answers, run workspace `update THV-n grill` in that turn. The question, his answer
+in plain words and the options he turned down go in a Log entry. The Spec or Architecture section the
 answer changes is rewritten in place to say what is now true.
 
 Before any build, show him one table, a row per answer: his answer, the change it makes, where it

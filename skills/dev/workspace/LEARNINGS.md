@@ -5,6 +5,16 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 ---
 
+## 2026-11-30 — the Log paraphrases; rules are plain words with his dated yes
+
+> reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23
+
+**What happened.** A pendulum. The 11-12 instructions rewrite answered a 22,138-word decisions log with literal rules (rulings quoted, exactly as wide as his words, logged verbatim), and the 11-09 and 11-27 budget cuts removed the brakes ("nothing is drawn until he says yes", stay in the current mode) while keeping the accelerators. Across 23 sessions his raw dictation landed in specs, tickets and briefs (1c87b338, 26f69803), his analogies were built literally (01a20a6a), engineering detail went to him as questions (1c87b338, 96ab14f6), and brainstorms turned into work (0ed692bc, 6b300bb1).
+**Why.** Ruling step 1 put his name only on his quoted words, the Log template carried "Andres (verbatim)", step 3 sent every part his answer skipped back to him as the next question, and WORKFLOW.md had Backlog moves and follow-ups quote him. His raw words already live in the session transcripts, so copies doubled tokens and sprawl (Andres, 2026-11-30).
+**What changed.** The Log is a short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again. Ruling step 1: a rule from chat is plain product words linked to its dated Log entry; step 2: "Andres (his answer, paraphrased)"; step 3 (write no more than his words cover) is cut and the Fixed writes rows point at steps 1–3. Completion, WORKFLOW.md (Backlog, Log row, labels, Follow-ups), PROJECT_SNAPSHOT.md and eval 05 match. "Picture first" drops the table as a lead. The Log template in Linear still says "Andres (verbatim)" and needs the same edit there.
+
+---
+
 ## 2026-11-23 — a found problem is fixed or a sub-issue, not a Follow-up
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1
@@ -102,11 +112,12 @@ The current migration ruling makes Linear the project record. Missing local proj
 
 ## 2026-09-29 — Sweep the Project's open tickets after every merge
 
-> reflect · 2026-09-29 · memory:feedback_linear_sweep_on_merge · correction · applied · seen 1
+> reflect · 2026-09-29 · memory:feedback_linear_sweep_on_merge · 1c87b338 · e2ee8938 · correction · applied · seen 3
 
 **What happened.** About 40 open tickets in the Launch project looked stale. Andres: "I have mentioned multiple times to update linear as you move along."
 **Why.** Main moved the ticket it was working on but never swept the follow-ups that verifiers and walks had filed, which later PRs fixed in passing under other ids.
 **What changed.** Pitfall line: after every merge or promote, check the open tickets against the merged diff by id and file path, put each fixed one into the write set with its SHA in the same turn, and say where each verifier follow-up lives. The cockpit `merged` row already lists the candidates.
+**2026-11-30.** A capture updated 30 of the Project's 50 open tickets and never looked at the other 20, 13 of them stale (1c87b338: "did you update any other tickets that may be stale in the project"; e2ee8938: "update the full project check for staleness"). Recipe step 6 now gives every open ticket outside the write set a row marked fixed, superseded or still valid, with one evidence line.
 
 ## 2026-09-29 — Group findings and close tickets; moving is not cleaning
 

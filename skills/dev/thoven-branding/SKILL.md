@@ -62,7 +62,7 @@ Done when the lint has exited 0 or 1 and every finding line is in context.
 
 ## 4. Fix and report
 
-Take each lint finding and each better-writing finding in turn. Rewrite the line with the finding's `say` and the rule behind it, or keep it with a one-line justification (copy written for teachers, a quoted rejected option, a word naming something other than Thoven, a name that legitimately repeats). Run the lint again on the final copy.
+Take each lint finding and each better-writing finding in turn. Rewrite the line with the finding's `say` and the rule behind it, or keep it with a one-line justification (copy written for teachers, a quoted rejected option, a word naming something other than Thoven, a count of arrangements rather than meetings, a name that legitimately repeats). Run the lint again on the final copy.
 
 Report the final copy, then two tables:
 

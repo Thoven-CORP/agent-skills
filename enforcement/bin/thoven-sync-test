@@ -88,11 +88,12 @@ expect "behind clean main fast-forwards" "$(head_of "$TMP/frontend")" "$(origin_
 has_line "fast-forward is reported" "$out" "$TMP/frontend: fast-forwarded 2 commit(s) to origin/main"
 expect "dirty main is not moved" "$(head_of "$TMP/backend")" "$BE_HEAD"
 expect "dirty main keeps its change" "$(tail -n 1 "$TMP/backend/file")" "mine"
-has_line "dirty main is skipped with a reason" "$out" "$TMP/backend: skipped, uncommitted changes"
+has_line "dirty main is skipped with a reason" "$out" \
+  "$TMP/backend: skipped, blocked by uncommitted edits to: file; error: Your local changes to the following files would be overwritten by merge:"
 expect "other worktree is not moved" "$(head_of "$TMP/frontend-thv-1")" "$FE_WT_HEAD"
 no_line_about "a clean behind worktree is not reported" "$out" "$TMP/frontend-thv-1"
-has_line "a dirty worktree is reported" "$out" "$DIRTY (ui/thv-2): 2 uncommitted file(s)"
-expect "a dirty worktree is reported once" "$(grep -cxF "$DIRTY (ui/thv-2): 2 uncommitted file(s)" <<<"$out")" 1
+has_line "a dirty worktree is reported" "$out" "$DIRTY (ui/thv-2): 2 uncommitted file(s); 1 commit(s) on no remote branch"
+expect "a dirty worktree is reported once" "$(grep -cxF "$DIRTY (ui/thv-2): 2 uncommitted file(s); 1 commit(s) on no remote branch" <<<"$out")" 1
 expect "one line per main checkout and per dirty worktree" "$(wc -l <<<"$out" | tr -d ' ')" 4
 no_line_about "a repo with only its main checkout reports no worktree" "$out" "$TMP/backend ("
 has_line "a dirty detached worktree is reported" "$out" "$DETACHED (detached): 1 uncommitted file(s)"
@@ -116,7 +117,7 @@ out="$("$TOOL" 2>/dev/null)"
 expect "an untracked file in the incoming diff keeps main where it was" "$(head_of "$TMP/backend")" "$BE_HEAD"
 expect "that untracked file is kept" "$(cat "$TMP/backend/collides")" "scratch"
 has_line "that skip names the collision" "$out" \
-  "$TMP/backend: skipped, git merge --ff-only origin/main failed: error: The following untracked working tree files would be overwritten by merge:"
+  "$TMP/backend: skipped, blocked by uncommitted edits to: ; error: The following untracked working tree files would be overwritten by merge:"
 rm "$TMP/backend/collides"
 printf 'scratch\n' > "$TMP/backend/untracked"
 out="$("$TOOL" 2>/dev/null)"
@@ -125,13 +126,15 @@ has_line "that fast-forward is reported" "$out" "$TMP/backend: fast-forwarded 2 
 expect "the untracked file survives the fast-forward" "$(cat "$TMP/backend/untracked")" "scratch"
 rm "$TMP/backend/untracked"
 git -C "$TMP/backend" reset -q --hard "$BE_HEAD"
-# A staged file keeps main unclean while file's stale stat entry tempts a plain status to write.
-(cd "$TMP/backend" && printf 'staged\n' > staged && git add staged)
-touch -t 202001010000 "$TMP/backend/file"
+# A staged edit to a file origin/main changes keeps main where it is, while kept's stale stat entry
+# tempts a plain status to write.
+(cd "$TMP/backend" && printf 'kept\n' > kept && git add kept && git commit -qm kept)
+(cd "$TMP/backend" && printf 'staged\n' >> file && git add file)
+touch -t 202001010000 "$TMP/backend/kept"
 BE_INDEX="$(index_sum "$TMP/backend")"
 "$TOOL" >/dev/null 2>&1
 expect "a skipped main's index is not rewritten" "$(index_sum "$TMP/backend")" "$BE_INDEX"
-git -C "$TMP/backend" rm -q --cached staged && rm "$TMP/backend/staged"
+git -C "$TMP/backend" reset -q --hard "$BE_HEAD"
 
 git -C "$TMP/backend" checkout -q -b spike
 out="$("$TOOL" 2>/dev/null)"
@@ -225,5 +228,22 @@ expect "a dev server in a worktree sharing node_modules skips the install" "$(in
 has_line "that skip names the dev server" "$out" \
   "$FE: fast-forwarded 1 commit(s) to origin/main; pnpm-lock.yaml changed, pnpm install skipped: dev server pid 5151 uses this tree's node_modules. Stop it, then run: cd $FE && pnpm install --frozen-lockfile"
 rm -f "$TMP/ps"
+
+# An installed skill that differs from agent-skills HEAD warns, once, and names the install command.
+# reapply-skill-patches.py's disable-model-invocation line is not a difference.
+export THOVEN_INSTALLED_SKILLS="$TMP/installed" THOVEN_SYNC_STATE="$TMP/state"
+SK="$TMP/agent-skills"
+mkdir -p "$SK/skills/dev/stale" "$SK/skills/dev/fresh" "$TMP/installed/stale" "$TMP/installed/fresh"
+printf -- '---\nname: stale\n---\nnew step\n' > "$SK/skills/dev/stale/SKILL.md"
+printf -- '---\nname: fresh\n---\nsame\n' > "$SK/skills/dev/fresh/SKILL.md"
+(cd "$SK" && git init -q && git add -A && git commit -qm skills)
+printf -- '---\nname: stale\n---\nold step\n' > "$TMP/installed/stale/SKILL.md"
+printf -- '---\nname: fresh\ndisable-model-invocation: true\n---\nsame\n' > "$TMP/installed/fresh/SKILL.md"
+out="$("$TOOL" 2>/dev/null)"; code=$?
+expect "a stale skill install still exits 0" "$code" 0
+has_line "a stale skill install warns with the install command" "$out" \
+  "WARN skill stale: installed SKILL.md differs from agent-skills HEAD. Run: npx skills@latest add Thoven-CORP/agent-skills -g -y -a claude-code -a cursor --skill stale"
+no_line_about "an install that differs only by disable-model-invocation does not warn" "$out" "skill fresh"
+no_line_about "the same stale install warns once" "$("$TOOL" 2>/dev/null)" "skill stale"
 
 echo "all passed"

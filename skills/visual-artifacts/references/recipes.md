@@ -12,7 +12,7 @@ Show what exists and how a person uses it.
 2. **Overview:** one small drawing of the full loop, including other people and external effects.
 3. **Try the journey:** readable phone screens in drawn frames beside one continuous mobile recording. A few captions explain the consequential taps, including back or cancel where relevant.
 4. **Other roles and effects:** show the teacher, friend, operator or email path only where it adds information; use a swimlane or sequence for the handoffs.
-5. **Evidence and limits:** say what was checked, what remains unproved, and link the underlying records. Put a limit beside the relevant demonstration too.
+5. **Evidence and limits:** one footer line: what was checked, what is unproved, and links to the records.
 
 Keep the implementation plan and running status in chat. Technical state-by-state QA records remain linked evidence rather than the main reading experience.
 

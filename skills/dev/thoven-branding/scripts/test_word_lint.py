@@ -208,6 +208,18 @@ class NewRetiredEntries(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(lint("-", stdin=text).returncode, 0)
 
+    def test_counted_lessons_say_sessions(self):
+        for text in ("Second lesson", "10 lessons left", "Your 3rd lesson is Tuesday.", "Five lessons a month."):
+            with self.subTest(text=text):
+                result = lint("-", stdin=text)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("-> say: session", result.stdout)
+
+    def test_arrangement_lessons_pass(self):
+        for text in ("Private lessons with a real teacher.", "Online piano lessons built for kids."):
+            with self.subTest(text=text):
+                self.assertEqual(lint("-", stdin=text).returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

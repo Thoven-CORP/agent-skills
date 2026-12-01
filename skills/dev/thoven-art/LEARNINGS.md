@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-11-30 — The budget, three-piece trial and check_index held
+
+> reflect · 2026-11-30 · 8b889f9b · success · applied · seen 1
+
+**What happened.** agent-astamp-bank (under 8b889f9b, 2026-11-24): "All 10 drawings passed on their first Quiver call (10 of the 16-call budget). check_index exits 0." The cairn redo cost one call, 11 of 16. Andres's feedback was about the copy and wanting more creativity, not the pipeline.
+**Why.** Steps 3 to 5 (stated budget, three-piece trial, one Quiver call at a time, judging beside the family, `check_index`) were followed as written.
+**What changed.** Nothing; keep steps 3 to 5 as written.
+
 ## 2026-10-26 · Homepage sections asset kit (THV-1455, THV-1468)
 
 > reflect · 2026-10-26 · 95c4b104 · broken-rule · applied · seen 2

@@ -517,7 +517,18 @@ for entry in "${subcommands[@]}"; do
     bare=" ${hw[*]} "
     with_runner=" ${runner:+$runner }${hw[*]} "
     [ -n "$suite" ] && [ -z "$has_path" ] && bare=" whole suite "
+    # A bin/verify or playwright test that only lists or explains runs here; the gh pr merge
+    # message below sends agents to bin/verify --print-merge-specs first.
+    listing=""
+    case "${hw[0]:-} ${hw[1]:-}" in
+      "bin/verify "*|"playwright test")
+        for lw in "${hw[@]:1}"; do
+          case "$lw" in --help|--print-merge-specs|--print-draft-specs|--list) listing=1 ;; esac
+        done
+        ;;
+    esac
     for entry_h in "${heavy_table[@]}"; do
+      [ -z "$listing" ] || break
       pat="${entry_h%%|*}"
       [[ "$bare" == " $pat "* || "$with_runner" == " $pat "* ]] || continue
       if [ "${entry_h#*|}" = remote-verify ]; then
