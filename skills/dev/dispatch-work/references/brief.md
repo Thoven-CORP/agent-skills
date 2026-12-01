@@ -1,11 +1,28 @@
 # The brief
 
-The ticket is the spec; the brief says only where the builder works and how it reports. Fill each
-`<<…>>` slot on one line, writing `none` where nothing applies. `<<playbook>>` is the
-poteto-mode playbook for the work: `feature`, `bug-fix` or `refactoring`.
+The ticket is the spec; the brief says only where the builder works and how it reports. Main posts
+the filled brief as the root of the build's thread on the team board (THV-2217), and the thread is
+the build's one log: brief, claims, check results, questions, evidence and REPORT. No brief, state,
+report or evidence file is written anywhere.
+
+Fill each `<<…>>` slot on one line, writing `none` where nothing applies. `<<playbook>>` is the
+poteto-mode playbook for the work: `feature`, `bug-fix` or `refactoring`. Posts leave our
+machines, so the brief holds no user data: no names, emails or IDs from production, only seeded
+fixtures.
+
+## Post it
+
+```bash
+vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }
+vb post builds --file <filled brief> --as main --label ticket=THV-<<id>> --label status=building --json
+```
+
+The `--file` is a scratch file under the session's scratchpad, deleted once posted. Keep the
+`message.id` the post prints: it is the thread.
+
+## The brief
 
 ```text
-Read ~/.claude/skills/poteto-mode/worker.md before anything else.
 Load poteto-mode with the Skill tool, playbook <<playbook>>, for THV-<<id>> "<<ticket title>>".
 
 TICKET    Read THV-<<id>> in Linear now, and again whenever main says it changed. Build its What to
@@ -18,22 +35,39 @@ KNOWN     <<commits and interfaces from earlier tickets this one builds on, by S
 RESUME    <<the fix-round line, or none>>
 STANDING  Read ~/.agents/skills/dispatch-work/references/standing.md now and follow it.
 
-ASK       Only when blocked on what only main or Andres can answer. With SendMessage, message
-          <<main session name>> "NEEDS_CONTEXT THV-<<id>>: the question, the options, your default"
-          and keep building what it does not touch; without it, report NEEDS_CONTEXT.
+LOG       This thread is your log. Reply in it as you go (standing.md, "The thread"): a claim per
+          commit, each check with command, host, result line and SHA, each question, and evidence
+          attached. Write no notes, briefs, state, report or evidence files.
 
-REPORT    Your final message, once the whole dispatch is built or you are blocked:
+ASK       Only when blocked on what only main or Andres can answer: reply in this thread with
+          --label kind=question, "the question, the options, your default", tell main the reply's
+          id with SendMessage when you have it, and keep building what it does not touch.
+
+REPORT    The last reply in this thread, --label kind=report, once the whole dispatch is built or
+          you are blocked:
   Status    DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED, then THV-<<id>> and one line
   Eval      one row per exit criterion: met or not, with its measurement (command, host and
-            result line, or file:line; a capture only when the criterion names one)
-  Checks    each command standing.md names, with its result line and the SHA it ran at
+            result line, or file:line; a capture only when the criterion names one, attached)
+  Checks    each command standing.md names, with its result line and the SHA it ran at, or the
+            id of the check reply that holds it
   Commits   SHAs and git diff --stat against base
   Rulings   what you decided that the ticket did not, and why
   Noticed   one line per problem outside this ticket, with file:line
+          Your final message to main is the Status line and the report reply's id, nothing else.
+```
+
+## Launch prompt
+
+The Agent call's prompt is three lines; the thread holds the rest:
+
+```text
+Read ~/.claude/skills/poteto-mode/worker.md before anything else.
+Your brief is board thread <<message id>>. Read it with
+vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }; vb read "<<message id>>"
 ```
 
 ## Fix round
 
-A fresh builder gets the same brief with RESUME:
-`Fix round. Base <<sha>>. Items: <<each root cause, its locations, and the class-level check that fails on the old code>>.`
+A fresh builder gets a new thread whose brief is the same, with RESUME:
+`Fix round. Base <<sha>>. Earlier thread <<message id>>. Items: <<each root cause, its locations, and the class-level check that fails on the old code>>.`
 Each item is an exit criterion for the round, measured by its check going green.

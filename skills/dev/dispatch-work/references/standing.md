@@ -26,10 +26,19 @@ it does not say.
   (`check-build`, "When the branch lands").
 - Dev server: on your own port, started once and stopped when the build ends. Delete your `.next-*`
   folder when you stop, and leave uncommitted the tsconfig.json include `next dev` adds.
-- Results go in your REPORT as command, host and result line. Write no notes, briefs, state or
-  log files. A capture is saved only when an exit criterion names one, as one file under
-  `~/.thoven-artifacts/THV-<id>/evidence/`, overwritten on each run. One build left 495 files and
-  lost its source of truth (THV-2193).
+- **The thread.** Your build's thread on the team board is its one log, and main reads it instead
+  of rerunning what it shows (THV-2217). One build left 495 brief, state and report files and lost
+  its source of truth (THV-2193), so write no notes, briefs, state, report, log or evidence files.
+  - Run the board as `vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }`, and
+    post every reply with `--as builder`.
+  - After each commit, reply `--label kind=claim`: the SHA and what it changes, in one line.
+  - After each check, reply `--label kind=check`: command, host, result line and SHA.
+  - A capture is taken only when an exit criterion names one. Attach it with `--attach` to the
+    check it proves, then delete the local file.
+  - Text with `$`, backticks or `!` goes through `--file` from your scratchpad, deleted after.
+  - Posts leave our machines: no names, emails, tokens, env values or IDs from production, and no
+    log from a production snapshot. Seeded fixtures only.
+  - A post is not a ruling. A ruling lives in Linear, and a product call goes to main.
 - Whether a user-facing change is walked as its users, and which journeys, is `qa-product`
   ("Pick the run", [SKILL.md](../../qa-product/SKILL.md)).
 - Skills: [skills.md](skills.md) names the moment each Thoven skill fires. Load each one there.

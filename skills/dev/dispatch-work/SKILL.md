@@ -9,8 +9,8 @@ description: >-
 # Dispatch work
 
 Main hands one Linear ticket, or one parent with its chain, to a fresh Claude Code subagent (the
-Agent tool), keeps working while it builds, reads its REPORT, runs the one review and closes the
-ticket. Main owns Linear, pushes and product calls; the builder owns the code on its branch.
+Agent tool), keeps working while it builds, reads its board thread, runs the one review and closes
+the ticket. The thread is the build's one log (THV-2217): no brief, state, report or evidence file. Main owns Linear, pushes and product calls; the builder owns the code on its branch.
 
 ## Pitfalls
 
@@ -42,7 +42,7 @@ measured, never a list of steps.
 
 1. Read the ticket, the spec rules and architecture units it links, and the Project's latest
    Update. A ruling the spec lacks goes in with `workspace` `update THV-n grill`.
-2. Fill [references/brief.md](references/brief.md).
+2. Fill [references/brief.md](references/brief.md) and post it as the root of the build's thread.
 
 **Done when:** every ticket section is filled, each exit criterion says how it is measured, and the
 brief has no `<<…>>` slot left. A section you cannot fill means the ticket is not ready.
@@ -52,15 +52,18 @@ brief has no `<<…>>` slot left. A section you cannot fill means the ticket is 
 1. Make the tree: `~/thoven/agent-skills/enforcement/bin/thoven-worktree create <fe|be> <area> <n> --project <P> --kind <K>`.
    Exit 4 prints the Project's existing tree as the last line: work there. Record the base SHA.
 2. Launch one Agent call: `subagent_type: "general-purpose"`, the model and effort from step 1,
-   the filled brief as its prompt. A ticket across both repos is one builder whose brief names
+   brief.md's "Launch prompt" with the thread's id as its prompt. A ticket across both repos is one builder whose brief names
    both trees.
 3. `workspace` `update THV-x started`.
 
-**Done when:** the Agent call is running and the ticket reads In Progress.
+**Done when:** the brief is the thread's root, the Agent call is running and the ticket reads In
+Progress.
 
 ## 4. Answer
 
-The builder's final message is its REPORT ([brief.md](references/brief.md)).
+The builder's REPORT is the last reply in its thread, labelled `kind=report`; its final message
+names that reply. Read it with `vb read "<thread id>"`. A question arrives as a `kind=question`
+reply: answer it in the thread, then tell the builder the answer's id.
 
 | Status | Main does |
 |---|---|
