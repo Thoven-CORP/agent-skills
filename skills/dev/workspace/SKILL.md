@@ -38,7 +38,7 @@ current Project purpose, scope and approach in the brief, field values and work 
 and meaningful progress, risks and handoffs in Project Updates within the approved write set.
 When posting an Update, supply its health indicator. If the connected tool requires the lead
 to post the first Update, use a known resolved lead or report the gap; do not invent an owner.
-Local receipts retain their distinct evidence role; `$feature-ledger` keeps artifact and semantic
+A build's receipts are its board-thread replies (dispatch-work, THV-2217); `$feature-ledger` keeps artifact and semantic
 reconciliation ownership.
 
 ## Writing to Linear
@@ -127,7 +127,7 @@ When Andres rules, or a grill or spec session ends, write the ruling before the 
 |---|---|
 | `started` | `node tools/set-status.js "In Progress" THV-n`, plus its parent when the parent reads Todo or Backlog. Fires for main-session work with Andres too, not only a dispatched subagent |
 | `pr <number>` | Linear sets In Review when the PR opens. Read the status back; when it still reads In Progress, run `set-status.js "In Review" THV-n`. Then one comment: `PR #<number> opened` |
-| `report <STATUS>` | One comment: the report's status line and its Eval rows, nothing else, copied from the builder subagent's final REPORT message |
+| `report <STATUS>` | One comment: the report's status line and its Eval rows, nothing else, copied from the builder's `kind=report` reply in its board thread (`vb read <thread id>`), with the reply id |
 | `merged <number>` | Linear sets Merged (into an integration branch) or Done (into `main`). Read the status back, then one comment: `Merged #<number>`. List the open tickets the merge may close; moving them needs the Recipe |
 | `grill` | Ruling, steps 1–3. Comment on THV-n with links to the edited headings. |
 | `brief` | Ruling, steps 1–3, for each settled choice. A Project Update links the edited headings. The slot map stays on the design board the Spec section links. |

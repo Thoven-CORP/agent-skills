@@ -16,7 +16,7 @@ Reproduce it once more, then name its cause from this table. A product bug's cau
 | Designed | The screen matches its approved Paper frame or main lab | One question to Andres |
 | Walker error | A 401 from a wrong path, a control behind an open overlay, layout measured mid-animation, a colour parsed by regex from `oklch()` | Delete the finding |
 
-Done when every line in `findings.jsonl` has one cause and the evidence that shows it.
+Done when every finding reply has one cause and the evidence that shows it.
 
 ## Group by cause
 
@@ -24,11 +24,11 @@ One root cause is one finding, with every location it shows up in. Then group th
 
 ## Report
 
-One `visual-artifacts` page, by journey:
+One `kind=report` reply in the build's thread, recordings attached, by journey (main may still link it from the work-session page):
 
 1. Each journey's recording, with chapter marks at its findings, and whether it reached its end or the one-way door that stopped it.
 2. The groups: cause, every location, which personas it hits, and severity (blocks a journey, wrong result, friction, polish).
 3. The non-defects in one list (seed, stale build, deletion, environment), so nobody investigates them again.
 4. The journeys that walked clean and are stable: candidates for the `e2e` skill.
 
-Put the page's link on the Linear ticket. Then stop.
+Put the reply id on the Linear ticket. Then stop.

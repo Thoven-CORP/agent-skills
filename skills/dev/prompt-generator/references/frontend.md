@@ -317,7 +317,6 @@ Full checklists with examples in each template file under `templates/`.
     prd-spec.md                         <- Product requirement docs
     testing.md                          <- Test strategy/creation prompts
     cross-codebase-handoff.md           <- Frontend-to-backend handovers
-    execution-handoff.md                <- Plan-to-execution handoffs
   history/
     YYYY-MM-DD-[task-summary].md        <- Saved reference prompts
 ```

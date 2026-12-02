@@ -26,5 +26,6 @@ local runbooks/history and user-unseen evidence. For continuation use
 branch/base HEAD and paired repository. Do not claim that a document URL was read.
 
 A tab digest reads the requested work, reconciles with the Project's Spec and shows
-what shipped, changed or remains. It does not automatically start another pane. Only when Andres
-explicitly requests a watch, read [monitor.md](monitor.md); otherwise no watcher is required.
+what shipped, changed or remains. It does not automatically start another pane. When Andres asks for a watch, read each open build's
+board thread with `vb read` (dispatch-work standing.md, "The thread") and recap it in chat; no
+watcher, ping or watermark file.

@@ -310,6 +310,28 @@ PATCHES = [
         "State the concrete mechanism, not a metaphor, a framing, or a preview of what is coming.",
         "State the concrete mechanism, not a framing or a preview of what is coming. An everyday comparison is fine when each part of it maps to a named piece of the code.",
     ),
+    # THV-2326: a dispatched build's board thread is its one log (dispatch-work, THV-2217), so
+    # pstack's evidence files, resume files and decision trails point there inside a build.
+    (
+        "poteto-mode",
+        "- Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.",
+        "- Put evidence, run histories and long tables in your board thread as replies (`kind=check`, captures attached), and link the thread from the PR body; write no evidence file.",
+    ),
+    (
+        "poteto-mode",
+        "For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`.",
+        "For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`, or, in a dispatched build, as a reply in its board thread.",
+    ),
+    (
+        "poteto-mode",
+        "Checkpoint every iteration via the **show-me-your-work** skill,",
+        "Checkpoint every iteration via the **show-me-your-work** skill (in a dispatched build, a `kind=claim` or `kind=check` thread reply instead),",
+    ),
+    (
+        "poteto-mode",
+        "per the **show-me-your-work** skill, then push each finished unit",
+        "per the **show-me-your-work** skill (in a dispatched build, a `kind=claim` or `kind=check` thread reply instead), then push each finished unit",
+    ),
 ]
 
 # Routers whose named skills must stay model-invocable. Each entry is a skill
@@ -378,8 +400,8 @@ BLOCK_LINE = re.compile(r"^disable-model-invocation:[ \t]*true[ \t]*\r?\n", re.M
 
 
 def router_files(skill_dir):
-    """SKILL.md plus the playbooks and references beside it."""
-    files = [skill_dir / "SKILL.md"]
+    """SKILL.md and worker.md, plus the playbooks and references beside them."""
+    files = [skill_dir / "SKILL.md", skill_dir / "worker.md"]
     for sub in ("playbooks", "references"):
         files.extend(sorted((skill_dir / sub).glob("*.md")))
     return [f for f in files if f.is_file()]

@@ -68,6 +68,7 @@ record starting HEAD and existing staged, unstaged, and untracked paths.
 
 A subagent receipt contains provenance, commit or timestamp, claim, evidence, conflicts, and
 unknowns. Subagents inspect bounded evidence; they do not synthesize or mutate shared state.
+A dispatched builder's receipts are its board-thread replies (dispatch-work standing.md, "The thread").
 
 ## Completion
 

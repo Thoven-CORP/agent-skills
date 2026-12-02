@@ -43,7 +43,7 @@ Write 3 to 5 ranked hypotheses, each falsifiable: "If X is the cause, changing Y
 
 ## 5. Diagnose before fixing
 
-Confirm the finding is a product bug. A bad seed, a stale import, a stale server or code awaiting deletion is not; fix that cause instead. A fix that changes product behaviour, or one bigger than the brief, goes to Andres as a report (symptom, root cause with file:line, fix options) before the fix.
+Confirm the finding is a product bug. A bad seed, a stale import, a stale server or code awaiting deletion is not; fix that cause instead. A fix that changes product behaviour, or one bigger than the brief, goes, before the fix, as a report (symptom, root cause with file:line, fix options): to main as a `kind=question` thread reply when you are a builder, or to Andres from main.
 
 **Done when:** the root cause is stated with its evidence, and either it is yours to fix or the report is sent.
 

@@ -9,7 +9,7 @@ The builder proves its change with the narrowest check that goes red when the ch
 
 ## Pitfalls
 
-- Save the `Randomized with seed` line and the failure message from a spec's first failing run, and rerun that seed before calling it a flake. Keep batch output whole, since a filter that drops the seed loses the repro. (2026-11-18)
+- Save the `Randomized with seed` line and the failure message from a spec's first failing run, and rerun that seed to reproduce it. A failure that does not reproduce on the seed is still a finding: it leaves the gate through the quarantine with an owner ticket (`TESTING.md`). Keep batch output whole, since a filter that drops the seed loses the repro. (2026-11-18)
 - Prove a failure was already on `main` without touching the shared tree: `git show origin/main:<file> | bin/rubocop --stdin <file>` for lint, a detached worktree for specs, because overwriting a file to see the base can eat another session's edit. (2026-11-18)
 - A fix justified by one browser's behaviour is proven in that browser, or the commit names the browser the proof ran in. (LEARNINGS 2026-08-08)
 - Measure layout with `agent-browser` at the persona's viewport, and name that viewport in the report. (LEARNINGS 2026-08-22)
@@ -42,7 +42,7 @@ The first failure is a finding: fix its cause or raise it by name (law, "Check o
 
 ## 5. Report
 
-Paste each command, its host and its result line, and name what you did not run.
+In a build, reply each as `--label kind=check` in its thread (command, host, result line, SHA); in main's own session, paste them in the reply. Name what you did not run.
 
 **Done when:** every command has its host and result line, and every check you skipped is named. Then stop.
 

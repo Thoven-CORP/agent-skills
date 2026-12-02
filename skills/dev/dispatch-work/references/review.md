@@ -47,4 +47,4 @@ deletion is not a product bug.
    find"). Gate repair and redesigns go to Andres as one line with a choice.
 
 **Done when:** every item is fixed with its check, asked, a sub-issue, or a report line, and the
-work-session page shows the outcome.
+build's thread shows each item's check reply; the work-session page links it.

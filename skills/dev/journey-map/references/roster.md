@@ -28,7 +28,7 @@ Staging households, from `~/thoven/.secrets/staging.env` (load in the shell that
 | Families with a teacher and student login | `STAGING_TOP1_*` to `STAGING_TOP5_*`, `STAGING_KERI_*` |
 | Families mid-onboarding | `STAGING_WALK_FAMILY_A_*` to `STAGING_WALK_FAMILY_D_UNASKED_*`, `STAGING_WALK_TEACHER_*` |
 
-Read a household's rows before the walk: a household whose shape does not match its persona is a bad seed, fixed before walking. A persona with no household gets a seed built for the run and named in `JOURNEYS.md`. A real production case to reproduce takes `qa-product`'s `references/prod-snapshot.md`.
+Read a household's rows before the walk: a household whose shape does not match its persona is a bad seed, fixed before walking. A persona with no household gets a seed built for the run and named in the journeys reply. A real production case to reproduce takes `qa-product`'s `references/prod-snapshot.md`.
 
 ## Refreshing the roster
 

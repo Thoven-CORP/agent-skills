@@ -31,7 +31,7 @@ From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/en
 
 `~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. `--help` has the rest.
 
-**Done when:** the exit code and the `route=` line are in your notes.
+**Done when:** the exit code and the `route=` line are in your `kind=check` reply (in a build) or your reply.
 
 ## Wait for a mini run
 
@@ -49,6 +49,6 @@ Wrap a `mini-run -- thoven/bin/remote-check …` call the same way. macOS has no
 
 ## Report
 
-The exact command, the host, the source paths, branches, HEADs and dirty-input identity, the exit code, and the log or screenshot paths. A green mini run proves that captured input passed that command, not a causal fix (that is `prove-claim`), hosted CI or production behaviour.
+The exact command, the host, the source paths, branches, HEADs and dirty-input identity, the exit code and its result line, as a `kind=check` thread reply with any cited capture attached; delete the local log. A green mini run proves that captured input passed that command, not a causal fix (that is `prove-claim`), hosted CI or production behaviour.
 
 **Done when:** the report carries every field above, and a failed run says which field failed.

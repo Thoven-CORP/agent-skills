@@ -107,7 +107,7 @@ the same write if the parent reads Todo or Backlog.
 | **Spec** | Current truth: what each surface shows and does. A native Linear document. |
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
 | **Log** | A short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again (workspace SKILL.md, "Writing to Linear"). A native Linear document. |
-| **Plan** | The builder's scratch file for its own session. Never a Project document. |
+| **Plan** | The builder plans in its board thread or its head; no plan file. Main's own scratch plan is never a Project document. |
 | **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Build the design"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>` (`feature-ledger` `references/RECONCILIATION.md`). A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
 | **Map** | The rendered view of the current Project snapshot. Derived per invocation, never hand-edited or synchronized between skills. |
@@ -241,9 +241,9 @@ right.
 - **Main and Andres edit criteria,** when the Spec line one serves changes. The builder never
   edits them; a builder who thinks one is wrong asks main. A narrower build is fixed in the build,
   never in the criterion.
-- **Done is every criterion measured true** at the head SHA, in the builder's one report. For a
-  visual or user-facing change, verify the ticket attachment under Thoven law's **User-facing
-  evidence** before moving it to Done. Keep the branch and worktree until every criterion is met.
+- **Done is every criterion measured true** at the head SHA, in the builder's `kind=report` reply. For a
+  visual or user-facing change, read the capture attached to its check reply (law, "User-facing
+  work is checked as a user") before moving it to Done. Keep the branch and worktree until every criterion is met.
 
 A screen with a design (ids are illustrative):
 
@@ -336,11 +336,11 @@ bounded evidence only; they do not mutate shared Project state or Linear.
 **Plan checkboxes are scratch.** How far this session got.
 **Linear issue status is truth.** What is claimed, and what is done.
 
-A plan is the builder's scratch file for its own session, never a Project document. Work that spans sessions is tickets, each with its own exit criteria.
+A plan is never a Project document; a builder plans in its board thread. Work that spans sessions is tickets, each with its own exit criteria.
 
 ### Continuation
 
-Record task handoffs in the relevant Linear issue or Project Update. Existing `CONTINUE_HERE.md`
+Record task handoffs in the relevant Linear issue or Project Update; a dispatched build's handoff is its board thread. Existing `CONTINUE_HERE.md`
 files remain readable history. They are not required startup inputs and are not automatically
 trimmed, rewritten or synchronized. Use [handoff.md](handoff.md) for actual read content and host,
 worktree, paired-repo and proof provenance.

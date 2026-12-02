@@ -2,6 +2,8 @@
 
 Before handing off, read the current issue and its comments, the Project brief, the Spec and Architecture sections the task touches, and the latest Project Update. In the packet, name each source with its link and the time you read it, and name any required source you could not read. The receiver reads the sources themselves: the packet carries links, not summaries.
 
+A dispatched build hands off through its board thread and the next brief's RESUME line, not a packet.
+
 The receiver re-reads live sources before editing. A required source that is unavailable and absent from the packet is `NEEDS_CONTEXT`; an old local document never stands in for it.
 
 Include the execution details:
