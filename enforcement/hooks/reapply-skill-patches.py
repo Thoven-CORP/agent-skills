@@ -351,7 +351,7 @@ PATCHES = [
         "**Exit criteria** is the ticket's whole definition of done: three to ten exit lines, each one outcome a person can see or a caller can observe, "
         "then \"Measured:\" and the one check that cannot pass while the outcome is false. Start from each row's Smallest proof. "
         "(\"A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.\")\n\n"
-        "**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps and Moments from its workflow blocks. "
+        "**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps, Moments and Main steps from its workflow blocks. "
         "Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. "
         "Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and run `~/thoven/agent-skills/scripts/check-skill-routes.sh --workflow` on it before publishing.\n"
         "\n<issue-template>\n",
