@@ -59,6 +59,7 @@ function normalizeIssue(issue) {
     parent: issue.parent?.identifier || (typeof issue.parent === "string" ? issue.parent : null),
     project: issue.project?.name || (typeof issue.project === "string" ? issue.project : null),
     comments: (issue.comments?.nodes || issue.comments || []).map((c) => (typeof c === "string" ? c : c.body || "")),
+    attachments: (issue.attachments?.nodes || issue.attachments || []).map((a) => (typeof a === "string" ? a : a.url || "")),
     writesTo: description.match(/^Writes to:\s*(.+)$/im)?.[1]?.trim() || null,
   };
 }
@@ -67,7 +68,10 @@ const isClosed = (i) => ["completed", "canceled"].includes(i.stateType) || /^(do
 const isMerged = (i) => /^merged$/i.test(i.state);
 const isDone = (i) => /^done$/i.test(i.state);
 // A ticket whose Writes to: names no repo lands in a document and moves by hand (WORKFLOW.md, States).
-const isDocTicket = (i) => (Boolean(i.writesTo) && !/frontend|backend/i.test(i.writesTo)) || (!i.writesTo && DOC_KIND.test(i.title));
+// "Writes to: the backend section of the Architecture document" names a document, not the repo,
+// so a Writes to: that names a document and does not open with a repo is a doc ticket too.
+const isDocTicket = (i) => (Boolean(i.writesTo) && (!/frontend|backend/i.test(i.writesTo) || (/(?<!\bno )\bdocument\b/i.test(i.writesTo) && !/^\W*(?:frontend|backend)\b/i.test(i.writesTo))))
+  || (!i.writesTo && DOC_KIND.test(i.title));
 // He accepts a ticket into the Tech debt Project by moving it there (WORKFLOW.md, "Follow-ups").
 const hasHisYes = (i) => /^tech debt$/i.test(i.project || "") || [i.description, ...i.comments].some((t) => HIS_YES.some((re) => re.test(t)));
 
@@ -93,6 +97,27 @@ function indexBy(list, keysOf) {
 
 const prRef = (pr) => pr.repo + "#" + pr.number;
 
+// A PR named on the ticket itself: a Linear attachment (frontend-remote/pull/7) or a comment that
+// names it (frontend-remote/pull/7, frontend-remote#7, "frontend #7", "Backend PR #7"). A comment
+// sentence that says "not" before the PR ("not shipped as frontend #7") names nothing.
+const PR_REF = /\b(frontend|backend)(?:-remote)?(?:\/pull\/|\s*(?:PR\s*)?#)(\d+)/gi;
+function ticketRefs(issue) {
+  const refs = new Set();
+  for (const url of issue.attachments) for (const m of String(url).matchAll(PR_REF)) refs.add(m[1].toLowerCase() + "#" + m[2]);
+  for (const text of issue.comments) for (const m of String(text).matchAll(PR_REF)) {
+    const sentence = text.slice(0, m.index).split(/[.\n]/).pop();
+    if (!/\bnot\b/i.test(sentence)) refs.add(m[1].toLowerCase() + "#" + m[2]);
+  }
+  return refs;
+}
+
+// A comment can also name the commit: "shipped as `abc1234`". It counts only when that sha is a
+// commit in the evidence, so a comment that cites nothing real clears nothing.
+function commentShippedSha(issue, commits) {
+  return issue.comments.some((text) => [...String(text).matchAll(/(?<!\bnot )\bshipped as\b([^.\n]*)/gi)].some((said) =>
+    [...said[1].matchAll(/`([0-9a-f]{7,40})`/g)].some((sha) => commits.some((c) => c.sha && (c.sha.startsWith(sha[1]) || sha[1].startsWith(c.sha))))));
+}
+
 function followUpProposal(issue, byId) {
   if (issue.parent) return "keep as sub-issue of " + issue.parent + ", drop the label, fix before " + issue.parent + " closes";
   const named = ids(issue.description).find((id) => id !== issue.id && byId.has(id) && !isClosed(byId.get(id)));
@@ -110,6 +135,7 @@ function sweep(input) {
   const closingBy = indexBy(links, (l) => [...l.closing]);
   const anyBy = indexBy(links, (l) => [...l.closing, ...l.partial]);
   const mentionBy = indexBy(links, (l) => [...l.mentioned]);
+  const prByRef = new Map((ev.prs || []).map((pr) => [prRef(pr), pr]));
   const commitsBy = indexBy(ev.commits || [], (c) => new Set(ids(c.subject + "\n" + (c.body || ""))));
   const branchesBy = indexBy(ev.branches || [], (b) => [branchId(b.name)].filter(Boolean));
   const treesBy = indexBy(ev.worktrees || [], (w) => [branchId(w.branch) || branchId(w.path.split("/").pop())].filter(Boolean));
@@ -117,20 +143,21 @@ function sweep(input) {
   const add = (issue, kind, evidence, proposal) => rows.push({ id: issue.id, state: issue.state, kind, finding: KINDS[kind], evidence, proposal });
 
   for (const issue of issues) {
-    const linked = (anyBy.get(issue.id) || []).map((l) => l.pr);
+    const named = [...ticketRefs(issue)].map((ref) => prByRef.get(ref)).filter(Boolean);
+    const linked = [...new Set([...(anyBy.get(issue.id) || []).map((l) => l.pr), ...named])];
     const open = linked.filter((pr) => pr.state === "OPEN");
     const closingMerged = (closingBy.get(issue.id) || []).map((l) => l.pr).filter((pr) => pr.state === "MERGED");
     // A sub-issue fixed inside its parent's PR (law, "Own what you find") ships under the parent's id.
     const carriers = issue.parent ? [issue.id, issue.parent] : [issue.id];
-    const shipped = carriers.flatMap((id) => (mentionBy.get(id) || []).map((l) => l.pr)).filter((pr) => pr.state === "MERGED");
+    const shipped = [...carriers.flatMap((id) => (mentionBy.get(id) || []).map((l) => l.pr)), ...named].filter((pr) => pr.state === "MERGED");
     const commits = carriers.flatMap((id) => commitsBy.get(id) || []);
     const closed = isClosed(issue);
 
-    if (/^in review$/i.test(issue.state) && !open.length && !closingMerged.length && !isDocTicket(issue)) {
+    if (/^in review$/i.test(issue.state) && !open.length && !closingMerged.length && !named.some((pr) => pr.state === "MERGED") && !isDocTicket(issue)) {
       add(issue, "review-no-pr", linked.length ? "linked PRs: " + linked.map((p) => prRef(p) + " " + p.state.toLowerCase()).join(", ") : "no PR names it in either repo",
         'set-status.js "In Progress" ' + issue.id + ", or open its PR");
     }
-    if ((isDone(issue) || isMerged(issue)) && !shipped.length && !commits.length && !isDocTicket(issue)) {
+    if ((isDone(issue) || isMerged(issue)) && !shipped.length && !commits.length && !isDocTicket(issue) && !commentShippedSha(issue, ev.commits || [])) {
       add(issue, "closed-no-merge", "no merged PR and no commit on main or an integration branch names it" + (issue.parent ? " or its parent " + issue.parent : "") + (issue.writesTo ? "; Writes to: " + issue.writesTo : "; no Writes to: line"),
         "comment one evidence line naming where it shipped, or set-status.js \"Todo\" " + issue.id);
     }

@@ -138,6 +138,60 @@ test("a Done sub-issue shipped in its parent's PR or commit is not reopened", ()
   assert.deepEqual(sweep(input).rows.map((r) => [r.id, r.kind]), [["THV-61", "closed-no-merge"]]);
 });
 
+test("a comment that says \"shipped as\" a merged PR or a commit in the evidence clears the row, and one citing nothing real does not", () => {
+  const said = (id, body, extra = {}) => issue(id, "Done", "completed", { comments: { nodes: [{ body }] }, ...extra });
+  const evidence = { ...noEvidence, prs: [pr("frontend", 7, "MERGED", "x/y"), pr("frontend", 8, "OPEN", "x/z")], commits: [{ repo: "backend", sha: "5f5e63953", subject: "fix", body: "" }] };
+  const input = {
+    issues: [
+      said("THV-80", "Sweep 2026-12-02: shipped as frontend #7."),
+      said("THV-81", "Sweep 2026-12-02: shipped as backend `5f5e63953` (the oracle). THV-82 is a duplicate."),
+      said("THV-82", "Sweep 2026-12-02: shipped as frontend #8."),
+      said("THV-83", "Sweep 2026-12-02: shipped as frontend #99."),
+      said("THV-84", "Not shipped as frontend #7 here."),
+      said("THV-85", "Fixed on main; the PR was not found."),
+    ],
+    evidence,
+  };
+  assert.deepEqual(sweep(input).rows.map((r) => r.id), ["THV-82", "THV-83", "THV-84", "THV-85"]);
+  assert.deepEqual(sweep({ issues: input.issues.slice(0, 1), evidence: noEvidence }).rows.map((r) => r.id), ["THV-80"]);
+  assert.equal(refusal({ issues: input.issues, evidence: { prs: [] } }) !== null, true);
+});
+
+test("a PR linked as a Linear attachment or named in a comment counts; a ticket with no PR linked anywhere stays flagged", () => {
+  const evidence = { ...noEvidence, prs: [pr("frontend", 7, "MERGED", "x/y"), pr("backend", 9, "OPEN", "x/z"), pr("backend", 12, "MERGED", "x/w")] };
+  const attached = (n) => ({ attachments: { nodes: [{ url: "https://github.com/Thoven-CORP/" + n }] } });
+  const said = (body) => ({ comments: { nodes: [{ body }] } });
+  const input = {
+    issues: [
+      issue("THV-90", "Done", "completed"),
+      issue("THV-91", "Done", "completed", attached("frontend-remote/pull/7")),
+      issue("THV-92", "Merged", "completed", said("Fixed in Backend #12 (merged).")),
+      issue("THV-93", "Done", "completed", said("See https://github.com/Thoven-CORP/frontend-remote/pull/7 for the change.")),
+      issue("THV-94", "In Review", "started", attached("backend-remote/pull/9")),
+      issue("THV-95", "In Review", "started", said("Review it in backend-remote#9.")),
+      issue("THV-96", "In Review", "started"),
+      issue("THV-97", "Done", "completed", said("This was not fixed by frontend #7.")),
+      issue("THV-98", "Done", "completed", attached("frontend-remote/pull/404")),
+    ],
+    evidence,
+  };
+  assert.deepEqual(sweep(input).rows.map((r) => [r.id, r.kind]),
+    [["THV-90", "closed-no-merge"], ["THV-96", "review-no-pr"], ["THV-97", "closed-no-merge"], ["THV-98", "closed-no-merge"]]);
+});
+
+test("a Writes to: that names a document is a doc ticket, and one that writes code is not", () => {
+  const done = (id, writes) => issue(id, "Done", "completed", { description: "Writes to: " + writes });
+  const input = {
+    issues: [
+      done("THV-100", "the backend section of the Architecture document on this Project"),
+      done("THV-101", "code only, on `feature/x` in the backend. No document."),
+      done("THV-102", "frontend on `x/integration`; then the Spec document"),
+    ],
+    evidence: noEvidence,
+  };
+  assert.deepEqual(sweep(input).rows.map((r) => r.id), ["THV-101", "THV-102"]);
+});
+
 test("his yes is his dated word or ruling, never agent text that dates his session", () => {
   const yes = (text) => hasHisYes(normalizeIssue(issue("THV-70", "Todo", "unstarted", { description: text })));
   assert.equal(yes('Deferred: "after launch" (Andres, 2026-11-20)'), true);

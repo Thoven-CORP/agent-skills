@@ -83,7 +83,7 @@ function evidence(limit) {
 }
 
 const COMMENT_PAGE = "pageInfo { hasNextPage endCursor } nodes { body }";
-const ISSUE_FIELDS = "id identifier title description state { name type } labels { nodes { name } } parent { identifier } project { name } comments(first: 30) { " + COMMENT_PAGE + " }";
+const ISSUE_FIELDS = "id identifier title description state { name type } labels { nodes { name } } parent { identifier } project { name } attachments(first: 50) { nodes { url } } comments(first: 30) { " + COMMENT_PAGE + " }";
 const MORE_COMMENTS = "query ($id: String!, $cursor: String) { issue(id: $id) { comments(first: 100, after: $cursor) { " + COMMENT_PAGE + " } } }";
 const PROJECTS = "query { projects(first: 200) { nodes { id name slugId status { type } } } }";
 const ISSUES = "query ($id: String!, $cursor: String) { project(id: $id) { name documents(first: 50) { nodes { title updatedAt url } } issues(first: 50, after: $cursor, includeArchived: true) { pageInfo { hasNextPage endCursor } nodes { " + ISSUE_FIELDS + " } } } }";
