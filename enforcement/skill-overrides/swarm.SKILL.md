@@ -18,14 +18,14 @@ Open a todolist with one entry per phase before launching anything.
 
 1. State the done predicate and the artifact or report the swarm must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model from the `swarm workers` line in `~/.cursor/rules/pstack-models.mdc`. If the rule or that line is missing, use `grok-4.7-xhigh-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If the Task tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. For a model race, name each arm's model up front. Pick each subagent's reasoning level and fast or standard speed for the job, per the Subagents section of the **poteto-mode** skill.
+3. Pick the worker `model` and `effort` from the `swarm workers` row of `~/.claude/pstack-models.md`, and set both on each Agent call. A worker whose slice needs judgment takes its tier from that file's Difficulty tiers instead. For a model race, name each arm's model up front. If the Agent tool rejects a model, use the closest model in the same tier and say so.
 4. Give each worker its own writable output when it writes. When the swarm verifies a dispatched build, each worker posts to that build's thread; no output file. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out
 
-Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
+Spawn all N workers in one message with the Agent tool, `subagent_type: "general-purpose"`, and the step 3 `model` and `effort`. A worker that edits files gets `isolation: "worktree"`. A worker that reads or checks runs in place.
 
-When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
+When a worker must start from a non-default pushed branch, its brief tells it to check out that branch first.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. For a dispatched build, each is one `kind=check` reply in the build's thread (`--as builder`, SHAs and method in it), and the worker's final message is the verdict and the reply id. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 
