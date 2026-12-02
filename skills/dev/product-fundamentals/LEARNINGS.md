@@ -5,6 +5,16 @@ New entries go on top. Each entry covers what happened, why, and what changed.
 
 ---
 
+## 2026-12-02 — absorbs product-strategy-brainstorming
+
+> THV-2338 · skill directory · merge · applied
+
+**What happened.** Andres ruled product-strategy-brainstorming cut, merged into this skill where it had gaps.
+**Why.** This skill grills one feature; it had no way to generate ideas or rank several. The old skill's PRD template, roadmap and backlog tables duplicate Linear, and its examples framed Thoven as a teacher marketplace.
+**What changed.** `references/ideas-and-ranking.md` carries the job statement, idea generation, the opportunity tree, ICE and RICE with Thoven's scale, and a pre-build check. Step 2 points level 1 at it. Rounds now come from grill-with-docs, since `grilling` was merged there.
+
+---
+
 ## 2026-10-31 — a confirmed brief is a Linear write, not only a chat recap
 
 > reflect · 2026-10-31 · d041edf0 · correction · applied · seen 1

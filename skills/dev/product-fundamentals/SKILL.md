@@ -1,6 +1,6 @@
 ---
 name: product-fundamentals
-description: Andres's product thinking for brainstorms and grills. It settles what matters, then where it lives, the flow, the moments, then the details, in that order. Use when brainstorming or grilling a new feature, mapping a user journey or flow, asking what we optimise for or what matters most, deciding where a feature slots into the product, hardening a flow before build, or designing delight and first-time moments.
+description: Andres's product thinking for brainstorms and grills. It settles what matters, then where it lives, the flow, the moments, then the details, in that order. Use when brainstorming or grilling a new feature, ranking feature ideas or deciding what to build next, mapping a user journey or flow, asking what we optimise for or what matters most, deciding where a feature slots into the product, hardening a flow before build, or designing delight and first-time moments.
 ---
 
 # Product fundamentals
@@ -24,8 +24,8 @@ The moves that generate each level's questions live in `references/sources/chesk
 ## Steps
 
 1. **Evidence pass.** Read the Project board, the Linear parent, the prior handoff, and every source linked from the brief or the Project. Pull one real record or count through a read-only subagent. Print a coverage table (source · how it was opened · or why it wasn't); sources unopened for the same reason share one row. Done when every linked source is accounted for.
-2. **Entry point.** A new feature enters at level 1. A journey pass enters at level 3. Hardening a designed flow enters at level 4. On a later entry, the first round re-checks each level above in one line ("Level 1: we care most about X. Still true?").
-3. **Rounds.** Invoke `grilling` and run its rounds. This skill supplies the tree: only the open level's questions are on the frontier. A question from a lower level goes to a visible **Later** list, one line per item with its level, and waits there. The frameworks are drafted only to ask about them, and their names stay out of chat.
+2. **Entry point.** A new feature enters at level 1. With no single idea yet, or several competing, level 1 runs [ideas and ranking](references/ideas-and-ranking.md) first. A journey pass enters at level 3. Hardening a designed flow enters at level 4. On a later entry, the first round re-checks each level above in one line ("Level 1: we care most about X. Still true?").
+3. **Rounds.** Run rounds as grill-with-docs, "Rounds", sets them; with no issue, skip its gate. This skill supplies the tree: only the open level's questions are on the frontier. A question from a lower level goes to a visible **Later** list, one line per item with its level, and waits there. The frameworks are drafted only to ask about them, and their names stay out of chat.
    - Level 1 questions show the evidence and two or three readings, with no recommendation. Andres's intent comes first. From level 2 down, each fork carries a recommendation, so a yes accepts it.
    - Each round opens with the recap of the settled levels and the assumptions list.
    - In a brand or generative exercise, collect Andres's answer before showing yours.

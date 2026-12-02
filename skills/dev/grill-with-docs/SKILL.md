@@ -2,7 +2,7 @@
 name: grill-with-docs
 description: >-
   Grill a plan or design against the repo. Use when an issue has a Writes to: line, or when Andres says grill. First action is the
-  session gate. Green session gate, then hand off to grilling.
+  session gate; then rounds of questions until the design tree is settled.
 ---
 
 # Grill with docs
@@ -24,10 +24,22 @@ JSON
 ```
 
 Exit 1 → `workspace` `start` (claim In Progress, milestone, assignee, tool comment). Re-run.
-When the gate is green, invoke the `grilling` skill. Every round goes to Andres through AskUserQuestion, at most four questions per call, with any table a question needs inside its body or preview; this replaces `grilling`'s ❓ prose format. You own the engineering choices (data, states, layout counts, defaults) and state each in one line; put to him only the shape (flow, state machine) and the tradeoffs, taught in plain words with a picture. This replaces `grilling`'s "the decisions are the user's".
 
 Shipped product code is out of scope. Protos and `app/dev/` routes are in. The issue's
 `Writes to:` path is the only document this session must finish.
+
+When the gate is green, run the rounds.
+
+## Rounds
+
+Map the plan as a **design tree**: each decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled, the questions you can ask now without guessing at answers you have not heard.
+
+- Ask the whole frontier each round, through AskUserQuestion, at most four questions per call, with any table a question needs inside its body or preview. Each question leads with your recommended answer and is worded so "yes" accepts it.
+- A question that depends on another one still open this round waits for a later round. After each round, recompute the frontier: settled answers push it outward.
+- Facts are yours. A question that needs a fact from the code, the docs, Linear or Mem0 goes to a read-only subagent, and only the questions downstream of it wait for its report.
+- You own the engineering choices (data, states, layout counts, defaults) and state each in one line. Put to Andres only the shape (flow, state machine) and the tradeoffs, taught in plain words with a picture.
+
+Rounds are done when the frontier is empty, every branch visited and nothing silently assumed, and Andres confirms you share one understanding.
 
 ## Close
 
