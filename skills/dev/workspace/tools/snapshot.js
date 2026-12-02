@@ -42,7 +42,7 @@ function deriveSnapshot({ identity, linear, git, projectState, workflow = null, 
       : current
         ? `${current.identifier}: ${current.title}`
         : tickets.length
-          ? "$feature-ledger reconcile"
+          ? "Reconcile the Spec, Architecture and code against the Project brief"
           : "Read the current Linear Project brief and issues; name any missing required context",
   };
 }

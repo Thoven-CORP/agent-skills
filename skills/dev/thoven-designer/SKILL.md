@@ -19,7 +19,7 @@ Judge a surface on the rendered page, never on its class list or its token match
 
 ## Scope
 
-- The named surface is the scope. Where a Paper frame sets a slot, build the slot at the frame's values and change the shared component to do it. Where no frame sets it, fit the component into it; resizing a shell, grid or neighbouring card no frame shows needs Andres (`feature-ledger` rule 16).
+- The named surface is the scope. Where a Paper frame sets a slot, build the slot at the frame's values and change the shared component to do it. Where no frame sets it, fit the component into it; resizing a shell, grid or neighbouring card no frame shows needs Andres.
 - Before a variant of a shipped surface, a ticket on one, a system audit, or a proposed token or shared component: open the live route and the global component, read the shipped code and list what already shipped. State what stays and what changes, and propose only the gap. Variants drawn from memory contradicted the real route.
 - A screen that has never existed is designed in Paper first, with one polish round before any lab or code. A multi-screen flow then moves to one main lab, which replaces Paper (law, "Build the design"). While designing, "build" means Paper unless the turn names code.
 - A variant rethinks the screen from first principles: what it must say, what the person must do, which parts need a box, which words are excess, where the main button sits. Removing a container and keeping the layout is not a variant. "Variants" means Paper frames unless the ask names a lab or HTML. Andres, 2026-11-19: "I want you to see the screen from first principles".

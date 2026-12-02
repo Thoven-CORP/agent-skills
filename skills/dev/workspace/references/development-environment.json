@@ -24,11 +24,11 @@
   ],
   "counts": {
     "globalInstalledSkillFolders": 301,
-    "globalLockEntries": 273,
+    "globalLockEntries": 246,
     "globalLockedSourceGroups": 26,
     "globalFoldersWithoutLock": 40,
     "globalMissingLockedFolders": 12,
-    "canonicalDevelopmentSkills": 71,
+    "canonicalDevelopmentSkills": 54,
     "userPlugins": 29,
     "enabledUserPlugins": 17,
     "disabledUserPlugins": 12,
@@ -40,14 +40,6 @@
     "source": "Thoven-CORP/agent-skills",
     "revision": "APPROVED_PUBLISHED_SHA_REQUIRED",
     "skills": [
-      {
-        "name": "accessibility-check",
-        "skillPath": "skills/dev/accessibility-check/SKILL.md"
-      },
-      {
-        "name": "api-endpoint",
-        "skillPath": "skills/dev/api-endpoint/SKILL.md"
-      },
       {
         "name": "apply-anthropic-skill-best-practices",
         "skillPath": "skills/dev/apply-anthropic-skill-best-practices/SKILL.md"
@@ -113,24 +105,12 @@
         "skillPath": "skills/dev/feature-flag-creator/SKILL.md"
       },
       {
-        "name": "feature-ledger",
-        "skillPath": "skills/dev/feature-ledger/SKILL.md"
-      },
-      {
-        "name": "frontend-handover",
-        "skillPath": "skills/dev/frontend-handover/SKILL.md"
-      },
-      {
         "name": "geo-audit",
         "skillPath": "skills/dev/geo-audit/SKILL.md"
       },
       {
         "name": "grill-with-docs",
         "skillPath": "skills/dev/grill-with-docs/SKILL.md"
-      },
-      {
-        "name": "humanizer",
-        "skillPath": "skills/dev/humanizer/SKILL.md"
       },
       {
         "name": "interface-craft",
@@ -151,18 +131,6 @@
       {
         "name": "mobile-audit",
         "skillPath": "skills/dev/mobile-audit/SKILL.md"
-      },
-      {
-        "name": "motion",
-        "skillPath": "skills/dev/motion/SKILL.md"
-      },
-      {
-        "name": "motion-react",
-        "skillPath": "skills/dev/motion-react/SKILL.md"
-      },
-      {
-        "name": "no-ai-slop",
-        "skillPath": "skills/dev/no-ai-slop/SKILL.md"
       },
       {
         "name": "orchestrate",
@@ -221,20 +189,8 @@
         "skillPath": "skills/dev/review-change/SKILL.md"
       },
       {
-        "name": "rspec-map",
-        "skillPath": "skills/dev/rspec-map/SKILL.md"
-      },
-      {
         "name": "run-on-mini",
         "skillPath": "skills/dev/run-on-mini/SKILL.md"
-      },
-      {
-        "name": "safe-migrate",
-        "skillPath": "skills/dev/safe-migrate/SKILL.md"
-      },
-      {
-        "name": "security-review",
-        "skillPath": "skills/dev/security-review/SKILL.md"
       },
       {
         "name": "session-memory",
@@ -251,10 +207,6 @@
       {
         "name": "state-brief",
         "skillPath": "skills/dev/state-brief/SKILL.md"
-      },
-      {
-        "name": "subagent-creator",
-        "skillPath": "skills/dev/subagent-creator/SKILL.md"
       },
       {
         "name": "teach-course",
@@ -281,36 +233,16 @@
         "skillPath": "skills/dev/thoven-branding/SKILL.md"
       },
       {
-        "name": "thoven-browser-security",
-        "skillPath": "skills/dev/thoven-browser-security/SKILL.md"
-      },
-      {
-        "name": "thoven-coppa-vpc-contracts",
-        "skillPath": "skills/dev/thoven-coppa-vpc-contracts/SKILL.md"
-      },
-      {
         "name": "thoven-designer",
         "skillPath": "skills/dev/thoven-designer/SKILL.md"
-      },
-      {
-        "name": "thoven-email-system",
-        "skillPath": "skills/dev/thoven-email-system/SKILL.md"
       },
       {
         "name": "thoven-reflect",
         "skillPath": "skills/dev/thoven-reflect/SKILL.md"
       },
       {
-        "name": "thoven-security-contracts",
-        "skillPath": "skills/dev/thoven-security-contracts/SKILL.md"
-      },
-      {
         "name": "trace",
         "skillPath": "skills/dev/trace/SKILL.md"
-      },
-      {
-        "name": "wireframe",
-        "skillPath": "skills/dev/wireframe/SKILL.md"
       },
       {
         "name": "workspace",
@@ -362,12 +294,6 @@
           "installedFolderHash": "b67203fbdae118dddb6a1dffc098a0cd79727f64"
         },
         {
-          "name": "javascript-pro",
-          "skillPath": "skills/javascript-pro/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "169cd18783b8955aac5f0093047628f25f9a1386"
-        },
-        {
           "name": "nextjs-developer",
           "skillPath": "skills/nextjs-developer/SKILL.md",
           "installedFolderPresent": true,
@@ -392,22 +318,10 @@
           "installedFolderHash": "faf877cda99a4779b5b93c9de7abeae238130db3"
         },
         {
-          "name": "react-expert",
-          "skillPath": "skills/react-expert/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "be511b42f21056772c6437dd6be3c51a54dfd30e"
-        },
-        {
           "name": "secure-code-guardian",
           "skillPath": "skills/secure-code-guardian/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "430bda30376f2e0951e37367550423fdcf9d0056"
-        },
-        {
-          "name": "security-reviewer",
-          "skillPath": "skills/security-reviewer/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "617c52edd4ab54c15d388f0960f3f6a76b7c11d6"
         },
         {
           "name": "sql-pro",
@@ -433,12 +347,6 @@
       "source": "NeoLabHQ/context-engineering-kit",
       "skills": [
         {
-          "name": "subagent-driven-development",
-          "skillPath": "plugins/sadd/skills/subagent-driven-development/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "0682e04f4eb79a09ed6bb2b5bcc668c1ab733f38"
-        },
-        {
           "name": "test-prompt",
           "skillPath": "plugins/customaize-agent/skills/test-prompt/SKILL.md",
           "installedFolderPresent": true,
@@ -449,12 +357,6 @@
     {
       "source": "Thoven-CORP/agent-skills",
       "skills": [
-        {
-          "name": "accessibility-check",
-          "skillPath": "skills/dev/accessibility-check/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "a092f61afa24f2cade4c91b77cae6aa2585a8e8d"
-        },
         {
           "name": "andres-dev-evaluation",
           "skillPath": "skills/andres-dev-evaluation/SKILL.md",
@@ -478,12 +380,6 @@
           "skillPath": "skills/exec/angel-outreach-loop/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "b54e6fc4c23b08c931309e1f3e263cd078136bf7"
-        },
-        {
-          "name": "api-endpoint",
-          "skillPath": "skills/dev/api-endpoint/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "6cff512df91a56cf34175d3d00ab7b4b2256ec0a"
         },
         {
           "name": "apollo-enrich",
@@ -600,18 +496,6 @@
           "installedFolderHash": "4d6f6b89d46a8286a6fe83bacdcf29f4e299fb0e"
         },
         {
-          "name": "feature-ledger",
-          "skillPath": "skills/dev/feature-ledger/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "0f63801951463a45c5aaf21e4e9317b9f1682073"
-        },
-        {
-          "name": "frontend-handover",
-          "skillPath": "skills/dev/frontend-handover/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "59bea032ee46c5f5773b0b32524bf0e05389ae85"
-        },
-        {
           "name": "goal-creator",
           "skillPath": "skills/exec/goal-creator/SKILL.md",
           "installedFolderPresent": true,
@@ -628,12 +512,6 @@
           "skillPath": "skills/dev/grill-with-docs/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "cd0fde037e86a7615c1b7cc5dde6ac3b1373b5e4"
-        },
-        {
-          "name": "humanizer",
-          "skillPath": "skills/dev/humanizer/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "d9e9f930131d0e6da68347ec5588a1960aad9639"
         },
         {
           "name": "interface-craft",
@@ -688,24 +566,6 @@
           "skillPath": "skills/dev/mobile-audit/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "c0f7d1ef7666025e96fcf7a48f93b1c114064845"
-        },
-        {
-          "name": "motion",
-          "skillPath": "skills/dev/motion/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "844bcb884ca57e15f71c736639a3626db5b32987"
-        },
-        {
-          "name": "motion-react",
-          "skillPath": "skills/dev/motion-react/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "81ff16d484cbdbae5b9c1f2e855a2688f613a6ef"
-        },
-        {
-          "name": "no-ai-slop",
-          "skillPath": "skills/dev/no-ai-slop/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "01b6b7ff3662d04d861ccb8922c75f5b1e68a125"
         },
         {
           "name": "notion-workspace-executor",
@@ -792,34 +652,10 @@
           "installedFolderHash": "5427466542d338455c13b8ccdd9abb5b95b905c3"
         },
         {
-          "name": "rspec-map",
-          "skillPath": "skills/dev/rspec-map/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "f5341e8800769c16c402634e22fd7e5a91a6bf70"
-        },
-        {
-          "name": "safe-migrate",
-          "skillPath": "skills/dev/safe-migrate/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "2a927afb5bfb81260f0c792cffc5567679ac5d2f"
-        },
-        {
-          "name": "security-review",
-          "skillPath": "skills/dev/security-review/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "668a9966875a6c226810a39e680134e97863098a"
-        },
-        {
           "name": "session-memory",
           "skillPath": "skills/dev/session-memory/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "86553d7cb5048f0c09a1b4fd66339f4597c13992"
-        },
-        {
-          "name": "subagent-creator",
-          "skillPath": "skills/dev/subagent-creator/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "7a3ddfdf44465aa19dc0d01e2c4b7317213417c9"
         },
         {
           "name": "testing-runbook-generator",
@@ -846,28 +682,10 @@
           "installedFolderHash": "cd638f27b38ccc15c46c9b9651edabba7c7e4ee2"
         },
         {
-          "name": "thoven-browser-security",
-          "skillPath": "skills/dev/thoven-browser-security/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "9480d4e5e68a653302381bfc8a221f1d12e4c6e8"
-        },
-        {
-          "name": "thoven-coppa-vpc-contracts",
-          "skillPath": "skills/dev/thoven-coppa-vpc-contracts/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "d438bca5d2770c1a1fdec61f7cb811772a706b90"
-        },
-        {
           "name": "thoven-designer",
           "skillPath": "skills/dev/thoven-designer/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "27e517e624b49d585bb5bb89b6d8c98eb8b05820"
-        },
-        {
-          "name": "thoven-email-system",
-          "skillPath": "skills/dev/thoven-email-system/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "878eb6b66d4caa8d5cf485806542b9ba0a5f77c7"
         },
         {
           "name": "thoven-financials",
@@ -880,12 +698,6 @@
           "skillPath": "skills/dev/thoven-reflect/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "7e6f150c1c9df181a6fbd7cc6dda5ca222495903"
-        },
-        {
-          "name": "thoven-security-contracts",
-          "skillPath": "skills/dev/thoven-security-contracts/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "2ff1adbedf4d4bce6ce400e6215716d4e323a89b"
         },
         {
           "name": "todo-manager",
@@ -934,12 +746,6 @@
           "skillPath": "skills/exec/weekly-ops/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "fec9ed8825045435e5dec29684b3bb0c460e7967"
-        },
-        {
-          "name": "wireframe",
-          "skillPath": "skills/dev/wireframe/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "c63bc8c05f4c71f98fd40940bce3beec69ea2a8c"
         },
         {
           "name": "workspace",
@@ -1162,13 +968,6 @@
           "ref": "main"
         },
         {
-          "name": "make-pr-easy-to-review",
-          "skillPath": "cursor-team-kit/skills/make-pr-easy-to-review/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "30493c1d9b061827149f0caafca027a9016f67c6",
-          "ref": "main"
-        },
-        {
           "name": "new-branch-and-pr",
           "skillPath": "cursor-team-kit/skills/new-branch-and-pr/SKILL.md",
           "installedFolderPresent": true,
@@ -1383,13 +1182,6 @@
           "ref": "main"
         },
         {
-          "name": "review-and-ship",
-          "skillPath": "cursor-team-kit/skills/review-and-ship/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "4c59edfc89811ff444ded5e4a3a07932852769a1",
-          "ref": "main"
-        },
-        {
           "name": "run-smoke-tests",
           "skillPath": "cursor-team-kit/skills/run-smoke-tests/SKILL.md",
           "installedFolderPresent": true,
@@ -1427,13 +1219,6 @@
           "skillPath": "pstack/skills/swarm/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "227d0b45a15d14d47cdefd096af2a94c12e7d533",
-          "ref": "main"
-        },
-        {
-          "name": "tdd",
-          "skillPath": "pstack/skills/tdd/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "1064da72ceca07bf7f36bddebada585bb59da7bc",
           "ref": "main"
         },
         {
@@ -1702,12 +1487,6 @@
     {
       "source": "hamelsmu/evals-skills",
       "skills": [
-        {
-          "name": "build-review-interface",
-          "skillPath": "skills/build-review-interface/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "f95db8494b976169e592c7f084771b4fa74c8d92"
-        },
         {
           "name": "error-analysis",
           "skillPath": "skills/error-analysis/SKILL.md",
@@ -2011,18 +1790,6 @@
     {
       "source": "vercel-labs/openreview",
       "skills": [
-        {
-          "name": "next-best-practices",
-          "skillPath": ".agents/skills/next-best-practices/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "ad17eb27952b39a6ab0061bd50e8a2213b63a3ec"
-        },
-        {
-          "name": "next-cache-components",
-          "skillPath": ".agents/skills/next-cache-components/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "a6f29564b9228af553737bd437c7016fc3dc44e0"
-        },
         {
           "name": "next-upgrade",
           "skillPath": ".agents/skills/next-upgrade/SKILL.md",
@@ -2337,24 +2104,6 @@
       "candidateSkillPath": "skills/render-web-services/SKILL.md"
     },
     {
-      "name": "review",
-      "sourcePath": "~/.agents/skills/review",
-      "skillFileSha256": "bd00601823f73cce6a20acc3996e7d2ea3c2a366143da12eafd0d94b98d88ece",
-      "status": "provenance unresolved; inspect package before migration"
-    },
-    {
-      "name": "review-bugbot",
-      "sourcePath": "~/.agents/skills/review-bugbot",
-      "skillFileSha256": "96db32c50a3c486dbe5076824d4480828c810826f3e0a639f3a965aef9451221",
-      "status": "provenance unresolved; inspect package before migration"
-    },
-    {
-      "name": "review-security",
-      "sourcePath": "~/.agents/skills/review-security",
-      "skillFileSha256": "d007ec5a617e9caeef03055cd9c5dad762d80acb4ae1b20377bde4b3b41c46fd",
-      "status": "provenance unresolved; inspect package before migration"
-    },
-    {
       "name": "rex",
       "sourcePath": "~/.agents/skills/rex",
       "skillFileSha256": "8ceee7ec6e022deec6080f1dc03729e320eba969db28476c5922b2fbfae5cde4",
@@ -2658,10 +2407,7 @@
       "observedUpstreamSha": "1085050f3baed1ac724caa4a8166145fb2ac88af",
       "status": "not installed locally; requested for destination installation",
       "skills": [
-        "full-send",
-        "full-stop",
         "council",
-        "sol-loop",
         "file-pr",
         "takeover",
         "babysit-pr",
@@ -2671,15 +2417,14 @@
       "requirements": [
         "authenticated gh",
         "python3 for babysit-pr",
-        "cross-provider model delegation for council and sol-loop"
+        "cross-provider model delegation for council"
       ],
-      "policy": "Installation does not authorize merge, publish, deployment or posting comments. Preserve explicit main approval; prefer full-stop when merge is not authorized."
+      "policy": "Installation does not authorize merge, publish, deployment or posting comments. Preserve explicit main approval."
     },
     {
       "source": "jakubkrehel/skills",
       "status": "expand existing design set to full reviewed bundle",
       "additionalSkills": [
-        "break",
         "build-design",
         "teardown",
         "state-machine"

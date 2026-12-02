@@ -32,9 +32,8 @@ Repeatable 7-phase audit functioning as a virtual Chief Compliance Officer. Inve
 
 ## When NOT to Use
 
-- To fix compliance issues (use `grill-with-docs` + `architect` + `feature-ledger`, or targeted fixes instead)
+- To fix compliance issues (use `grill-with-docs` + `architect`, or targeted fixes instead)
 - For Thovie AI compliance (handled separately in OVA branch)
-- For one-off security questions (use `/security-review` instead)
 
 ## Severity Framework
 
@@ -53,7 +52,7 @@ Every FAIL/PARTIAL finding gets classified:
 |-------|----------|--------|
 | **Targeted Fix** | Clear problem + clear fix. One file change. | Fix instruction with file:line |
 | **Needs Deeper Investigation** | Surface-level finding, root cause unclear | What to investigate + where to look |
-| **grill-with-docs + architect + feature-ledger** | Real feature work needing design-spec-ledger | Feature description for `grill-with-docs` then `architect` then `feature-ledger` |
+| **grill-with-docs + architect** | Real feature work needing a design and spec | Feature description for `grill-with-docs` then `architect` |
 | **Needs Legal Counsel** | Policy decision, regulatory interpretation, DPA negotiation | Question formatted for legal review |
 
 ## How to Use
@@ -232,7 +231,7 @@ Classify every FAIL/PARTIAL finding into a remediation route:
 
 **Needs Deeper Investigation**: Finding is surface-level or root cause unclear. Specify what to investigate, what files to trace, what questions to answer.
 
-**grill-with-docs + architect + feature-ledger**: Feature-level work. Write a brief feature description ready for `grill-with-docs` then `architect` then `feature-ledger` including: what it should do, why it's needed (regulatory requirement), acceptance criteria.
+**grill-with-docs + architect**: Feature-level work. Write a brief feature description ready for `grill-with-docs` then `architect` including: what it should do, why it's needed (regulatory requirement), acceptance criteria.
 
 **Needs Legal Counsel**: Cannot be resolved by engineering. Format as a question with full context: what the regulation requires, what Thoven currently does, what the gap is, what decision is needed.
 
@@ -319,13 +318,12 @@ RECURRING (every 2-4 weeks):
   /cco-audit              → Compliance + security audit, produces report + remediation plan
 
 WHEN IMPLEMENTING FIXES from the audit:
-  grill-with-docs → architect → feature-ledger  → Spec and Architecture for the fix (for feature-level findings)
+  grill-with-docs → architect → Spec and Architecture for the fix (for feature-level findings)
   /aikido:scan             → Verify fix doesn't introduce new SAST vulns
   /check-build                  → Confirm fix resolves the audit finding
 
 BEFORE EVERY PUBLISH:
   /aikido:scan             → Quick SAST check on changed files
-  /security-review         → Manual review of auth/payment/student data changes
 
 AD-HOC (when needed):
   /cso                     → Deep infrastructure security audit (OWASP, STRIDE, supply chain)

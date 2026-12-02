@@ -54,12 +54,12 @@ Mark task complete: `TaskUpdate: Step 1 → completed`
 
 **YOU MUST use a `general-purpose` agent to generate audit queries.**
 
-Point it at `~/.claude/skills/security-review/references/rails.md` for the backend's Rails conventions: the dual-auth scopes and the two soft-delete forms.
+Point it at the backend's `CLAUDE.md` for its Rails conventions: the dual-auth scopes and the two soft-delete forms.
 
 ```
 Task tool:
 - subagent_type: "general-purpose"
-- prompt: "Read ~/.claude/skills/security-review/references/rails.md for the dual-auth scopes and soft-delete forms, then
+- prompt: "Read the backend's CLAUDE.md for the dual-auth scopes and soft-delete forms, then
   generate production audit Rails runner scripts for these models: [MODEL_LIST].
 
   For EACH model, generate a script that checks:

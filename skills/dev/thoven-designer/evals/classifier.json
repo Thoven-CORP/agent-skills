@@ -8,7 +8,7 @@
       "criteria": {
         "answer_here": "Look up a specific design-system value, lock, existing component, or code-level implementation compliance. Follow the lookup and compliance reference. Visual comparison with a Paper or approved design reference belongs to design_here.",
         "route_to_skill": "A specialist concern needs deeper work, such as accessibility, copy, art, or motion craft. Whole-surface design and typography or layout in context stay here; specialist skills can support them.",
-        "needs_andres": "A requested change would alter an enforced standard, introduce a hue or type role, or resize a neighbouring surface (feature-ledger rule 16). An exploratory unlocked choice can be proposed provisionally.",
+        "needs_andres": "A requested change would alter an enforced standard, introduce a hue or type role, or resize a neighbouring surface. An exploratory unlocked choice can be proposed provisionally.",
         "design_here": "Design, critique, or polish a Thoven surface as a composition, including typography and layout in context, or compare the rendered implementation visually with a Paper or approved design reference. Follow the design and critique workflow in SKILL.md."
       }
     },

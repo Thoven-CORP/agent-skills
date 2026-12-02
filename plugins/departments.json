@@ -17,16 +17,14 @@
         "dev/design-research",
         "dev/interface-craft",
         "dev/qa-design",
-        "dev/teardown",
-        "dev/no-ai-slop"
+        "dev/teardown"
       ]
     },
     {
       "name": "thoven-product",
-      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, product-strategy brainstorming, the Thoven product map, the user journeys a change reaches and legal-risk triage.",
+      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, the Thoven product map, the user journeys a change reaches and legal-risk triage.",
       "skills": [
         "dev/product-fundamentals",
-        "dev/product-strategy-brainstorming",
         "dev/product-map",
         "dev/journey-map",
         "exec/legal-risk-assessment"

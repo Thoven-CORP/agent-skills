@@ -38,8 +38,7 @@ current Project purpose, scope and approach in the brief, field values and work 
 and meaningful progress, risks and handoffs in Project Updates within the approved write set.
 When posting an Update, supply its health indicator. If the connected tool requires the lead
 to post the first Update, use a known resolved lead or report the gap; do not invent an owner.
-A build's receipts are its board-thread replies (dispatch-work, THV-2217); `$feature-ledger` keeps artifact and semantic
-reconciliation ownership.
+A build's receipts are its board-thread replies (dispatch-work, THV-2217).
 
 ## Writing to Linear
 

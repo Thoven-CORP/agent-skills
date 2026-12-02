@@ -1,8 +1,7 @@
 # Workspace
 
 `workspace` derives a deterministic Project snapshot from Linear, optional local context, git, and
-workflow law. Its zero-dependency Node modules live in `tools/` and are shared by
-`feature-ledger`; neither skill invokes the other or stores hidden state.
+workflow law. Its zero-dependency Node modules live in `tools/` and it stores no hidden state.
 
 ## CLI
 

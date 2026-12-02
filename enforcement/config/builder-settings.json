@@ -36,7 +36,7 @@
     "product-fundamentals": "name-only", "visual-artifacts": "name-only", "andres-mode": "name-only",
     "orchestrate": "name-only", "prompt-generator": "name-only", "doc-freshness": "name-only",
     "in-your-own-words": "name-only", "babysit-pr": "name-only", "modernize": "name-only",
-    "full-send": "name-only", "dataviz": "name-only", "update-config": "name-only",
+    "dataviz": "name-only", "update-config": "name-only",
     "claude-in-chrome": "name-only", "schedule": "name-only", "loop": "name-only",
     "plugin-authoring": "name-only", "workflow-authoring": "name-only",
     "keybindings-help": "name-only", "fewer-permission-prompts": "name-only", "claude-api": "name-only"

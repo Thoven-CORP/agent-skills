@@ -8,7 +8,7 @@ How work is tracked at Thoven. Linear holds current requirements, accepted decis
 No project file is a universal prerequisite. Retain existing technical and history material.
 Do not scaffold it to satisfy an example or require a bulk document sync.
 
-The rules on pointing at sources and on where a fact lives are in `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, "Records", and in `$feature-ledger`.
+The rules on pointing at sources and on where a fact lives are in `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, "Records".
 
 ```
   Initiative      Thoven 2.0                  the release arc
@@ -108,7 +108,7 @@ the same write if the parent reads Todo or Backlog.
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
 | **Log** | A short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again (workspace SKILL.md, "Writing to Linear"). A native Linear document. |
 | **Plan** | The builder plans in its board thread or its head; no plan file. Main's own scratch plan is never a Project document. |
-| **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Build the design"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>` (`feature-ledger` `references/RECONCILIATION.md`). A surface with two live artifacts has no contract. |
+| **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Build the design"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>`. A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
 | **Map** | The rendered view of the current Project snapshot. Derived per invocation, never hand-edited or synchronized between skills. |
 
@@ -322,10 +322,8 @@ for remote checks and separate worktrees for remote coding. See
 
 ### Pure skill boundary and synthesis
 
-`workspace` and `feature-ledger` independently read the same disclosed Project snapshot protocol.
-Neither invokes the other, synchronizes hidden state, or relies on a previous invocation. `workspace`
-owns mechanical orientation, lifecycle, capture, close, Map, and log. `feature-ledger` adds semantic
-reconciliation across the Spec, design, Architecture, API/database, implementation, mounts, and proof.
+`workspace` reads the disclosed Project snapshot protocol, synchronizes no hidden state and relies on
+no previous invocation. It owns mechanical orientation, lifecycle, capture, close, Map, and log.
 
 The main session owns synthesis. It personally reads the snapshot fingerprint, every blocker and
 unknown, semantic forks, bounded-agent receipts, and the exact proposed write set. Subagents inspect

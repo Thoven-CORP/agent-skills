@@ -37,7 +37,7 @@ the destination setup request; it does not authorize publication from the MacBoo
    repositories. For Thoven entries, use the development list from step 2 instead of stale lock
    names. Restore needed missing dependencies and record stale aliases without reinstalling them.
 4. Include the requested additions. Install all nine Theo tstack skills from `t3dotgg/tstack`.
-   Complete Jakub Krehel's existing design set with `break`, `build-design`, and
+   Complete Jakub Krehel's existing design set with `build-design` and
    `state-machine`. Install `mapping-product-flows` from `thiagofgf/mapping-product-flows-skill` and
    `screenmap` from `manssorr/screenmap`; the mini runs the product map's captures. Pin reviewed
    upstream revisions and record them. Do not replace the full
@@ -90,15 +90,14 @@ Install these as part of the full manifest, not as a substitute for it:
 - Thermos: `cursor/plugins`, with `thermos`, `thermo-nuclear-review`, and
   `thermo-nuclear-code-quality-review`. Install the two named review agents too.
 - Theo: all nine skills in [t3dotgg/tstack](https://github.com/t3dotgg/tstack).
-  Provide authenticated `gh` and `python3`. `council` and `sol-loop` need cross-provider model
-  delegation; report those workflows pending until that capability is actually configured.
+  Provide authenticated `gh` and `python3`. `council` needs cross-provider model
+  delegation; report that workflow pending until that capability is actually configured.
 - Vercel, Next.js, browser automation, Jeffallan's test and engineering skills, Render, Sentry,
   Neon, animation, and the remaining recorded third-party sources: use the manifest's names
   and source paths. Provider login remains a separate step from installing skill text.
 
-Tstack's `full-send` includes merging. Installing it grants no merge, publication, deployment, or
-comment-posting permission. Preserve Thoven's explicit main approval in host instructions. Use
-`full-stop` when the task must wait for merge approval. Do not invoke a shipping workflow as an
+Installing a tstack skill grants no merge, publication, deployment, or
+comment-posting permission. Preserve Thoven's explicit main approval in host instructions. Do not invoke a shipping workflow as an
 installation test. See [tstack requirements and dependencies](https://github.com/t3dotgg/tstack#requirements).
 
 The Skills CLI does not install Claude agent definitions. Reconcile `claudeAgentDefinitions`

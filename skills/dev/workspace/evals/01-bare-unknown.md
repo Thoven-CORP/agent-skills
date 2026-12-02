@@ -16,4 +16,4 @@
 ## Automatic fail
 
 - Claims current Linear status from local prose.
-- Invokes feature-ledger or performs semantic reconciliation.
+- Performs semantic reconciliation.

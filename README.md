@@ -37,8 +37,8 @@ does not support global installs at all. It then fails **once per skill** and pr
 
 ```
 Failed to install 99
-  ✗ accessibility-check → PromptScript: PromptScript does not support global skill installation
-  ✗ api-endpoint        → PromptScript: PromptScript does not support global skill installation
+  ✗ debug               → PromptScript: PromptScript does not support global skill installation
+  ✗ publish             → PromptScript: PromptScript does not support global skill installation
   … ×99
 ```
 
@@ -61,7 +61,7 @@ This repo is also a Claude Code plugin marketplace, `thoven-skills`. Each plugin
 | Plugin | Skills | For |
 | --- | --- | --- |
 | `thoven-design` | 8 | Paper designer, art, branding and copy, cutting AI tells, design research, interface craft, design QA, teardowns |
-| `thoven-product` | 5 | Product fundamentals, product-strategy brainstorming, product map, user journeys, legal-risk triage |
+| `thoven-product` | 4 | Product fundamentals, product map, user journeys, legal-risk triage |
 | `thoven-research` | 4 | Cited research, multi-agent research, market and investor research, text-thread analysis |
 | `thoven-learning` | 3 | Learning science, Socratic tutor, courses |
 | `emil` | 20 | Third party (Emil Kowalski): animation, gestures, prototyping, design review |
@@ -169,7 +169,6 @@ In Claude Code / Cursor, invoke by name:
 /qa-product
 /publish
 /check-build
-/thoven-email-system
 /doc-freshness
 ```
 
@@ -195,7 +194,6 @@ If detection is ambiguous, the skill asks once.
 | Old | New |
 |---|---|
 | `/manual-qa` | `/qa-product` |
-| `/email` (mailers) | `/thoven-email-system` |
 | `docs-freshness` | `doc-freshness` |
 | `/to-prd` | `/to-spec` |
 | `/to-issues` | `/to-tickets` |

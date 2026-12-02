@@ -101,10 +101,10 @@ Commands load on-demand, so focus on keeping individual commands focused:
 ```markdown
 # Good: Focused command with clear scope
 ---
-name: review-security
-description: Review code for security vulnerabilities
+name: review-schema
+description: Review code for schema drift
 ---
-# Specific security review instructions only
+# Specific schema review instructions only
 
 # Avoid: Overloaded command trying to do everything
 ---

@@ -121,7 +121,7 @@ If the prospect has specific experience that maps to a real Thoven challenge (e.
 - **One specific topic:** *"I think you'd have a great perspective on getting the supply side going early."*
 - **Founder-journey:** *"I'm still early in my founder journey, and given your background I'd love the chance to connect."*
 
-Tone principles that always hold: humble, peer-to-peer founder voice; "connect" not "chat"; no em dashes or "--" asides; vary across the batch. "given your background" is fine inside the founder-journey shape, not as a bare leading prefix. Run the `humanizer` skill over every closer.
+Tone principles that always hold: humble, peer-to-peer founder voice; "connect" not "chat"; no em dashes or "--" asides; vary across the batch. "given your background" is fine inside the founder-journey shape, not as a bare leading prefix. Run the `unslop` skill over every closer.
 
 ### Founder's journey variant (when opener already named their work):
 

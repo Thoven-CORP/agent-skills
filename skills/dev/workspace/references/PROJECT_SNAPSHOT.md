@@ -1,6 +1,6 @@
 # Project snapshot protocol
 
-This is the disclosed protocol shared by `$workspace` and `$feature-ledger`. A snapshot is a plain
+This is the disclosed protocol used by `$workspace`. A snapshot is a plain
 value. It is created per invocation; there is no sync command, daemon, cache, or cross-skill write.
 
 ## Source tiers and precedence
@@ -43,7 +43,7 @@ Mechanical checks parse and compare: Linear fields, Project paths, git state, ex
 artifact existence, production mounts, proof fingerprints, table pointers, and log idempotence.
 They may classify evidence but may not decide what a product or design sentence means.
 
-Semantic reconciliation belongs to `$feature-ledger`: whether the PRD, design, architecture, API,
+Semantic reconciliation is a judgment the main session makes: whether the PRD, design, architecture, API,
 database, implementation, mounts, proof, and related-session rulings express one coherent feature.
 Semantic findings are proposed for human review; no script self-resolves them.
 
@@ -75,6 +75,6 @@ A dispatched builder's receipts are its board-thread replies (dispatch-work stan
 `$workspace` completes when the main session has the snapshot fingerprint and accounts for every
 mechanical blocker and unknown.
 
-`$feature-ledger` completes when every relevant surface is accounted for, every contradiction is
+Reconciliation completes when every relevant surface is accounted for, every contradiction is
 surfaced, and one exact proposed write set exists. Applying that set is a separate approved serial
 operation followed by a fresh snapshot.

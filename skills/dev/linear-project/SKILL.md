@@ -92,5 +92,4 @@ Read back the applied project and report its link, confirmed setup, missing sour
 Hand ongoing orientation and maintenance to `$workspace`: retrieve the current brief, relevant
 linked sources, milestones, issues and latest Project Update before work. Attaching a source is
 not evidence that it was read. Workspace maintains native current information and meaningful
-Project Updates within authorization; `$feature-ledger` retains artifact and semantic
-reconciliation ownership. Preserve useful local receipts without creating another independent status board.
+Project Updates within authorization. Preserve useful local receipts without creating another independent status board.

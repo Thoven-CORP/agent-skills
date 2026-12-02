@@ -48,13 +48,13 @@ auto_skills=(
 
   # Product verification and daily Thoven work
   qa-product control-cli control-ui find-skills publish check-build workspace
-  feature-ledger debug doc-freshness dispatch-work andres-mode
+  debug doc-freshness dispatch-work andres-mode
   state-brief state-audit prove-claim
 
   # Official Cursor Team Kit (Cursor plugins, main)
   check-compiler-errors deslop fix-ci fix-merge-conflicts get-pr-comments
-  loop-on-ci make-pr-easy-to-review new-branch-and-pr pr-review-canvas
-  review-and-ship run-smoke-tests thermo-nuclear-code-quality-review
+  loop-on-ci new-branch-and-pr pr-review-canvas
+  run-smoke-tests thermo-nuclear-code-quality-review
   weekly-review what-did-i-get-done workflow-from-chats
   # Retained from the retired Thoven Team Kit; no official equivalent exists.
   thermos thermo-nuclear-review
@@ -62,12 +62,12 @@ auto_skills=(
   # Explicitly retained design and writing packages
   better-accessibility better-colors
   better-interface better-layout better-typography better-ui better-writing
-  emil-design-eng interface-craft interface-review transitions-dev no-ai-slop
+  emil-design-eng interface-craft interface-review transitions-dev
   writing-plans writing-for-agents
-  build-design state-machine break variant
+  build-design state-machine variant
 
   # tstack PR skills that orchestrate and dispatch-work route to
-  babysit-pr modernize takeover full-stop leaving-pr-comments
+  babysit-pr modernize takeover leaving-pr-comments
 
   # Matt Pocock and everyday stack skills
   code-review codebase-design diagnosing-bugs domain-modeling research

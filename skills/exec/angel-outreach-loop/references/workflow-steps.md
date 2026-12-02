@@ -323,7 +323,7 @@ Take the user's raw draft and fix:
 
 **Diff discipline:** for every change you're about to make, ask "did the user ask for this or am I improving it?" If they didn't ask, revert.
 
-**Specific-challenge closer check (after polish, before humanizer):**
+**Specific-challenge closer check (after polish, before unslop):**
 Read the closer paragraph. If it contains only generic framing like "I'd love to learn from your journey" with no specific Thoven problem reference, upgrade it:
 
 1. Identify the prospect's primary relevant experience (instructor marketplace, family trust, async learning, music industry distribution, etc.)
@@ -338,7 +338,7 @@ Reference the challenge-reasoning chain in `references/approved-patterns.md` for
 
 ## Step 12: Humanizer Pass
 
-Invoke the `humanizer` skill on the polished draft. The humanizer skill is located at `/Users/andresmartinez/.claude/skills/humanizer/` and removes AI tells:
+Invoke the `unslop` skill on the polished draft. It removes AI tells:
 
 - Em dashes (replace with commas/periods)
 - AI vocabulary (`however`, `moreover`, `additionally`, `delve`, `pivotal`, `crucial`, `testament`, `stands as`, `serves as`, `underscore`, `highlight`, `interplay`, `tapestry`, `landscape`)
@@ -348,7 +348,7 @@ Invoke the `humanizer` skill on the polished draft. The humanizer skill is locat
 - Sycophantic / servile tone
 - Knowledge-cutoff disclaimers
 
-The humanizer output IS the final draft. Do not re-edit after humanizer.
+The unslop output IS the final draft. Do not re-edit after it.
 
 ---
 
@@ -590,7 +590,7 @@ Before starting the next prospect, mark the next `Outreach: [Name]` task as `in_
 - **Polishing before flagging weaknesses** — flags come first
 - **Auto-closing tasks** — wait for "sent" gate, not "accept" gate
 - **Citing unverified facts in drafts** — even if they're in the CRM
-- **Re-running humanizer after it's done** — its output is final
+- **Re-running unslop after it's done** — its output is final
 - **Over-structuring the response** — tight beats comprehensive, especially after user has signaled "too long"
 - **Recycling closer phrases across prospects** — vary every closer across a batch
 - **Logging to history before Phase A confirmation** — the log captures decisions, not proposals

@@ -81,10 +81,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   and gets a PR of its own only when the change alters a command agents run. Commit and merge only
   on a branch in a tree, never in a `main` checkout: `co.thoven.sync` fast-forwards the clean `main`
   checkouts every 30 minutes.
-- Unattended PR work: `/full-stop` proves, files and babysits; the auto-merge armed after the PR
-  review lands it on green `CI`. `/full-send`, on Andres's "full send", also merges a PR whose required check
-  cannot run, in any repo. Its merge follows the method table above and the backend-first order below. Both call `/sol-loop`: with no GPT Sol
-  route, run `dispatch-work/references/review.md` "Every PR" in its place and say so.
+- Unattended PR work: the auto-merge armed after the PR review lands it on green `CI`. The merge follows
+  the method table above and the backend-first order below. The review is `dispatch-work/references/review.md` "Every PR".
   `pr-wait` runs `--until green`, since Thoven has no Greptile or Macroscope. For a PR into `main`,
   green means queued, not merged: then wait with `enforcement/bin/pr-queue-wait <owner/repo> <n>`,
   which exits 0 when the PR merges and 1 when it leaves the queue unmerged. On 1, read the failed
@@ -108,7 +106,7 @@ reads the review and the builder's proofs, and then merges.
 Watch a PR unattended: `/babysit-pr`, with `pr-wait --until green`. A PR into `main` that is only
 behind needs nothing, since the queue tests it on the latest `main`; `/modernize` is for a DIRTY PR
 or a shared integration branch (its verdict only). Inherited work or a dead session: `/takeover`.
-Unattended ticket to ready-to-merge: `/full-stop`. Routing tables: each repo's
+Routing tables: each repo's
 `.claude/docs/SKILL_AND_AGENT_ROUTING.md` and `orchestrate`.
 
 ## What a PR runs, and before a feature merges into main

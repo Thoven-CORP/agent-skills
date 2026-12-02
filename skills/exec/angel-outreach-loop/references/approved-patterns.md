@@ -254,7 +254,7 @@ I used [product] a lot growing up, and it was a huge part of my education. Now t
 
 ## Known-Company Opener Lead-Ins — Locked 2026-06-19
 
-**Rule:** The opener verb has to match how recognizable the company is (see humanizer rule 31). For a **real / well-known company**, "I came across [Company]" reads as fake discovery (nobody "comes across" a household name), and "I've watched / I've seen what you've built" reads as if you studied them. Both are wrong. Use a lead-in that (a) respects the company's stature, (b) implies the person is *current* in the role, and (c) stays 2-3 words before the company name.
+**Rule:** The opener verb has to match how recognizable the company is. For a **real / well-known company**, "I came across [Company]" reads as fake discovery (nobody "comes across" a household name), and "I've watched / I've seen what you've built" reads as if you studied them. Both are wrong. Use a lead-in that (a) respects the company's stature, (b) implies the person is *current* in the role, and (c) stays 2-3 words before the company name.
 
 **Locked known-company lead-ins (Andres-approved 2026-06-19):**
 - **"I saw what you built at [Company]…"** — simple past, implies they're still in it, no studied-them vibe. Default.

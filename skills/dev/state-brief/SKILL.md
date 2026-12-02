@@ -68,7 +68,7 @@ When the machine spans a request and a job or webhook, also write down:
 - **Timeouts.** The limit, the event it sends, and what the user sees while waiting.
 - **Back-pressure.** What a second press does while the first request is out. The house answer is a press guard, like the `pressing` ref in `usePurchaseApproval.ts`. Also what a burst of jobs or webhooks does to the database.
 - **Isolation.** Heavy work such as a backfill or a fan-out runs in a batched job, never in the request.
-- **Reversibility.** Adding an enum value is reversible. Renaming or removing one needs a migration plan from the `safe-migrate` skill.
+- **Reversibility.** Adding an enum value is reversible. Renaming or removing one needs a migration plan.
 
 Done when: every machine has one owner, every effect in the table names the owner that runs it, and every status field the frontend shows is in Data and contract.
 

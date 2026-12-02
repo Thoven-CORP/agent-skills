@@ -34,8 +34,7 @@ set -a && source .env && set +a && DATABASE_URL="$PROD_DATABASE_URL" \
 
 Read-only against production. Never write, never `REFRESH MATERIALIZED VIEW`.
 The development Rails boot against the prod URL is deliberate — it avoids the
-`SECRET_KEY_BASE` production-boot requirement. See
-`.claude/skills/safe-migrate/references/prod-inspection.md`.
+`SECRET_KEY_BASE` production-boot requirement.
 
 Flags: `--teachers "Name One,Name Two"` · `--days N` · `--format md` for a
 markdown flavour when the answer belongs in a message rather than a page.

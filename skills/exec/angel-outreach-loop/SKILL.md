@@ -112,7 +112,7 @@ Run the Phase A query exactly as documented below (paginated, client-side Stage 
 Dispatch the **`angel-outreach-drafter`** subagent — one per prospect on the GO list, in parallel batches (send multiple Task calls in a single turn). Each drafter receives a prospect card (name + CRM background + contact info + prospect type) AND the five confirmed kickoff variables, and returns a finished draft with an angle, a personalization hook, a contact path, and any flags. The drafter does the per-prospect heavy lifting that the rigid flow did serially:
 - Runs the LinkedIn current-role check (correctness check, not a gate).
 - Runs the connection reality check and picks the single most honest angle (no surgical parallels, no bio recap).
-- Writes the opener + the middle paragraph copied from `references/standard-template.md` (the drafter reads the middle only from that file) with the kickoff variables + the closer, then a humanizer pass.
+- Writes the opener + the middle paragraph copied from `references/standard-template.md` (the drafter reads the middle only from that file) with the kickoff variables + the closer, then an `unslop` pass.
 - Returns a SKIP flag instead of a draft for competitors / tier-mismatch / numbers-missing.
 
 **Why a dedicated subagent + parallel dispatch:** auto mode's whole point is throughput. The drafter encapsulates the voice/template/anti-pattern rules and runs N prospects concurrently instead of one serial loop. The drafter has read-only research tools only — it structurally cannot write to Notion or send, which keeps those operations under the main agent's control.
@@ -293,7 +293,7 @@ For each prospect on the GO list, run Steps 1-16 sequentially:
     - **No rarity claims** in the closer either: never "puts you in a rare position", "one of the few".
     - If you have a real Thoven challenge that fits this prospect's specific experience, you can replace the default closer with a specific one. Don't manufacture a challenge to add depth.
     - **Never a fixed stem like "One thing I'm working through is X, and..."** (Andres 2026-05-20). Alternatives to the default, when this prospect calls for one: (1) **founder-journey** — *"I'm still early in my founder journey, and given your background I'd love the chance to connect."*; (2) **one specific topic** — *"I think you'd have a great perspective on building the demand side."* Always: humble peer-to-peer tone, "connect" not "chat," no em dashes/"--" asides, one ask only.
-12. Humanizer pass (invoke `humanizer` skill)
+12. Humanizer pass (invoke `unslop` skill)
 13. Traction verification (confirm numbers in session, never from files)
 14. Fundraising hint placement check
 15. ESA toggle check
@@ -416,9 +416,9 @@ The `feedback_*.md` memory files this skill once pointed at no longer exist on d
 
 ## Humanizer Integration
 
-After Step 10 (light polish) and before Step 15 (save), always invoke the `humanizer` skill on the polished draft. Removes em dashes, AI vocabulary, parallel structures, throughline framings, rule-of-three padding, sycophantic tone.
+After Step 10 (light polish) and before Step 15 (save), always invoke the `unslop` skill on the polished draft. Removes em dashes, AI vocabulary, parallel structures, throughline framings, rule-of-three padding, sycophantic tone.
 
-The humanizer output IS the final draft. Do not re-edit after humanizer.
+The unslop output IS the final draft. Do not re-edit after it.
 
 ## Task Gate Pattern
 

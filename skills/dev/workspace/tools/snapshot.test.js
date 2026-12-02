@@ -60,7 +60,7 @@ test("a Duplicate is closed work and is never the next issue", () => {
   ] });
   const snapshot = deriveSnapshot({ identity: { name: "Teacher: Shell", dir: "/x/projects/shell" }, linear, git, projectState });
   assert.doesNotMatch(snapshot.next, /THV-2/, "a Duplicate is never named as the next issue");
-  assert.equal(snapshot.next, "$feature-ledger reconcile", "a terminal ledger routes to reconcile, not to a ticket");
+  assert.equal(snapshot.next, "Reconcile the Spec, Architecture and code against the Project brief", "a terminal ledger routes to reconcile, not to a ticket");
   assert.equal(snapshot.completionClaim, "VERIFIED", "every issue is terminal, so nothing blocks the claim");
   const gate = snapshot.findings.find((f) => f.code === "session-gate");
   assert.equal(gate.state, "VERIFIED");
