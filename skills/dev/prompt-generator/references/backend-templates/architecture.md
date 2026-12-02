@@ -52,7 +52,7 @@ Context:
 - Existing stack: Rails 7.2 API-only, PostgreSQL (UUIDs), Redis, Solid Queue
 - Related models: Student (app/models/student.rb), Booking (app/models/booking.rb), Profile (teacher)
 - Student auth: separate Devise model (authenticate_student!)
-- Existing patterns: see booking.rb for enum, scopes, callbacks pattern
+- Owner: booking.rb holds the enum, scopes and callbacks; extend it
 
 Constraints:
 - All tables use UUIDs

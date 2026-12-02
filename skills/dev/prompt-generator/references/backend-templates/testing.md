@@ -21,7 +21,7 @@ Test Distribution:
 
 Coverage Target: [e.g. 90% line coverage for new code]
 
-Existing Patterns to Follow:
+Owner specs to extend:
 - Request spec: spec/requests/api/v1/esa_leads_spec.rb
 - Factory: spec/factories/bookings.rb (traits pattern)
 - Auth helper: spec/support/auth_helpers.rb (sign_in method)
@@ -73,13 +73,13 @@ Test Distribution:
 
 Coverage Target: 95% line coverage on new code
 
-Existing Patterns:
-- Request spec pattern: spec/requests/api/v1/esa_leads_spec.rb
+Owner specs to extend:
+- Request spec: spec/requests/api/v1/esa_leads_spec.rb
   - Uses let blocks for params, describe/context/it nesting
   - expect { post ... }.to change(Model, :count).by(n)
   - expect(response).to have_http_status(:created)
   - json = JSON.parse(response.body)
-- Factory pattern: spec/factories/bookings.rb
+- Factory: spec/factories/bookings.rb
   - Traits for states: :approved, :declined, :cancelled, :completed
   - after(:build) blocks for complex setup
 - Auth: sign_in(user) returns JWT token, use in Authorization header

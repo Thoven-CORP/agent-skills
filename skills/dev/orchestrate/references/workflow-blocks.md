@@ -149,7 +149,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 ## Modifiers
 
 - **Size narrow:** the Principles line only, no extra step.
-- **Size wide:** /architect first, before any block's steps, done when each piece of state has one owner (`~/.agents/skills/dispatch-work/references/architecture-judgment.md`).
+- **Size wide:** /architect first, before any block's steps, done when each piece of state has one owner (`~/thoven/agent-skills/enforcement/rules/architecture-judgment.md`).
 - **Size large:** split the work with [design-a-workflow.md](design-a-workflow.md). Each unit gets its own Workflow, and a unit that still spans more than one surface runs /poteto-mode as its first step, done when its playbook is picked. This is the one rule for /poteto-mode in a Workflow.
 - **Decision open paths:** /prototype, or /variant for one component on one axis.
 - **Decision contested:** /interrogate before the build.

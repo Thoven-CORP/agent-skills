@@ -49,4 +49,4 @@ What a backend Check can measure, by kind of work:
 
 ## Frontend (Next.js App Router)
 
-Pattern files are existing components, `lib/` modules and their tests, found by search before a ticket names one. The type templates in `frontend-templates/` hold the section shapes. A Check on a screen is an e2e test or a route with an expected state, and a computed-style read for a visual value.
+Owner modules are the components and `lib/` modules that do the job today, found by search before a ticket names one. The ticket names the owner to extend, or what replaces it and where its callers go. The type templates in `frontend-templates/` hold the section shapes. A Check on a screen is an e2e test or a route with an expected state, and a computed-style read for a visual value.

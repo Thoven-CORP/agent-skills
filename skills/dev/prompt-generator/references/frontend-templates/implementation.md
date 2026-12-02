@@ -17,7 +17,7 @@ frameworks: [structured-step-by-step, constraints]
 - [ ] Workflow copied from the ticket, each step with why and done lines
 - [ ] Output format specified
 - [ ] Edge cases explicitly listed
-- [ ] Pattern files to mimic (existing codebase examples)
+- [ ] Owner modules to extend (the module that does the job today, or what replaces it)
 - [ ] Testing requirements (the seam each test sits at)
 - [ ] Error handling expectations
 - [ ] Files/modules likely affected
@@ -26,14 +26,14 @@ frameworks: [structured-step-by-step, constraints]
 ## Recommended Sections
 1. **Goal** — What to build/fix and why
 2. **Scope** — What's included, what's explicitly excluded
-3. **Technical Context** — Existing patterns, files to reference, architectural constraints
+3. **Technical Context** — Owner modules, files to reference, architectural constraints
 4. **Requirements** — Numbered list of specific behaviors
 5. **Edge Cases** — Explicit list of boundary conditions to handle
 6. **Exit Criteria** — Outcomes a person sees, each with its Measured line
 7. **Workflow** — The ticket's Workflow section, word for word
 8. **Check** — One line per exit criterion: command or route, expected value
 9. **Testing Requirements** — What tests to write, and at which seam
-10. **Pattern Files** — 2-3 existing files to mimic style/structure from
+10. **Owner Modules** — the module that does the job today, to extend, or what replaces it and where its callers go
 
 ## Framework
 **Structured step-by-step + constraints.** Implementation prompts benefit from explicit ordering and boundary conditions. Break the work into sequential steps with clear dependencies.
@@ -48,7 +48,7 @@ Implement booking cancellation flow allowing teachers to cancel upcoming session
 **Out:** Batch cancellation, cancellation policies, refund to payment method (credits only).
 
 ### Technical Context
-- Follow pattern in `lib/booking-api.ts` for API calls
+- Extend `lib/booking-api.ts` for API calls
 - Use `getAuthenticatedRailsHeaders()` for auth
 - Component style follows `components/booking/SessionCard.tsx`
 - State management via React Context (`BookingContext`)
@@ -84,7 +84,7 @@ The ticket's Workflow section, copied word for word.
 - Integration test for API call + state update
 - Test each edge case explicitly
 
-### Pattern Files
-- `lib/booking-api.ts` — API call structure
-- `components/booking/SessionCard.tsx` — component pattern
-- `lib/booking-api.test.ts` — test pattern
+### Owner Modules
+- `lib/booking-api.ts` — the API call module to extend
+- `components/booking/SessionCard.tsx` — the component to extend
+- `lib/booking-api.test.ts` — the test seam for both
