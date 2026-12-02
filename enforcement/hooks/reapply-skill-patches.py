@@ -358,6 +358,21 @@ BLOCK_DIRS = [
 OVERRIDE_DIR = Path.home() / ".claude" / "skill-overrides"
 
 
+def without_block_flag(text):
+    """The text with disable-model-invocation dropped from its frontmatter.
+
+    Parts C and E own that flag, so an override that differs from the installed
+    copy only by it is already applied. Comparing raw text rewrote and re-blocked
+    every blocked override at each session start.
+    """
+    if not text.startswith("---"):
+        return text
+    end = text.find("\n---", 3)
+    if end == -1:
+        return text
+    return BLOCK_LINE.sub("", text[: end + 1]) + text[end + 1 :]
+
+
 def apply_overrides(skills):
     restored = []
     if not OVERRIDE_DIR.is_dir():
@@ -368,7 +383,7 @@ def apply_overrides(skills):
         if not dest.is_file():
             continue
         want = src.read_text(encoding="utf-8")
-        if dest.read_text(encoding="utf-8") == want:
+        if without_block_flag(dest.read_text(encoding="utf-8")) == without_block_flag(want):
             continue
         dest.write_text(want, encoding="utf-8")
         restored.append(slug)
