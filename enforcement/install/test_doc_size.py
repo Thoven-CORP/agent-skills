@@ -32,7 +32,7 @@ def denied(stdout):
 
 
 def ticket(exit_count, extra_words=0):
-    lines = "\n".join(f"- A parent sees result {i}. Proof: test {i} reads it." for i in range(exit_count))
+    lines = "\n".join(f"- A parent sees result {i}.\n  Measured: test {i} reads it." for i in range(exit_count))
     return ("Writes to: frontend on `work/thv-1`\n\n## Outcome\n\nA parent can rebook a lesson.\n\n"
             f"## Exit criteria\n\n{lines}\n\n## Leave alone\n\nThe calendar.\n" + " filler" * extra_words)
 
@@ -111,6 +111,21 @@ class DocSizeTest(unittest.TestCase):
 
     def test_a_ticket_inside_both_limits_saves(self):
         self.assertEqual((0, ""), pre(SAVE_ISSUE, title="Build: X", description=ticket(5))[:2])
+
+    def test_a_ticket_with_too_few_exit_lines_is_told_to_write_measured(self):
+        reason = denied(pre(SAVE_ISSUE, title="Build: X", description=ticket(2))[1])
+        self.assertIn('"Measured:"', reason)
+        self.assertNotIn("Proof:", reason)
+
+    def test_the_workflow_section_does_not_count_toward_the_ticket_limit(self):
+        workflow = ("\n## Workflow\nClass: build · component · narrow · settled\nSteps\n"
+                    + "1. /building-components: why " + "word " * 200 + "done when the lab shows it.\n")
+        body = ticket(3, extra_words=300) + workflow + "\n## Leave alone\n\nThe calendar.\n"
+        self.assertEqual((0, ""), pre(SAVE_ISSUE, title="Build: X", description=body)[:2])
+        code, out, _ = post(SAVE_ISSUE, "Saved.", title="Build: X", description=body)
+        self.assertRegex(json.loads(out)["hookSpecificOutput"]["additionalContext"], r": 3\d\d of 400 words, 3 exit lines")
+        reason = denied(pre(SAVE_ISSUE, title="Build: X", description=body + " filler" * 100)[1])
+        self.assertIn("the limit is 400", reason)
 
     def test_an_unknown_title_passes_in_silence(self):
         for title in ("Notes · Passport", "THV-1701 fix the logo", "spec · lower case"):
