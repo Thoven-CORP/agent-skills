@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Feeds thoven-revendor no tree, a tree without .cursor/skills, a bad ref and an empty ref (each
+# refused), then a real sync: a top-level skill and a dev skill land, .env files stay out, links
+# appear, a retired skill goes with its link, and NOTICE names the commit.
+set -u
+TOOL="$(cd "$(dirname "$0")" && pwd)/thoven-revendor"
+T=$(mktemp -d "${TMPDIR:-/tmp}/thoven-revendor-test.XXXXXX") || exit 1
+trap 'rm -rf "$T"' EXIT
+red=0
+expect() { if [ "$2" = "$3" ]; then printf 'PASS  %s\n' "$1"; else printf 'FAIL  %s (got %s, want %s)\n' "$1" "$2" "$3"; red=1; fi; }
+g() { git -C "$T/as" -c user.email=t@t -c user.name=t "$@"; }
+
+mkdir -p "$T/as" && git -C "$T/as" init -q && echo r > "$T/as/README" && g add -A && g commit -qm empty && g tag empty
+mkdir -p "$T/as/skills/top-a" "$T/as/skills/dev/dev-b" "$T/as/scripts"
+echo new-top > "$T/as/skills/top-a/SKILL.md"
+echo dev > "$T/as/skills/dev/dev-b/SKILL.md"; echo SECRET=1 > "$T/as/skills/dev/dev-b/.env.local"
+printf 'must_not_exist=(\n  "skills/dev/old-c/SKILL.md"\n)\n' > "$T/as/scripts/assert-retired-skills-not-installable.sh"
+g add -A && g commit -qm skills
+sha=$(git -C "$T/as" rev-parse --short=9 HEAD)
+
+R="$T/repo"; mkdir -p "$R/.cursor/skills/top-a" "$R/.cursor/skills/old-c" "$R/.claude/skills" "$R/.agents/skills"
+echo old-top > "$R/.cursor/skills/top-a/SKILL.md"; echo old > "$R/.cursor/skills/old-c/SKILL.md"
+ln -s ../../.cursor/skills/old-c "$R/.claude/skills/old-c"
+printf '2. Thoven agent-skills\n   Commit: aaaaaaaaa\n   Fetched from GitHub main on 2026-01-01.\n3. Other\n   Commit: keepme\n' > "$R/.cursor/skills/NOTICE"
+export THOVEN_AGENT_SKILLS="$T/as"
+
+"$TOOL" >/dev/null 2>&1; expect "no tree is refused" $? 2
+mkdir -p "$T/bare"; "$TOOL" "$T/bare" HEAD >/dev/null 2>&1; expect "a tree without .cursor/skills is refused" $? 2
+"$TOOL" "$R" no-such-ref >/dev/null 2>&1; expect "a ref that does not resolve is refused" $? 2
+"$TOOL" "$R" empty >/dev/null 2>&1; expect "a ref with no skills is refused" $? 2
+expect "a refused run leaves the tree alone" "$(cat "$R/.cursor/skills/top-a/SKILL.md")" old-top
+
+"$TOOL" "$R" HEAD >/dev/null 2>&1; expect "a real sync exits 0" $? 0
+expect "a top-level skill is synced" "$(cat "$R/.cursor/skills/top-a/SKILL.md")" new-top
+expect "a dev skill is synced" "$(cat "$R/.cursor/skills/dev-b/SKILL.md" 2>/dev/null)" dev
+if [ ! -e "$R/.cursor/skills/dev-b/.env.local" ]; then s=0; else s=1; fi; expect ".env files stay out" "$s" 0
+if [ -L "$R/.claude/skills/dev-b" ] && [ -L "$R/.agents/skills/top-a" ]; then s=0; else s=1; fi; expect "new skills get their links" "$s" 0
+if [ ! -e "$R/.cursor/skills/old-c" ] && [ ! -L "$R/.claude/skills/old-c" ]; then s=0; else s=1; fi; expect "a retired skill goes with its link" "$s" 0
+grep -q "Commit: $sha" "$R/.cursor/skills/NOTICE"; expect "NOTICE names the synced commit" $? 0
+grep -q "on $(date +%Y-%m-%d)\." "$R/.cursor/skills/NOTICE"; expect "NOTICE names today" $? 0
+grep -q "Commit: keepme" "$R/.cursor/skills/NOTICE"; expect "other NOTICE blocks are untouched" $? 0
+exit $red

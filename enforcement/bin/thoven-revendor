@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# thoven-revendor <repo-tree> [<ref>]: copies agent-skills <ref> (default origin/main) into the
+# tree's .cursor/skills, the vendored copy a repo loads (its NOTICE, "Thoven agent-skills").
+# Every skill folder with a SKILL.md is synced: the top-level ones (andres-mode,
+# andres-dev-evaluation, visual-artifacts) as well as skills/dev and skills/exec, which the
+# scratch version missed (2026-12-02). A new skill gets its .claude/skills and .agents/skills links;
+# a skill on scripts/assert-retired-skills-not-installable.sh is removed with its links. NOTICE's
+# agent-skills Commit and Fetched lines are rewritten. It fetches and commits nothing.
+# Exit 0 synced; 2 refused: no .cursor/skills in the tree, a ref that does not resolve, or a ref
+# whose skills/ holds no SKILL.md (an empty export would delete nothing and stamp a false Commit).
+set -uo pipefail
+tree="${1:-}" ref="${2:-origin/main}"
+AS="${THOVEN_AGENT_SKILLS:-$(cd "$(dirname "$0")/../.." && pwd)}"
+die() { echo "thoven-revendor: $*" >&2; exit 2; }
+[ -n "$tree" ] || die "usage: thoven-revendor <repo-tree> [<ref>]"
+CS="$tree/.cursor/skills"
+[ -d "$CS" ] || die "no .cursor/skills in $tree"
+sha="$(git -C "$AS" rev-parse --short=9 --verify --quiet "$ref^{commit}")" || die "ref $ref does not resolve in $AS"
+ex="$(mktemp -d "${TMPDIR:-/tmp}/thoven-revendor.XXXXXX")" || exit 2
+trap 'rm -rf "$ex"' EXIT
+git -C "$AS" archive "$sha" skills 2>/dev/null | tar -x -C "$ex" 2>/dev/null
+dirs=()
+for d in "$ex"/skills/*/ "$ex"/skills/dev/*/ "$ex"/skills/exec/*/; do [ -f "$d/SKILL.md" ] && dirs+=("$d"); done
+[ "${#dirs[@]}" -gt 0 ] || die "ref $ref has no skill with a SKILL.md under skills/"
+
+target() { case "$1" in thoven-*) echo "$1" ;; *) if [ -e "$CS/thoven-$1" ]; then echo "thoven-$1"; else echo "$1"; fi ;; esac; }
+for d in "${dirs[@]}"; do
+  t="$(target "$(basename "$d")")"
+  rsync -a --checksum --delete --exclude '.env*' "$d" "$CS/$t/"
+  for L in .claude/skills .agents/skills; do
+    [ -d "$tree/$L" ] || continue
+    [ -e "$tree/$L/$t" ] || [ -L "$tree/$L/$t" ] || ln -s "../../.cursor/skills/$t" "$tree/$L/$t"
+  done
+done
+
+retired="$(git -C "$AS" show "$sha:scripts/assert-retired-skills-not-installable.sh" 2>/dev/null | grep -oE 'skills/(dev|exec)/[^/"]+/SKILL\.md' | cut -d/ -f3 | sort -u)"
+for n in $retired; do
+  t="$(target "$n")"
+  [ -e "$CS/$t" ] && rm -rf "${CS:?}/$t" && echo "removed $t"
+  for L in .claude/skills .agents/skills; do [ -L "$tree/$L/$t" ] && rm "$tree/$L/$t"; done
+done
+
+if [ -f "$CS/NOTICE" ]; then
+  awk -v sha="$sha" -v day="$(date +%Y-%m-%d)" '
+    /Thoven agent-skills$/ { inblock = 1 }
+    inblock && /^ *Commit: / { sub(/Commit: .*/, "Commit: " sha) }
+    inblock && /^ *Fetched from GitHub main on / { sub(/on .*/, "on " day "."); inblock = 0 }
+    { print }' "$CS/NOTICE" > "$ex/NOTICE" && cat "$ex/NOTICE" > "$CS/NOTICE"
+fi
+echo "thoven-revendor: $tree at agent-skills $sha (${#dirs[@]} skills)"
