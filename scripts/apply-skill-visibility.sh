@@ -29,7 +29,7 @@ fi
 auto_skills=(
   # Pstack
   architect arena automate-me blast-radius bro create-verification-skill
-  figure-it-out how interrogate maintain-verification-skill make-bot-ui
+  how interrogate maintain-verification-skill make-bot-ui
   no-comments poteto-mode recall reflect setup-pstack show-me-your-work swarm
   tdd teach technical-writing typescript-best-practices unslop why
   principle-attack-the-premise principle-boundary-discipline
@@ -61,7 +61,7 @@ auto_skills=(
 
   # Explicitly retained design and writing packages
   better-accessibility better-colors
-  better-interface better-layout better-typography better-ui better-writing
+  better-interface better-layout better-typography better-ui
   emil-design-eng interface-craft interface-review transitions-dev
   writing-plans writing-for-agents
   build-design state-machine variant

@@ -17,6 +17,9 @@ from pathlib import Path
 from common import ENFORCEMENT_DIR, add_missing, copy_file, drop_retired, load_denies, needs_copy, read_json, write_json
 
 CLAUDE_DIR = Path.home() / ".claude"
+# Subagent definitions a skill spawns by subagent_type (no-comments → comment-sicko, THV-2338).
+AGENTS_DIR = CLAUDE_DIR / "agents"
+AGENT_FILES = ["comment-sicko.md"]
 HOOKS_DIR = CLAUDE_DIR / "hooks"
 # thoven-sweep imports ../hooks/thoven-session-procs, so it sits in ~/.claude/bin beside the hooks dir.
 SWEEP = CLAUDE_DIR / "bin" / "thoven-sweep"
@@ -125,6 +128,9 @@ def main():
     print(f"- env {PLUGIN_DIRS_ENV}: {'remove ' + ', '.join(gone) if gone else 'no stale entry'}")
     sweep_needed = needs_copy(ENFORCEMENT_DIR / "bin" / "thoven-sweep", SWEEP)
     print(f"- thoven-sweep: copy to {SWEEP}={'yes' if sweep_needed else 'no (already matches)'}, link {SWEEP_LINK}")
+    agents_needed = [n for n in AGENT_FILES if needs_copy(ENFORCEMENT_DIR / "agents" / n, AGENTS_DIR / n)]
+    for name in AGENT_FILES:
+        print(f"- agent {name}: copy to {AGENTS_DIR}={'yes' if name in agents_needed else 'no (already matches)'}")
 
     if not args.apply:
         print("\nDry run only. Re-run with --apply to write.")
@@ -146,6 +152,9 @@ def main():
 
     if sweep_needed:
         copy_file(ENFORCEMENT_DIR / "bin" / "thoven-sweep", SWEEP, executable=True)
+        changed = True
+    for name in agents_needed:
+        copy_file(ENFORCEMENT_DIR / "agents" / name, AGENTS_DIR / name)
         changed = True
     if not SWEEP_LINK.is_symlink():
         SWEEP_LINK.parent.mkdir(parents=True, exist_ok=True)

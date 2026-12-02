@@ -57,6 +57,12 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # (skill, old, new) — `old` is upstream's text, `new` is what we want locally.
 PATCHES = [
+    # THV-2338: tdd is cut; write-tests owns the failing-test-first cadence.
+    (
+        "poteto-mode",
+        "See the **tdd** skill for the failing-test-first cadence",
+        "See the **write-tests** skill for the failing-test-first cadence",
+    ),
     (
         "poteto-mode",
         "the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`)",

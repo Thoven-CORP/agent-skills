@@ -39,7 +39,7 @@ digraph front_door {
 
 **Ground in existing context (when shaped).** This skill is usually invoked *after* a brainstorm. Mine the in-session conversation and any referenced plan/brainstorm file FIRST; carry those decisions into the condition and **do not re-ask what they already settled**. Quick targeted search only to resolve a *specific* vagueness (e.g. confirm the real test command) — never a full repo recon. If the goal will anchor on a plan/brainstorm file, record its path; the condition references it.
 
-**Native goal-shaping brainstorm (when cold/vague).** Do NOT hand to `superpowers:brainstorming` — that explores product/feature intent, not goal levers. Walk the user through the goal levers in order, one or two at a time, to converge on a shapeable goal. It MAY read the user's own skills to grab domain/workflow context that shapes the goal — as reference. (Optionally land a short plan/brainstorm file the goal then references, or enter plan mode if a full design pass is wanted.)
+**Native goal-shaping brainstorm (when cold/vague).** Shape the goal here, on its levers, not on product intent. Walk the user through the goal levers in order, one or two at a time, to converge on a shapeable goal. It MAY read the user's own skills to grab domain/workflow context that shapes the goal — as reference. (Optionally land a short plan/brainstorm file the goal then references, or enter plan mode if a full design pass is wanted.)
 
 > end state → proof → guidance/tools → skills/subagents → testing scope → progress → bound
 

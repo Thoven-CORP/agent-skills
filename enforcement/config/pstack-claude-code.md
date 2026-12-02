@@ -28,7 +28,7 @@ Before generating a verification plan or delegating a check, read `~/.agents/ski
 | --- | --- |
 | `subagent_type: generalPurpose` | `subagent_type: "general-purpose"` |
 | `poteto-agent` | `subagent_type: "poteto-agent"`, defined in `~/.claude/agents/poteto-agent.md`. |
-| `comment-sicko` | Not installed here. Use `general-purpose`, and say so. |
+| `comment-sicko` | `subagent_type: "comment-sicko"`, defined in `~/.claude/agents/comment-sicko.md`. |
 | `readonly: true` | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. |
 | `readonly: false` | `general-purpose`. It keeps the session's MCP servers. |
 | `environment: "cloud"` | `isolation: "worktree"`. Name the branch or commit the worker checks out. |
