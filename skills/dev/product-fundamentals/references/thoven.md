@@ -21,7 +21,7 @@ There were about 27 paying families in October 2026. An A/B test or a dashboard 
 
 ## Children and privacy
 
-- A moment that tells one actor what another searched for or declared about a child is health-adjacent. Hand it to `thoven-coppa-vpc-contracts`.
+- A moment that tells one actor what another searched for or declared about a child is health-adjacent and a COPPA question. Flag it to Andres in one line, and keep the moment out of the brief until he rules.
 - Engagement mechanics aimed at children stay out. The list and the reasons are in `references/sources/pincus.md` → "Do not import".
 
 ## Where things live

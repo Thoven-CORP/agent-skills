@@ -129,10 +129,6 @@
         "skillPath": "skills/dev/meta/SKILL.md"
       },
       {
-        "name": "mobile-audit",
-        "skillPath": "skills/dev/mobile-audit/SKILL.md"
-      },
-      {
         "name": "orchestrate",
         "skillPath": "skills/dev/orchestrate/SKILL.md"
       },
@@ -147,10 +143,6 @@
       {
         "name": "product-map",
         "skillPath": "skills/dev/product-map/SKILL.md"
-      },
-      {
-        "name": "product-strategy-brainstorming",
-        "skillPath": "skills/dev/product-strategy-brainstorming/SKILL.md"
       },
       {
         "name": "production-data-audit",
@@ -562,12 +554,6 @@
           "installedFolderHash": "aec26dcf2a6094f7c9ccb3557493da375271ee8d"
         },
         {
-          "name": "mobile-audit",
-          "skillPath": "skills/dev/mobile-audit/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "c0f7d1ef7666025e96fcf7a48f93b1c114064845"
-        },
-        {
           "name": "notion-workspace-executor",
           "skillPath": "skills/exec/notion-workspace-executor/SKILL.md",
           "installedFolderPresent": true,
@@ -602,12 +588,6 @@
           "skillPath": "skills/dev/product-fundamentals/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "edebd8e58bf9a34ec9399fd22e81f435913235b8"
-        },
-        {
-          "name": "product-strategy-brainstorming",
-          "skillPath": "skills/dev/product-strategy-brainstorming/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "de7b155e37e48a7bbddf3bd05f9529b14cd0f7b7"
         },
         {
           "name": "production-data-audit",
@@ -892,13 +872,6 @@
           "skillPath": "cursor-team-kit/skills/deslop/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "ac9ba043f9dd3b3a8850de6624ec5bc12e375599"
-        },
-        {
-          "name": "figure-it-out",
-          "skillPath": "pstack/skills/figure-it-out/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "7ba3256093e27828e829cf8f0ac63f476b32bf1e",
-          "ref": "main"
         },
         {
           "name": "fix-ci",
@@ -1598,12 +1571,6 @@
           "installedFolderHash": "b938dbf6c6a50895f092211012546a31fc5e887e"
         },
         {
-          "name": "better-writing",
-          "skillPath": "skills/better-writing/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "4589785678cb20ee3f2dec9cbbb1149bc408fbc1"
-        },
-        {
           "name": "explain-interface",
           "skillPath": "skills/explain-interface/SKILL.md",
           "installedFolderPresent": true,
@@ -1661,12 +1628,6 @@
           "skillPath": "skills/productivity/grill-me/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8"
-        },
-        {
-          "name": "grilling",
-          "skillPath": "skills/productivity/grilling/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "28aceb4c9567b985cb47f7db88cf23c9f33af8b8"
         },
         {
           "name": "handoff",
@@ -2436,7 +2397,6 @@
         "better-layout",
         "better-typography",
         "better-ui",
-        "better-writing",
         "explain-interface",
         "interface-review",
         "variant"
