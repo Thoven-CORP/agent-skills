@@ -138,6 +138,25 @@ test("a Done sub-issue shipped in its parent's PR or commit is not reopened", ()
   assert.deepEqual(sweep(input).rows.map((r) => [r.id, r.kind]), [["THV-61", "closed-no-merge"]]);
 });
 
+test("a comment that says \"shipped as\" a merged PR or a commit in the evidence clears the row, and one citing nothing real does not", () => {
+  const said = (id, body, extra = {}) => issue(id, "Done", "completed", { comments: { nodes: [{ body }] }, ...extra });
+  const evidence = { ...noEvidence, prs: [pr("frontend", 7, "MERGED", "x/y"), pr("frontend", 8, "OPEN", "x/z")], commits: [{ repo: "backend", sha: "5f5e63953", subject: "fix", body: "" }] };
+  const input = {
+    issues: [
+      said("THV-80", "Sweep 2026-12-02: shipped as frontend #7."),
+      said("THV-81", "Sweep 2026-12-02: shipped as backend `5f5e63953` (the oracle). THV-82 is a duplicate."),
+      said("THV-82", "Sweep 2026-12-02: shipped as frontend #8."),
+      said("THV-83", "Sweep 2026-12-02: shipped as frontend #99."),
+      said("THV-84", "Not shipped as frontend #7 here."),
+      said("THV-85", "Fixed on main; the PR was not found."),
+    ],
+    evidence,
+  };
+  assert.deepEqual(sweep(input).rows.map((r) => r.id), ["THV-82", "THV-83", "THV-84", "THV-85"]);
+  assert.deepEqual(sweep({ issues: input.issues.slice(0, 1), evidence: noEvidence }).rows.map((r) => r.id), ["THV-80"]);
+  assert.equal(refusal({ issues: input.issues, evidence: { prs: [] } }) !== null, true);
+});
+
 test("his yes is his dated word or ruling, never agent text that dates his session", () => {
   const yes = (text) => hasHisYes(normalizeIssue(issue("THV-70", "Todo", "unstarted", { description: text })));
   assert.equal(yes('Deferred: "after launch" (Andres, 2026-11-20)'), true);

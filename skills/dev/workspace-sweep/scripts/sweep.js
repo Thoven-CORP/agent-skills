@@ -93,6 +93,15 @@ function indexBy(list, keysOf) {
 
 const prRef = (pr) => pr.repo + "#" + pr.number;
 
+// A ticket's own comment can hold the evidence line: "shipped as frontend #7" or "shipped as `abc1234`".
+// It counts only when that PR is a merged PR in the evidence, or the sha is a commit in it, so a
+// comment that cites nothing real clears nothing.
+function commentShipped(issue, mergedRefs, commits) {
+  return issue.comments.some((text) => [...String(text).matchAll(/(?<!\bnot )\bshipped as\b([^.\n]*)/gi)].some((said) =>
+    [...said[1].matchAll(/\b(frontend|backend)\s+#(\d+)/gi)].some((ref) => mergedRefs.has(ref[1].toLowerCase() + "#" + ref[2]))
+    || [...said[1].matchAll(/`([0-9a-f]{7,40})`/g)].some((sha) => commits.some((c) => c.sha && (c.sha.startsWith(sha[1]) || sha[1].startsWith(c.sha))))));
+}
+
 function followUpProposal(issue, byId) {
   if (issue.parent) return "keep as sub-issue of " + issue.parent + ", drop the label, fix before " + issue.parent + " closes";
   const named = ids(issue.description).find((id) => id !== issue.id && byId.has(id) && !isClosed(byId.get(id)));
@@ -110,6 +119,7 @@ function sweep(input) {
   const closingBy = indexBy(links, (l) => [...l.closing]);
   const anyBy = indexBy(links, (l) => [...l.closing, ...l.partial]);
   const mentionBy = indexBy(links, (l) => [...l.mentioned]);
+  const mergedRefs = new Set((ev.prs || []).filter((pr) => pr.state === "MERGED").map(prRef));
   const commitsBy = indexBy(ev.commits || [], (c) => new Set(ids(c.subject + "\n" + (c.body || ""))));
   const branchesBy = indexBy(ev.branches || [], (b) => [branchId(b.name)].filter(Boolean));
   const treesBy = indexBy(ev.worktrees || [], (w) => [branchId(w.branch) || branchId(w.path.split("/").pop())].filter(Boolean));
@@ -130,7 +140,7 @@ function sweep(input) {
       add(issue, "review-no-pr", linked.length ? "linked PRs: " + linked.map((p) => prRef(p) + " " + p.state.toLowerCase()).join(", ") : "no PR names it in either repo",
         'set-status.js "In Progress" ' + issue.id + ", or open its PR");
     }
-    if ((isDone(issue) || isMerged(issue)) && !shipped.length && !commits.length && !isDocTicket(issue)) {
+    if ((isDone(issue) || isMerged(issue)) && !shipped.length && !commits.length && !isDocTicket(issue) && !commentShipped(issue, mergedRefs, ev.commits || [])) {
       add(issue, "closed-no-merge", "no merged PR and no commit on main or an integration branch names it" + (issue.parent ? " or its parent " + issue.parent : "") + (issue.writesTo ? "; Writes to: " + issue.writesTo : "; no Writes to: line"),
         "comment one evidence line naming where it shipped, or set-status.js \"Todo\" " + issue.id);
     }

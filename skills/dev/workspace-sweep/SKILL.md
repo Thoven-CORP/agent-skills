@@ -56,6 +56,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
 - **Closing link:** the id in the PR's head branch, its title, or right after a closing word in its body (`Closes THV-1, THV-2`). `Part of THV-n` in the body makes the link partial even when the branch names the id, as WORKFLOW.md's multi-PR rule intends.
 - **Docs ticket:** its `Writes to:` names no repo, or it has no `Writes to:` and its title opens with Research, Brainstorm, Design, Spec, Plan, Grill, Audit or Check. It moves by hand, so no PR is expected.
 - **His yes:** the ticket sits in the `Tech debt` Project, which he accepts tickets into by moving them, or his name with a date or a ruling verb in the ticket or any of its comments: `(Andres, 2026-11-20)`, `Andres, 16 Nov:`, `Andres ruled`. A date after "Andres's session" is agent text, not a yes. Linear records every agent write as Andres (creator on all 82 open Follow-up and Tech debt tickets on 2026-11-23, with no bot actor), so the creator field cannot tell an agent's ticket from his.
+- **Evidence comment:** a comment on the ticket that says `shipped as frontend #7` or `shipped as `<sha>``. It clears a Merged or Done row only when that PR is merged in the evidence or that sha is a commit in it; "not shipped as" and an unknown PR clear nothing.
 - Only `THV-` tickets line up, because Deployment and Lab keep their own rules.
 - PRs come from one `gh pr list --state all` per repo, because `gh pr list --search` goes through GitHub search, capped at 30 calls a minute.
 
