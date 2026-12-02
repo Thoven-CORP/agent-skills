@@ -1,8 +1,0 @@
-{
-  "name": "thoven-frontend",
-  "version": "0.1.0",
-  "description": "Build and polish the Next.js frontend: motion, interface craft, accessibility, mobile responsiveness and a by-eye design QA pass.",
-  "author": {
-    "name": "Thoven"
-  }
-}

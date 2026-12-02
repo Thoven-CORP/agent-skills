@@ -60,16 +60,12 @@ This repo is also a Claude Code plugin marketplace, `thoven-skills`. Each plugin
 
 | Plugin | Skills | For |
 | --- | --- | --- |
-| `thoven-design` | 7 | Designing a screen, art, copy, journeys, the product map |
-| `thoven-frontend` | 6 | Next.js motion, interface craft, accessibility, mobile, design QA |
-| `thoven-backend` | 7 | Rails endpoints, migrations, specs, flags, frontend handover |
-| `thoven-security` | 5 | Security, COPPA/VPC and compliance review |
-| `thoven-quality` | 5 | Checks, tests, debugging, QA as a user, testing runbooks |
-| `thoven-growth` | 4 | GEO/SEO, email, cutting AI tells |
-| `thoven-ops` | 5 | Weekly ops, class activity, receipts, account deletion (needs production-data access) |
-| `thoven-strategy` | 8 | Product fundamentals, boardroom, advisor, legal risk, market research |
+| `thoven-design` | 8 | Paper designer, art, branding and copy, cutting AI tells, design research, interface craft, design QA, teardowns |
+| `thoven-product` | 5 | Product fundamentals, product-strategy brainstorming, product map, user journeys, legal-risk triage |
+| `thoven-research` | 4 | Cited research, multi-agent research, market and investor research, text-thread analysis |
 | `thoven-learning` | 3 | Learning science, Socratic tutor, courses |
-| `thoven-agent-craft` | 7 | Writing skills, subagents, prompts, research, goals |
+| `emil` | 20 | Third party (Emil Kowalski): animation, gestures, prototyping, design review |
+| `interfaces` | 16 | Third party (Jakub Krehel): typography, colour, layout, accessibility, explain-interface, variants |
 
 ```
 /plugin marketplace add Thoven-CORP/agent-skills
@@ -79,7 +75,9 @@ This repo is also a Claude Code plugin marketplace, `thoven-skills`. Each plugin
 
 Claude Code on the web reads the same marketplace from the GitHub repo. A plugin's skills run as `/<plugin>:<skill>`, for example `/thoven-design:thoven-branding`.
 
-**Where the list lives.** `plugins/departments.json` is the only list of which skill sits in which department. After you edit it, run `scripts/build-plugins.py`: it writes each `plugins/<dept>/.claude-plugin/plugin.json`, symlinks the skills into `plugins/<dept>/skills/` and rewrites `.claude-plugin/marketplace.json`. `scripts/build-plugins.py --check` fails when those files are stale. A skill sits in one department only. Skills tied to one person's machine (Obsidian vault, Mac mini, the dispatch and worktree harness) stay out of every department; the `npx` route still installs them.
+**Third-party plugins** (`emil`, `interfaces`) are not copied into this repo. The marketplace points at the author's GitHub repo, so `/plugin marketplace update thoven-skills` pulls the author's latest. Updating your local `npx` or vendored copies does not change them. To pin one, add a `sha` to its source in `plugins/departments.json` (`upstream`).
+
+**Where the list lives.** `plugins/departments.json` is the only list of which skill sits in which department, and of the upstream plugins. After you edit it, run `scripts/build-plugins.py`: it writes each `plugins/<dept>/.claude-plugin/plugin.json`, symlinks the skills into `plugins/<dept>/skills/` and rewrites `.claude-plugin/marketplace.json`. `scripts/build-plugins.py --check` fails when those files are stale. A skill sits in one department only. The plugins carry no version, so every push to `main` reaches installed users on their next `/plugin marketplace update`. The departments are for non-coding work; engineering skills reach engineers through each repo's vendored `.claude/skills/`. Skills tied to one person's machine (Obsidian vault, Mac mini, the dispatch and worktree harness) stay out of every department; the `npx` route still installs them.
 
 ## Update after we change skills
 

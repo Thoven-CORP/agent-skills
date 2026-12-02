@@ -9,14 +9,20 @@ Claude Code follows the symlinks when it copies a plugin into its cache.
     scripts/build-plugins.py           write everything
     scripts/build-plugins.py --check   exit 1 if what is on disk differs from what would be written
 
-Refuses an empty department list, an unknown skill and a skill listed in two departments.
+"upstream" entries are third-party plugins that stay in their own repo. They are listed in the
+marketplace with a github source, so installs follow the upstream repo and nothing is copied here.
+
+plugin.json carries no version on purpose: Claude Code then uses the git commit as the version,
+so every push reaches installed users on the next `/plugin marketplace update`.
+
+Refuses an empty department list, an unknown skill, a skill listed in two departments and an
+upstream entry without a name or an owner/repo.
 """
 import json, os, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = Path(os.environ.get("PLUGINS_CONFIG", ROOT / "plugins" / "departments.json"))
-VERSION = "0.1.0"
 
 
 def fail(msg):
@@ -39,6 +45,9 @@ def load():
             if s in seen:
                 fail(f"skills/{s} is in both {seen[s]} and {d['name']}")
             seen[s] = d["name"]
+    for u in cfg.get("upstream", []):
+        if not u.get("name") or u.get("repo", "").count("/") != 1:
+            fail(f"upstream entry needs a name and an owner/repo: {u}")
     return cfg
 
 
@@ -48,7 +57,7 @@ def render(cfg):
     plugins = []
     for d in cfg["departments"]:
         base = ROOT / "plugins" / d["name"]
-        manifest = {"name": d["name"], "version": VERSION, "description": d["description"],
+        manifest = {"name": d["name"], "description": d["description"],
                     "author": cfg["marketplace"]["owner"]}
         out[base / ".claude-plugin" / "plugin.json"] = json.dumps(manifest, indent=2) + "\n"
         for s in d["skills"]:
@@ -57,6 +66,8 @@ def render(cfg):
                 fail(f"{d['name']}: two skills are named {Path(s).name}")
             out[link] = ("symlink", os.path.relpath(ROOT / "skills" / s, link.parent))
         plugins.append({"name": d["name"], "source": f"./plugins/{d['name']}", "description": d["description"]})
+    for u in cfg.get("upstream", []):
+        plugins.append({"name": u["name"], "source": {"source": "github", "repo": u["repo"]}, "description": u["description"]})
     market = {**cfg["marketplace"], "plugins": plugins}
     out[ROOT / ".claude-plugin" / "marketplace.json"] = json.dumps(market, indent=2) + "\n"
     return out

@@ -1,7 +1,6 @@
 {
   "name": "thoven-design",
-  "version": "0.1.0",
-  "description": "Design a Thoven screen, pick its art, write its copy and map who uses it: the Paper designer, art library, branding, user journeys and product map.",
+  "description": "Design a Thoven screen: the Paper designer, the art library, branding and copy, cutting AI tells from drafts, design research, interface craft, design QA and teardowns of how things work.",
   "author": {
     "name": "Thoven"
   }

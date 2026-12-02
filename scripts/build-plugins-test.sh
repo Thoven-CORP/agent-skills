@@ -19,4 +19,6 @@ echo '{"marketplace":{"name":"t","owner":{"name":"t"}},"departments":[{"name":"a
 expect_refusal "unknown skill"
 echo '{"marketplace":{"name":"t","owner":{"name":"t"}},"departments":[{"name":"a","description":"d","skills":["dev/debug"]},{"name":"b","description":"d","skills":["dev/debug"]}]}' > "$tmp/c.json"
 expect_refusal "skill in two departments"
+echo '{"marketplace":{"name":"t","owner":{"name":"t"}},"departments":[{"name":"a","description":"d","skills":["dev/debug"]}],"upstream":[{"name":"x","repo":"no-slash","description":"d"}]}' > "$tmp/c.json"
+expect_refusal "upstream entry without owner/repo"
 exit $fail

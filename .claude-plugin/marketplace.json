@@ -8,42 +8,17 @@
     {
       "name": "thoven-design",
       "source": "./plugins/thoven-design",
-      "description": "Design a Thoven screen, pick its art, write its copy and map who uses it: the Paper designer, art library, branding, user journeys and product map."
+      "description": "Design a Thoven screen: the Paper designer, the art library, branding and copy, cutting AI tells from drafts, design research, interface craft, design QA and teardowns of how things work."
     },
     {
-      "name": "thoven-frontend",
-      "source": "./plugins/thoven-frontend",
-      "description": "Build and polish the Next.js frontend: motion, interface craft, accessibility, mobile responsiveness and a by-eye design QA pass."
+      "name": "thoven-product",
+      "source": "./plugins/thoven-product",
+      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, product-strategy brainstorming, the Thoven product map, the user journeys a change reaches and legal-risk triage."
     },
     {
-      "name": "thoven-backend",
-      "source": "./plugins/thoven-backend",
-      "description": "Build the Rails backend the Thoven way: API endpoints, migrations, production-data checks, specs, feature flags and the frontend handover."
-    },
-    {
-      "name": "thoven-security",
-      "source": "./plugins/thoven-security",
-      "description": "Review Thoven code for security and children's-privacy risk: auth, payments, student data, COPPA and VPC gates, browser security and the compliance audit."
-    },
-    {
-      "name": "thoven-quality",
-      "source": "./plugins/thoven-quality",
-      "description": "Check work before calling it done: pick the narrowest check, write tests that earn their place, debug to the root cause, QA as a real user, write a testing runbook."
-    },
-    {
-      "name": "thoven-growth",
-      "source": "./plugins/thoven-growth",
-      "description": "Grow Thoven's reach: GEO and SEO audits, the SEO article PR inbox, Thoven email and cutting AI tells out of drafts."
-    },
-    {
-      "name": "thoven-ops",
-      "source": "./plugins/thoven-ops",
-      "description": "Run Thoven's weekly operations: the Monday call sheet, class activity, text-thread product analysis, ESA receipts and account deletion. Needs backend and production-data access."
-    },
-    {
-      "name": "thoven-strategy",
-      "source": "./plugins/thoven-strategy",
-      "description": "Think through product and company strategy: product fundamentals, brainstorming, the virtual boardroom, advisor, legal-risk triage, market research and call prep."
+      "name": "thoven-research",
+      "source": "./plugins/thoven-research",
+      "description": "Research with citations: web research, multi-agent research runs, market and investor research, and mining teacher-parent text threads for product feedback."
     },
     {
       "name": "thoven-learning",
@@ -51,9 +26,20 @@
       "description": "Learning-science help: apply EdTech learning principles, be taught or drilled Socratically, and run a multi-session course on a topic."
     },
     {
-      "name": "thoven-agent-craft",
-      "source": "./plugins/thoven-agent-craft",
-      "description": "Write better agent work: author skills and subagents, engineer context, generate prompts, research with citations, and write a /goal condition."
+      "name": "emil",
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills"
+      },
+      "description": "Third party, Emil Kowalski (MIT), followed from upstream: animation, motion, gestures, prototyping, polish and design review."
+    },
+    {
+      "name": "interfaces",
+      "source": {
+        "source": "github",
+        "repo": "jakubkrehel/skills"
+      },
+      "description": "Third party, Jakub Krehel (MIT), followed from upstream: typography, colour, layout, accessibility, UI writing, explain-interface, interface review, variants."
     }
   ]
 }

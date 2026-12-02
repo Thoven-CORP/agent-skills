@@ -9,97 +9,37 @@
   "departments": [
     {
       "name": "thoven-design",
-      "description": "Design a Thoven screen, pick its art, write its copy and map who uses it: the Paper designer, art library, branding, user journeys and product map.",
+      "description": "Design a Thoven screen: the Paper designer, the art library, branding and copy, cutting AI tells from drafts, design research, interface craft, design QA and teardowns of how things work.",
       "skills": [
         "dev/thoven-designer",
         "dev/thoven-art",
         "dev/thoven-branding",
         "dev/design-research",
-        "dev/journey-map",
-        "dev/product-map",
-        "dev/teardown"
-      ]
-    },
-    {
-      "name": "thoven-frontend",
-      "description": "Build and polish the Next.js frontend: motion, interface craft, accessibility, mobile responsiveness and a by-eye design QA pass.",
-      "skills": [
         "dev/interface-craft",
-        "dev/motion",
-        "dev/motion-react",
-        "dev/accessibility-check",
-        "dev/mobile-audit",
-        "dev/qa-design"
-      ]
-    },
-    {
-      "name": "thoven-backend",
-      "description": "Build the Rails backend the Thoven way: API endpoints, migrations, production-data checks, specs, feature flags and the frontend handover.",
-      "skills": [
-        "dev/api-endpoint",
-        "dev/create-migration",
-        "dev/safe-migrate",
-        "dev/production-data-audit",
-        "dev/rspec-map",
-        "dev/feature-flag-creator",
-        "dev/frontend-handover"
-      ]
-    },
-    {
-      "name": "thoven-security",
-      "description": "Review Thoven code for security and children's-privacy risk: auth, payments, student data, COPPA and VPC gates, browser security and the compliance audit.",
-      "skills": [
-        "dev/security-review",
-        "dev/cco-audit",
-        "dev/thoven-browser-security",
-        "dev/thoven-coppa-vpc-contracts",
-        "dev/thoven-security-contracts"
-      ]
-    },
-    {
-      "name": "thoven-quality",
-      "description": "Check work before calling it done: pick the narrowest check, write tests that earn their place, debug to the root cause, QA as a real user, write a testing runbook.",
-      "skills": [
-        "dev/check-build",
-        "dev/write-tests",
-        "dev/debug",
-        "dev/qa-product",
-        "dev/testing-runbook-generator"
-      ]
-    },
-    {
-      "name": "thoven-growth",
-      "description": "Grow Thoven's reach: GEO and SEO audits, the SEO article PR inbox, Thoven email and cutting AI tells out of drafts.",
-      "skills": [
-        "dev/geo-audit",
-        "dev/pr-seo-pr-inbox",
-        "dev/thoven-email-system",
+        "dev/qa-design",
+        "dev/teardown",
         "dev/no-ai-slop"
       ]
     },
     {
-      "name": "thoven-ops",
-      "description": "Run Thoven's weekly operations: the Monday call sheet, class activity, text-thread product analysis, ESA receipts and account deletion. Needs backend and production-data access.",
-      "skills": [
-        "exec/weekly-ops",
-        "dev/class-activity",
-        "dev/text-product-analysis",
-        "dev/esa-receipt",
-        "dev/delete-user-account"
-      ]
-    },
-    {
-      "name": "thoven-strategy",
-      "description": "Think through product and company strategy: product fundamentals, brainstorming, the virtual boardroom, advisor, legal-risk triage, market research and call prep.",
+      "name": "thoven-product",
+      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, product-strategy brainstorming, the Thoven product map, the user journeys a change reaches and legal-risk triage.",
       "skills": [
         "dev/product-fundamentals",
         "dev/product-strategy-brainstorming",
-        "exec/thoven-boardroom",
-        "exec/product-advisor",
-        "exec/legal-risk-assessment",
+        "dev/product-map",
+        "dev/journey-map",
+        "exec/legal-risk-assessment"
+      ]
+    },
+    {
+      "name": "thoven-research",
+      "description": "Research with citations: web research, multi-agent research runs, market and investor research, and mining teacher-parent text threads for product feedback.",
+      "skills": [
+        "dev/research",
+        "dev/research-orchestration",
         "exec/market-research-vc-intelligence",
-        "exec/call-prep",
-        "exec/bro"
+        "dev/text-product-analysis"
       ]
     },
     {
@@ -110,19 +50,18 @@
         "dev/socratic-tutor",
         "dev/teach-course"
       ]
+    }
+  ],
+  "upstream": [
+    {
+      "name": "emil",
+      "repo": "emilkowalski/skills",
+      "description": "Third party, Emil Kowalski (MIT), followed from upstream: animation, motion, gestures, prototyping, polish and design review."
     },
     {
-      "name": "thoven-agent-craft",
-      "description": "Write better agent work: author skills and subagents, engineer context, generate prompts, research with citations, and write a /goal condition.",
-      "skills": [
-        "dev/apply-anthropic-skill-best-practices",
-        "dev/subagent-creator",
-        "dev/context-engineering",
-        "dev/prompt-generator",
-        "dev/research",
-        "dev/research-orchestration",
-        "exec/goal-creator"
-      ]
+      "name": "interfaces",
+      "repo": "jakubkrehel/skills",
+      "description": "Third party, Jakub Krehel (MIT), followed from upstream: typography, colour, layout, accessibility, UI writing, explain-interface, interface review, variants."
     }
   ]
 }

@@ -1,8 +1,0 @@
-{
-  "name": "thoven-backend",
-  "version": "0.1.0",
-  "description": "Build the Rails backend the Thoven way: API endpoints, migrations, production-data checks, specs, feature flags and the frontend handover.",
-  "author": {
-    "name": "Thoven"
-  }
-}

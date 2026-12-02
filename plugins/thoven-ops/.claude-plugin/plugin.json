@@ -1,8 +1,0 @@
-{
-  "name": "thoven-ops",
-  "version": "0.1.0",
-  "description": "Run Thoven's weekly operations: the Monday call sheet, class activity, text-thread product analysis, ESA receipts and account deletion. Needs backend and production-data access.",
-  "author": {
-    "name": "Thoven"
-  }
-}
