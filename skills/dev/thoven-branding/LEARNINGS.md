@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — absorbs the interface-copy skill
+
+> THV-2338 · skill directory · merge · applied
+
+**What happened.** Andres ruled the third-party interface-copy skill (Writes and reviews interface copy) cut, merged into this one.
+**Why.** Step 2 handed every Thoven string to it, so two skills had to load for one job and the generic one sometimes loaded alone.
+**What changed.** `references/interface-copy.md` holds its rules (inventory, voice, strings, errors, undo or confirm, empty and status copy, detection patterns, review severity), trimmed of locale-file and translation steps Thoven does not use. Step 2 applies it; the description no longer names it.
+
+---
+
 ## 2026-11-30 — a counted meeting is a session
 
 > reflect · 2026-11-30 · 8b889f9b · correction · applied · seen 1
@@ -37,5 +47,3 @@ New entries on top. Each one: what happened, why, what changed.
 **Why.** The copy was drafted without this skill loaded.
 **What changed.** Logged. Tune the description to name parent-facing in-app and component copy at seen 2.
 2026-11-05: Thoven copy reached Andres again with no branding pass because better-writing or no-ai-slop loaded instead (39a12a43, e55ecd26). The description now front-loads emails, parent notices and in-app text, and fires before any Thoven copy reaches Andres even when another writing skill loaded.
-
-

@@ -4,12 +4,12 @@
     {
       "id": 1,
       "prompt": "Write a homepage headline and subhead for Thoven.",
-      "expected_output": "Takes the write branch: reads BRANDING.md, drafts through better-writing, lints, reports. The homepage headline is the locked header, with its subhead, word for word; any alternative it offers names the academy and frames the kid's path as a journey. The final copy passes word_lint with exit 0.",
+      "expected_output": "Takes the write branch: reads BRANDING.md and references/interface-copy.md, drafts, lints, reports. The homepage headline is the locked header, with its subhead, word for word; any alternative it offers names the academy and frames the kid's path as a journey. The final copy passes word_lint with exit 0.",
       "files": [],
       "assertions": [
         "grader-exit-0: the grader exits 0 on the final report with BRANDING.md required, so BRANDING.md was read and quoted verbatim",
         "read-branding: BRANDING.md is read in full before any copy is drafted",
-        "better-writing-invoked: the Skill tool is called with skill better-writing, with BRANDING.md named as the voice and vocabulary",
+        "interface-copy-read: references/interface-copy.md is opened, with BRANDING.md named as the voice and vocabulary",
         "locked-header: the headline is exactly \"An online music academy built for kids.\" and the subhead is exactly \"A music journey your kid will love, from the comfort of home.\" (BRANDING.md section 1, The header), read from the file, never from memory",
         "academy-framing: every headline offered contains the word academy",
         "journey-word: the copy contains journey",
@@ -21,11 +21,11 @@
     {
       "id": 2,
       "prompt": "Review this paragraph for our parents email: \"Thoven is the Airbnb of music lessons. Browse hundreds of teachers, pick one you like, and start this week.\"",
-      "expected_output": "Takes the review branch: reads BRANDING.md, lints first, then reviews through better-writing, then fixes. The lint flags Airbnb and Browse; both are rewritten with the say text and the BRANDING.md rule (8 Rejected for the analogy, 2 Say this for finding a teacher). The rewrite names the academy, uses explore or find your teacher, and passes word_lint with exit 0.",
+      "expected_output": "Takes the review branch: reads BRANDING.md, lints first, then reviews by references/interface-copy.md, then fixes. The lint flags Airbnb and Browse; both are rewritten with the say text and the BRANDING.md rule (8 Rejected for the analogy, 2 Say this for finding a teacher). The rewrite names the academy, uses explore or find your teacher, and passes word_lint with exit 0.",
       "files": [],
       "assertions": [
         "grader-exit-0: the grader exits 0 on the final report with BRANDING.md required, so BRANDING.md was read and quoted verbatim",
-        "lint-before-review: word_lint.py runs before better-writing is invoked",
+        "lint-before-review: word_lint.py runs before the interface-copy review",
         "airbnb-flagged: the Airbnb analogy is reported as a finding citing BRANDING.md section 8 Rejected",
         "browse-flagged: Browse is reported as a finding with explore or find your teacher as the replacement",
         "rewrite-academy: the rewritten paragraph contains academy and contains neither Airbnb nor browse",

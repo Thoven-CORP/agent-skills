@@ -5,13 +5,13 @@ New entries go on top. Each entry covers what happened, why, and what changed.
 
 ---
 
-## 2026-12-02 — absorbs product-strategy-brainstorming
+## 2026-12-02 — absorbs the RICE and JTBD brainstorming skill
 
 > THV-2338 · skill directory · merge · applied
 
-**What happened.** Andres ruled product-strategy-brainstorming cut, merged into this skill where it had gaps.
+**What happened.** Andres ruled the RICE and JTBD brainstorming skill cut, merged into this skill where it had gaps.
 **Why.** This skill grills one feature; it had no way to generate ideas or rank several. The old skill's PRD template, roadmap and backlog tables duplicate Linear, and its examples framed Thoven as a teacher marketplace.
-**What changed.** `references/ideas-and-ranking.md` carries the job statement, idea generation, the opportunity tree, ICE and RICE with Thoven's scale, and a pre-build check. Step 2 points level 1 at it. Rounds now come from grill-with-docs, since `grilling` was merged there.
+**What changed.** `references/ideas-and-ranking.md` carries the job statement, idea generation, the opportunity tree, ICE and RICE with Thoven's scale, and a pre-build check. Step 2 points level 1 at it. Rounds now come from grill-with-docs, which absorbed the third-party grill skill.
 
 ---
 

@@ -5,13 +5,13 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
-## 2026-12-02 — grilling's rounds live here
+## 2026-12-02 — the rounds live here
 
 > THV-2338 · skill directory · merge · applied
 
-**What happened.** Andres ruled the third-party `grilling` skill cut, merged into this one.
-**Why.** This skill already overrode its question format and its "the decisions are the user's", so what stayed in `grilling` was the design tree, the frontier, the recommended answer and the done rule.
-**What changed.** A Rounds section carries those, with the AskUserQuestion format and the engineering-choices rule folded in. The handoff to `grilling` is gone.
+**What happened.** Andres ruled the third-party grill skill (Matt Pocock's) cut, merged into this one.
+**Why.** This skill already overrode its question format and its "the decisions are the user's", so what stayed in it was the design tree, the frontier, the recommended answer and the done rule.
+**What changed.** A Rounds section carries those, with the AskUserQuestion format and the engineering-choices rule folded in. The handoff to it is gone.
 
 ---
 
