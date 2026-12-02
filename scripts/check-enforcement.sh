@@ -54,6 +54,12 @@ elif [ -d "$O" ]; then
     && pass "every orchestrate destination resolves" \
     || fail "dead orchestrate destinations: $(grep -c '^DEAD' /tmp/routes-$$.txt) ($(grep '^DEAD' /tmp/routes-$$.txt | awk '{print $2}' | paste -sd, -))"
   rm -f /tmp/routes-$$.txt
+  if [ -f "$O/references/workflow-blocks.md" ]; then
+    "$SD/check-skill-routes.sh" --workflow "$O/references/workflow-blocks.md" >/tmp/routes-$$.txt 2>&1 \
+      && pass "every workflow block skill resolves and can be invoked" \
+      || fail "workflow blocks name skills a builder cannot load: $(grep -E '^(DEAD|RETIRED|NOT-INVOCABLE|FAIL)' /tmp/routes-$$.txt | awk '{print $2}' | paste -sd, -)"
+    rm -f /tmp/routes-$$.txt
+  fi
 else
   fail "orchestrate not installed at ~/.agents/skills-on-demand"
 fi

@@ -1,0 +1,148 @@
+# Workflow blocks
+
+A block is a reusable workflow for one kind of ticket. At ticket cut, orchestrate classifies the ticket, copies the matching block's steps into the ticket's Workflow section, and adds moments from the [skill index](skill-index.md). prompt-generator then rewrites each step's why and done lines to the ticket.
+
+## Classify
+
+Answer four questions for the ticket.
+
+| Question | Answers | Effect |
+| -- | -- | -- |
+| Kind | build, fix, design, audit, review, refactor, research, docs | Picks the core block. |
+| Surface | component, screen, motion, copy, art, frontend data, backend, both repos | Adds blocks and moments. |
+| Size | narrow, wide, large | See Modifiers. |
+| Decision | settled, open paths, contested, measurable | See Modifiers. |
+
+Match the ticket to the block whose When line holds. Two blocks can hold (a component that moves takes component-end-to-end and motion-pass), and their steps run in the order the blocks are listed here. When no block holds, compose steps from the index.
+
+## Blocks
+
+Each step names its skill with a leading slash, then why it runs and when it is done. A step with no slash is plain work. The gate runs on this file: `scripts/check-skill-routes.sh --workflow skills/dev/orchestrate/references/workflow-blocks.md`.
+
+### component-end-to-end
+
+- **When:** kind build, surface component, decision settled.
+- **Runs:** builder.
+
+1. /thoven-designer: why the build starts from the shared component and tokens, done when the frame or component, its call sites and its tokens are named in the report.
+2. /building-components: why the API composes and every state is reachable, done when every state renders in the lab.
+3. /animate: why a moving part gets one motion decision, done when duration, easing and reduced motion are set. Skip when nothing moves.
+4. /better-accessibility: why a keyboard and a screen reader reach every control, done when the keyboard path completes the task.
+5. /interface-review: why one whole-surface pass catches what the parts missed, done when no P1 is open.
+
+### screen-from-frame
+
+- **When:** kind build, surface screen, decision settled, a frame exists.
+- **Runs:** builder.
+
+1. /thoven-designer: why the screen reuses the system, done when the shared components and tokens it uses are named in the report.
+2. /build-design: why the code matches the frame, done when each frame region renders in code.
+3. /state-machine: why every state is seen once, done when the switcher shows every state. Skip under four reachable states.
+4. /qa-design: why the built screen is judged against the frame by eye, done when each lens has a verdict.
+5. /interface-review: why one whole-surface pass runs before review, done when no P1 is open.
+
+### design-exploration
+
+- **When:** kind design, any surface, decision open paths.
+- **Runs:** builder.
+
+1. /design-research: why the options start from how other products solve it, done when the board holds references for each path.
+2. /explain-interface: why a reference worth copying is understood before it is copied, done when its stack or effect layers are written down. Skip when no reference is a live site.
+3. /prototype: why a surface with open direction needs divergent versions side by side, done when the picker shows the versions. Use /variant instead when one component differs on one axis.
+
+### motion-pass
+
+- **When:** any kind, surface motion.
+- **Runs:** builder.
+
+1. /find-animation-opportunities: why motion goes where it helps, done when the surface's candidates are listed. Skip when the ticket names the motion.
+2. /animate: why each motion is designed from whether it should move to how it exits, done when duration, easing and reduced motion are set. Use /transitions-dev instead for a small CSS transition.
+3. /review-animations: why motion is judged against a craft bar, done when every changed motion file has a verdict.
+
+### bug-fix
+
+- **When:** kind fix, any surface, decision settled.
+- **Runs:** builder.
+
+1. /debug: why the fix lands at the cause, done when the module and the cause are named in the report. Use /diagnosing-bugs instead when no loop goes red on the bug yet.
+2. /write-tests: why the bug stays fixed, done when a test fails without the fix and passes with it.
+3. /check-build: why the touched files are checked, done when lint, type-check and that test pass at the head SHA.
+
+### stateful-flow
+
+- **When:** any kind, a status write or two or more flags for one flow.
+- **Runs:** builder.
+
+1. /state-brief: why the machine is designed before it is built, done when the transition table and invariants are in the report.
+2. Build the flow from that table.
+3. /state-audit: why built state logic is checked for flag soup and missing recovery, done when the rating and every Low finding are in the report.
+
+### structural-refactor
+
+- **When:** kind refactor, size wide.
+- **Runs:** builder.
+
+1. /codebase-design: why the seams are chosen before code moves, done when the target modules and seams are named.
+2. /architect: why the new shape is sketched before the move, done when the types and signatures are written down.
+3. Refactor to that shape.
+4. /thermo-nuclear-code-quality-review: why the result is held to a strict maintainability bar, done when every finding is fixed or answered.
+
+### risky-change
+
+- **When:** any kind, a shared model, money, auth, data or a migration.
+- **Runs:** builder.
+
+1. /blast-radius: why what the change breaks elsewhere is found before it ships, done when the one fact it is safe because of is proven by a run.
+2. Build the change.
+3. /thermos: why a risky diff gets both audits, done when every finding is fixed or answered.
+
+### surface-audit
+
+- **When:** kind audit, surface screen or component.
+- **Runs:** builder.
+
+1. /break-ui: why worst-case data shows what the happy path hides, done when long, empty, huge and non-Latin data have each been rendered.
+2. /interface-craft: why a second critique finds what the first missed, done when its critique is in the report.
+3. /improve-animations: why existing motion is audited, done when the plan lists each motion fix. Skip when nothing moves.
+
+### path-choice
+
+- **When:** decision measurable, any kind.
+- **Runs:** main.
+
+1. /benchmark-checklist: why the measure is set before the candidates race, done when the claim, the baseline and a repeatable measure are written.
+2. /arena: why competing candidates race and the best parts are grafted, done when one winner is chosen and its number is reported against the baseline.
+
+### research
+
+- **When:** kind research, any surface.
+- **Runs:** main.
+
+1. /in-your-own-words: why the question is restated before the search, done when the goal and the answer's shape are written.
+2. /research: why a cited multi-source answer beats memory, done when every claim carries a source.
+3. /visual-artifacts: why Andres reads a page, done when the findings are on one page that leads with a picture.
+
+### ship
+
+- **When:** every ticket, after the build.
+- **Runs:** main.
+
+1. /check-build: why the build is checked before review, done when the checks the diff reaches pass at the head SHA.
+2. /review-change: why one review of the final diff runs before merge, done when every finding is fixed or answered.
+3. /start-staging: why QA needs the change on staging, done when staging runs the commits. Skip when no user-facing change needs QA.
+4. /qa-product: why the change is walked as its users, done when each journey has a verdict. Skip with step 3.
+5. /publish: why the change reaches production, done when the SHA runs where intended. Skip when the ticket does not deploy.
+6. /babysit-pr: why the PR is watched to merge, done when the PR is merged.
+
+## Modifiers
+
+- **Size narrow:** the Principles line only, no extra step.
+- **Size wide:** /architect first, before any block's steps.
+- **Size large:** split the work with [design-a-workflow.md](design-a-workflow.md). Each unit gets its own Workflow.
+- **Decision open paths:** /prototype, or /variant for one component on one axis.
+- **Decision contested:** /interrogate before the build.
+- **Decision measurable:** the path-choice block.
+
+## Moments
+
+A moment joins the steps at the point a surface needs it, from the index's Fires at column. Copy joins /thoven-branding before the text is written. Art joins /thoven-art before an image is placed. A phone-facing screen joins /mobile-native.

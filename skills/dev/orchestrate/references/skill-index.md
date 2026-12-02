@@ -138,16 +138,4 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 ## Chains
 
-A chain is worth naming when the order matters and the wrong order wastes work.
-
-| Pattern | Chain |
-| -- | -- |
-| Idea to shipped feature | `/grill-with-docs` → `/architect` → `/to-tickets` → `/dispatch-work` |
-| Bug report | `/debug` → `/check-build` |
-| New component | `/thoven-designer` → `/building-components` → `/check-build` |
-| New component with motion | `/thoven-designer` → `/building-components` → `/animate` → `/review-animations` → `/check-build` |
-| Screen from a frame | `/thoven-designer` → `/build-design` → `/state-machine` → `/check-build` |
-| Stateful flow | `/state-brief` → build → `/state-audit` |
-| Pre-ship quality pass | `/interface-review` → `/qa-product` → `/publish` |
-| Before the PR merges | `/check-build` → `/review-change` once on the final diff |
-| Ship | `/check-build` → `/publish` → `/babysit-pr` |
+The chains live in [workflow-blocks.md](workflow-blocks.md), as workflow blocks. One chain runs before a ticket exists, so no block holds it: `/grill-with-docs` → `/architect` → `/to-tickets` → `/dispatch-work`.

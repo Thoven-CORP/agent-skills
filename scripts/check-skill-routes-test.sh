@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the catalog check in check-skill-routes.sh against throwaway files.
+# Tests for the catalog and workflow checks in check-skill-routes.sh against throwaway files.
 set -uo pipefail
 
 script="$(cd "$(dirname "$0")" && pwd)/check-skill-routes.sh"
@@ -7,7 +7,7 @@ lab="$(mktemp -d)"
 trap 'rm -rf "$lab"' EXIT
 failures=0
 
-export HOME="$lab/home" SKILLS_REPO="$lab/repo" RETIRED_SOURCE="$lab/retired.sh"
+export HOME="$lab/home" SKILLS_REPO="$lab/repo" RETIRED_SOURCE="$lab/retired.sh" INVOCABLE_SOURCE="$lab/invocable.txt"
 mkdir -p "$HOME" "$SKILLS_REPO/skills/dev/live" "$lab/a" "$lab/b"
 : >"$SKILLS_REPO/skills/dev/live/SKILL.md"
 printf 'must_not_exist=(\n  "skills/dev/gone/SKILL.md"\n)\n' >"$RETIRED_SOURCE"
@@ -67,6 +67,30 @@ check "fails a schema key with no index row" fails run "$fe" "$be"
 schema orchestrate-frontend alpha >"$fe"; schema orchestrate-backend alpha >"$be"
 check "fails an index row in no schema" fails run "$fe" "$be"
 check "names the index-only row" grep -q 'DRIFT index-only beta' <<<"$(run "$fe" "$be")"
+
+# Workflow mode: a step names "/skill: why ..., done when ...". Fixture skills:
+# alpha is installed and invocable, beta is installed but blocked, gone is cut.
+printf 'alpha\n' >"$INVOCABLE_SOURCE"
+mkdir -p "$HOME/.claude/skills/gone"; : >"$HOME/.claude/skills/gone/SKILL.md"
+wf="$lab/workflow.md"
+wrun() { bash "$script" --workflow "$@"; }
+
+: >"$wf"
+check "workflow: refuses an empty Workflow" fails wrun "$wf"
+printf '1. Build the card, then check it.\nA route /lab/card and /teacher are not skills.\n' >"$wf"
+check "workflow: refuses text that names no skill" fails wrun "$wf"
+printf '1. /alpha: why the frame is read, done when it is named.\n2. /gone: why, done when.\n' >"$wf"
+check "workflow: refuses a cut skill" fails wrun "$wf"
+check "workflow: names the cut skill" grep -q '^RETIRED /gone' <<<"$(wrun "$wf")"
+printf '1. /alpha: why the frame is read, done when it is named.\n2. /beta: why, done when.\n' >"$wf"
+check "workflow: refuses a skill that exists but cannot be model-invoked" fails wrun "$wf"
+check "workflow: names the blocked skill" grep -q '^NOT-INVOCABLE /beta' <<<"$(wrun "$wf")"
+printf '1. /alpha: why the frame is read, done when it is named.\n2. /nowhere: why, done when.\n' >"$wf"
+check "workflow: refuses a skill that does not exist" fails wrun "$wf"
+printf '## a-block\n\n1. /alpha: why the frame is read, done when it is named.\n2. Build the card.\n3. /alpha: why it is read again, done when the report says so.\n' >"$wf"
+check "workflow: passes a valid block" wrun "$wf"
+: >"$INVOCABLE_SOURCE"
+check "workflow: refuses an empty invocable list" fails wrun "$wf"
 
 [ "$failures" -eq 0 ] && echo "all passed" || echo "$failures failed"
 exit "$failures"

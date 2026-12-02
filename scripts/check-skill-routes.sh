@@ -21,12 +21,22 @@
 # catalog or an empty retired list fails too, so the check cannot pass on
 # nothing. SKILLS_REPO and RETIRED_SOURCE override the repo and the list.
 #
+# Workflow mode, `check-skill-routes.sh --workflow <file> [<file> ...]`, reads
+# Workflow text: the blocks reference, a ticket's Workflow section, a brief. A
+# step names its skill as "/name: why ..., done when ...", so a colon may follow
+# the name. A skill passes when it exists, is not retired, and is listed in
+# skills-invocable.txt (INVOCABLE_SOURCE overrides it), because a builder loads
+# what the brief names and a blocked skill refuses. Text that names no skill
+# fails, so the check cannot pass on nothing.
+#
 # Exits 1 if any destination does not resolve. It indexes global skills and
 # enabled plugins only. A project skill under a repo's .agents/skills resolves
 # for whoever works in that repo, never for a global routing table.
 set -uo pipefail
 
-[ "$#" -ge 1 ] || { echo "Usage: $0 <file> [<file> ...]" >&2; exit 2; }
+WORKFLOW=0
+[ "${1:-}" = "--workflow" ] && { WORKFLOW=1; shift; }
+[ "$#" -ge 1 ] || { echo "Usage: $0 [--workflow] <file> [<file> ...]" >&2; exit 2; }
 
 ROOTS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.agents/skills-on-demand"
        "$HOME/.cursor/skills" "$HOME/.codex/skills" "$HOME/.config/devin/skills")
@@ -43,6 +53,19 @@ APP_ROUTES="teacher student parent admin dev login signup onboarding"
 
 REPO="${SKILLS_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 RETIRED_SOURCE="${RETIRED_SOURCE:-$REPO/scripts/assert-retired-skills-not-installable.sh}"
+INVOCABLE_SOURCE="${INVOCABLE_SOURCE:-$REPO/enforcement/config/skills-invocable.txt}"
+
+# A workflow step reads "/name: why ...", so a colon may follow the name, and the
+# app routes a check can mention ("/teacher") are not skills.
+slash_workflow_names() {
+  sed 's|$| |' "$1" \
+    | grep -ohE '(^|[^A-Za-z0-9_/<>~.-])/[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?([^A-Za-z0-9_/-])' \
+    | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||; s|:$||' | grep -vxE "$(tr ' ' '|' <<<"$APP_ROUTES")" | sort -u
+}
+
+retired_names() {
+  [ -f "$RETIRED_SOURCE" ] && grep -oE '"skills/dev/[a-z0-9-]+/SKILL\.md"' "$RETIRED_SOURCE" | cut -d/ -f3 | sort -u
+}
 
 check_catalog() {
   local file="$1" names retired name hits=0 count
@@ -51,7 +74,7 @@ check_catalog() {
   else
     names="$(sed 's/#.*//; s/[[:space:]]//g' "$file" | grep -v '^$' | sort -u)"
   fi
-  retired="$([ -f "$RETIRED_SOURCE" ] && grep -oE '"skills/dev/[a-z0-9-]+/SKILL\.md"' "$RETIRED_SOURCE" | cut -d/ -f3 | sort -u)"
+  retired="$(retired_names)"
   [ -n "$names" ] || { printf 'FAIL  no skill names in %s\n' "${file/#$HOME/~}"; return 1; }
   [ -n "$retired" ] || { printf 'FAIL  no retired names read from %s\n' "${RETIRED_SOURCE/#$HOME/~}"; return 1; }
   while read -r name; do
@@ -93,7 +116,38 @@ find "$HOME/.claude/plugins" -path "*/skills/*" -name SKILL.md 2>/dev/null | whi
 done >> "$index"
 sort -u -o "$index" "$index"
 
+# A name in the retired list is cut unless a SKILL.md folder of that name is in
+# this repo, the same reading check_catalog uses.
+check_workflow() {
+  local file="$1" text names retired invocable name bad=0
+  text="${file/#$HOME/~}"
+  [ -f "$file" ] || { printf 'FAIL  no such file: %s\n' "$text"; return 1; }
+  names="$(slash_workflow_names "$file")"
+  [ -n "$names" ] || { printf 'FAIL  no skill named in %s\n' "$text"; return 1; }
+  retired="$(retired_names)"
+  [ -n "$retired" ] || { printf 'FAIL  no retired names read from %s\n' "${RETIRED_SOURCE/#$HOME/~}"; return 1; }
+  invocable="$([ -f "$INVOCABLE_SOURCE" ] && sed 's/#.*//; s/[[:space:]]//g' "$INVOCABLE_SOURCE" | grep -v '^$')"
+  [ -n "$invocable" ] || { printf 'FAIL  no skill names in %s\n' "${INVOCABLE_SOURCE/#$HOME/~}"; return 1; }
+  while read -r name; do
+    if grep -qxF "$name" <<<"$retired" && [ -z "$(find "$REPO/skills" -path "*/$name/SKILL.md" 2>/dev/null | head -1)" ]; then
+      printf 'RETIRED %-42s %s\n' "/$name" "$text"; bad=1
+    elif ! grep -qxF "$name" "$index"; then
+      printf 'DEAD  %-44s %s\n' "/$name" "$text"; bad=1
+    elif ! grep -qxF "$name" <<<"$invocable"; then
+      printf 'NOT-INVOCABLE %-35s %s\n' "/$name" "$text"; bad=1
+    else
+      printf 'ok    %-44s %s\n' "/$name" "$text"
+    fi
+  done <<<"$names"
+  return "$bad"
+}
+
 dead=0
+if [ "$WORKFLOW" -eq 1 ]; then
+  for file in "$@"; do check_workflow "$file" || dead=1; done
+  [ "$dead" -eq 0 ] && echo "every workflow skill resolves and can be invoked" || echo "workflow names a skill the builder cannot load"
+  exit $dead
+fi
 for file in "$@"; do
   [ -f "$file" ] || { printf 'FAIL  no such file: %s\n' "$file"; dead=1; continue; }
   case "$(basename "$file")" in

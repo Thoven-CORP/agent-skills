@@ -1,6 +1,6 @@
 # Design a workflow
 
-Read this when no row or chain in the [skill index](skill-index.md) fits, or the work is a large migration, an ambitious multi-part change, or work Andres reviews after stepping away. The deliverable before any code is the workflow: phases that scale rigor to the task, run each unit as an experiment, and leave a trail Andres can audit when he comes back.
+Read this when no row in the [skill index](skill-index.md) and no block in [workflow-blocks.md](workflow-blocks.md) fits, or the work is a large migration, an ambitious multi-part change, or work Andres reviews after stepping away. The deliverable before any code is the workflow: phases that scale rigor to the task, run each unit as an experiment, and leave a trail Andres can audit when he comes back.
 
 Read the Principles section of poteto-mode first. Each principle named below is its `principle-<name>` leaf skill.
 
