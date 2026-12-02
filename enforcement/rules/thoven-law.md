@@ -10,12 +10,13 @@
 
 **Lexicon.** Use the product's nouns from frontend `design/lexicon/LEXICON.md`: a "Session" is one meeting, "Lessons" is the arrangement, and a surface goes by its component name.
 
-**Subtract before you add.** A change deletes what it replaces in the same diff. A refactor removes more code and tests than it adds. A new rule, test, doc or tool names what it replaces.
+**Subtract before you add.** A change deletes what it replaces in the same diff. A new rule, test, doc or tool names what it replaces.
+
+**Truth order.** The approved Spec, `DESIGN.md` and the money, privacy and sign-in invariants outrank old tests, lint rules and quirks. A test or rule that pins a quirk is rewritten at its owner and named in Rulings with the line that supersedes it. Never bend new design to keep CI green.
 
 **A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job. Docs and skills teach how to do the work; checks live in code.
 
-**Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees. Never restate a product flow in a unit test; QA covers flows, and the flow may change. A one-off failure gets a fix at its cause, not a guard for that instance.
-
+**Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees. Never restate a product flow in a unit test; QA covers flows, and the flow may change.
 **Check once; the first failure is a finding.** Prove a change with the narrowest check that fails if it is wrong, plus lint and type-check on the files you touched (`check-build`, the repo's `TESTING.md`). Paste each command with its result and name what you skipped. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when the branch lands. Heavy work runs on the mini, and the Bash guard routes it.
 
 **User-facing work is checked as a user.** Before a parent lands, an agent walks the change as Thoven's real users (`journey-map` personas) on the route they reach, with production-shaped data (`qa-product`). Complete every journey: a finding that leaves the way forward open is logged and the walk goes on; only a one-way door, such as a page that will not load, stops it. Then diagnose each finding, since a bad seed, a stale import or code awaiting deletion is not a product bug, group findings by cause, and fix each cause once.

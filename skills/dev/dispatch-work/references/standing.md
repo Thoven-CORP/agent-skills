@@ -39,6 +39,7 @@ it does not say.
   - Posts leave our machines: no names, emails, tokens, env values or IDs from production, and no
     log from a production snapshot. Seeded fixtures only.
   - A post is not a ruling. A ruling lives in Linear, and a product call goes to main.
+- Shape code by [architecture-judgment.md](architecture-judgment.md): modules, interfaces, and what to ask main when a seam does not fit.
 - Whether a user-facing change is walked as its users, and which journeys, is `qa-product`
   ("Pick the run", [SKILL.md](../../qa-product/SKILL.md)).
 - Skills: load each skill the brief names, at its step, with the Skill tool; when it refuses, read that

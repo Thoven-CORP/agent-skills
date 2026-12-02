@@ -408,6 +408,57 @@ PATCHES = [
         "per the **show-me-your-work** skill, then push each finished unit",
         "per the **show-me-your-work** skill (in a dispatched build, a `kind=claim` or `kind=check` thread reply instead), then push each finished unit",
     ),
+    # Contracts vs quirks: a refactor holds the named contracts, and old structure is free to change.
+    (
+        "poteto-mode",
+        "**You own the contract. The structure changes. The behavior does not.**",
+        "**You own the contracts. The structure changes. The contracts hold.**",
+    ),
+    (
+        "poteto-mode",
+        "1. Pin the behavior contract first. Trace the affected subsystem to learn the contract, then write a characterization test, snapshot, or equivalence harness that captures current behavior before any structure moves. If the area has no coverage, write the pin before touching structure. Type check and lint are not a pin.",
+        "1. Pin the contracts first: the Spec's rules, the money, privacy and sign-in invariants, and the flows Andres named. Trace the affected subsystem to find which apply, and have a test or check hold each at its seam. Current structure and incidental behavior are free to change; a behavior the Spec does not name goes to main in one line. Type check and lint are not a pin.",
+    ),
+    (
+        "poteto-mode",
+        "Move in small behavior-preserving steps, each keeping the pin green.",
+        "Move in small steps, each keeping the contract tests green.",
+    ),
+    (
+        "poteto-mode",
+        "6. Prove behavior is unchanged on the real artifact, not \"it compiles\"",
+        "6. Prove each contract holds on the real artifact, not \"it compiles\"",
+    ),
+    (
+        "poteto-mode",
+        "run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run",
+        "run a contract check: a script that diffs old-vs-new outputs for the fields the contracts name, or a smoke run",
+    ),
+    (
+        "poteto-mode",
+        "the structure that changed, the pin you held it against, the equivalence proof,",
+        "the structure that changed, the contracts you held it to, the proof each holds, each test or rule you rewrote and the line that supersedes it,",
+    ),
+    (
+        "principle-laziness-protocol",
+        "**Minimize the diff.** Make the smallest change that solves the problem.",
+        "**Reach the target shape with the smallest change.**",
+    ),
+    (
+        "principle-laziness-protocol",
+        "Bias toward deletion and the smallest change that solves the problem.",
+        "Bias toward deletion and the smallest change that reaches the target shape.",
+    ),
+    (
+        "poteto-mode",
+        "so each behavior-preserving slice stays green before the next.",
+        "so each slice keeps the contracts green before the next.",
+    ),
+    (
+        "poteto-mode",
+        "the names being moved, the behavior to hold)",
+        "the names being moved, the contracts to hold)",
+    ),
 ]
 
 # Routers whose named skills must stay model-invocable. Each entry is a skill

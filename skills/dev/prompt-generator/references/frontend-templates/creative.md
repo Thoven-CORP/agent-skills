@@ -16,14 +16,14 @@ frameworks: [divergent-prompting, crispe-experiment]
 - [ ] Success criteria
 - [ ] Output format specified
 - [ ] Divergent exploration boundaries
-- [ ] Constraint parameters (what must be preserved)
+- [ ] Constraint parameters (which contracts apply)
 - [ ] Evaluation criteria for ideas
 - [ ] Output format (list, ranked, pros/cons)
 - [ ] Number of options/variations expected
 
 ## Recommended Sections
 1. **Creative Goal** — What to explore and why
-2. **Constraints** — What must be preserved or respected
+2. **Constraints** — Which contracts apply
 3. **Exploration Boundaries** — How far to diverge
 4. **Evaluation Criteria** — How to assess generated ideas
 5. **Output Format** — Number of ideas, structure, comparison format

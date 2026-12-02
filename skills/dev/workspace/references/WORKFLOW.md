@@ -207,7 +207,7 @@ The brief is the ticket plus its Workflow, copied verbatim but for its Main step
 - **Build from.** Links only, each to its exact heading: the Spec rules, the screens, the Architecture units, the existing modules to extend, and the repo pattern files and rules `prompt-generator` adds, by path.
 - **Exit criteria.** The ticket's eval: three to ten criteria on a build ticket, one to five on other work ("Exit criteria", below).
 - **Workflow.** Build tickets only, under Exit criteria ("Workflow", below).
-- **Leave alone.** Optional. Neighbouring screens or code the builder must leave as they are.
+- **Leave alone.** Optional. Named neighbouring screens or code this ticket does not change.
 
 The whole ticket is 400 words at most, its Workflow apart. More than ten criteria means two tickets. Project, milestone, assignee and blocking are native fields and relations; the body leaves them out. A subissue links its parent and holds only its own part.
 
@@ -263,7 +263,7 @@ right.
 | API or contract | A caller sends X and gets Y | A request spec on the response body | none |
 | Core mechanism: scheduling, money, student privacy, sign-in | The rule holds for every case of its class | A test at the agreed seam, red before the change | none |
 | Bug fix | The user who hit it no longer can | The repro, as a test at the class level, red before the fix | The original repro walked once |
-| Refactor | Same behaviour, less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0; existing tests pass unchanged | Each screen looks as its own baseline |
+| Refactor | The named contracts hold with less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0; the contract tests pass | Each screen matches its Paper frame or `DESIGN.md` |
 | Research, spec or doc | The question is answered at the `Writes to:` path | Each question listed has an answer with its source | Andres can act on it without asking a follow-up |
 
 - **Write the outcome from the user's side:** who does what, where, and what happens. For a
@@ -315,8 +315,9 @@ A refactor:
   loses the reply and sees the list read first.
 - No other copy of that rule is left, and the diff deletes more than it adds. Measured: `rg` for
   the old inline check finds 0; `git diff --stat` against base.
-- Both screens behave and look as before. Measured: their existing tests pass unchanged, and each
-  screen matches its own baseline.
+- Both screens keep the Spec's rules for the retry and the class list. Measured: the tests for those
+  rules pass, a test that pinned the old structure is rewritten and named in the report's Rulings,
+  and each screen matches its Paper frame.
 ```
 
 **Claim only from Todo.** Anything past it is owned by another session. `In Progress` + assignee
