@@ -11,73 +11,103 @@
 # re-blocks anything a reinstall brings back open. enforcement/sync.sh --apply
 # copies this file to ~/.claude/skills-invocable.txt.
 
-prove-claim
-graphify
-qa-product
-journey-map
-thoven-designer
-writing-for-agents
-technical-writing
-review-animations
-how
-why
-swarm
-architect
-pick-ui-library
-prototype
-andres-dev-evaluation
-# pstack / cursor-team-kit skills installed by npx from cursor/plugins.
-# Upstream ships them with disable-model-invocation; the thoven-dev
-# team-kit fork that used to carry them unblocked is retired.
-thermos
-thermo-nuclear-review
-thermo-nuclear-code-quality-review
-deslop
-visual-artifacts
-# Rex's installed stub must stay unmodified so `rex skill status` stays current.
-rex
-# Thoven skills that ~/thoven/CLAUDE.md, the repo CLAUDE.md files, ~/.claude/CLAUDE.md
-# or andres-mode tell agents to use by name (reflect 2026-11-05). Part E of
-# reapply-skill-patches.py blocks every skill not listed here or routed by poteto-mode.
+# Routed skills: every skill the skill directory rules R
+# (~/.thoven-artifacts/dev/skill-directory/skill-directory.html, THV-2338).
 andres-mode
-dispatch-work
-doc-freshness
-grill-with-docs
-debug
-orchestrate
-product-fundamentals
-prompt-generator
-publish
-qa-design
-review-change
-run-on-mini
-state-audit
-state-brief
-write-tests
-thoven-branding
-check-build
-workspace
-workspace-sweep
-# Third-party skills the same steering files name (reflect 2026-11-05).
+animate
+animation-vocabulary
+architect
+arena
 babysit-pr
-better-writing
+benchmark-checklist
+better-accessibility
+better-colors
+better-layout
+better-ui
 blast-radius
+break-ui
 build-design
 building-components
-code-review
-full-send
-full-stop
-modernize
-recall
-reflect
-sol-loop
+check-build
+codebase-design
+debug
+design-research
+deslop
+diagnosing-bugs
+dispatch-work
+domain-modeling
+edtech-learning-science
+emil-design-eng
+explain-interface
+find-animation-opportunities
+fix-ci
+grill-with-docs
+how
+improve-animations
+in-your-own-words
+interface-craft
+interface-review
+interrogate
+journey-map
+linear-project
+mobile-native
+no-comments
+orchestrate
+pick-ui-library
+poteto-mode
+product-fundamentals
+product-map
+prompt-generator
+prototype
+prove-claim
+publish
+qa-design
+qa-product
+research
+review-animations
+review-change
+run-on-mini
+start-staging
+state-audit
+state-brief
 state-machine
-takeover
+swarm
+technical-writing
+thermo-nuclear-code-quality-review
+thermo-nuclear-review
+thermos
+thoven-art
+thoven-branding
+thoven-designer
+thoven-reflect
 to-tickets
-triage
-typescript-best-practices
+transitions-dev
+unslop
+variant
+vercel-react-best-practices
+vercel-react-view-transitions
+verify-board
+visual-artifacts
+why
+workspace
+write-tests
+writing-for-agents
 writing-plans
-# Andres, 2026-11-05: the remaining principles, plus these by name.
+
+# Kept skills (K) stay blocked unless a routed skill loads them. These five are
+# loaded by name: control-ui by agent-browser, control-cli by poteto-mode and
+# prove-claim, doc-freshness by dispatch-work, modernize and takeover by workspace.
+control-cli
+control-ui
+doc-freshness
+modernize
+takeover
+
+# Infrastructure outside the directory. Rex's installed stub must stay
+# unmodified so `rex skill status` stays current.
+agent-browser
+andres-dev-evaluation
+graphify
 principle-attack-the-premise
 principle-boundary-discipline
 principle-exhaust-the-design-space
@@ -90,17 +120,7 @@ principle-outcome-oriented-execution
 principle-separate-before-serializing-shared-state
 principle-test-behavior-not-implementation
 principle-type-system-discipline
-in-your-own-words
-interface-craft
-thoven-art
-animate
-mobile-native
-agent-browser
-control-ui
-control-cli
-product-map
-start-staging
-better-layout
-emil-design-eng
-interface-review
+rex
 terminal-browser
+typescript-best-practices
+workspace-sweep
