@@ -43,7 +43,6 @@ Research Goal: Should we stay with Solid Queue or migrate to Sidekiq for backgro
 Context:
 - Current: Solid Queue (database-backed, 52 jobs, 9 scheduled, 4 queues)
 - Config: config/solid_queue.yml, app/jobs/
-- Hosting: Replit (no dedicated Redis worker process currently)
 - Pain points: [describe if any — e.g. job visibility, retry complexity]
 
 Research Scope:
@@ -57,7 +56,7 @@ Evaluation Criteria:
 4. Retry/dead letter queue handling
 5. Scheduled job support (cron-like)
 6. Infrastructure requirements (Redis dependency vs DB-only)
-7. Replit deployment compatibility
+7. Render deployment compatibility
 
 Output Format:
 - Comparison table: Solid Queue vs Sidekiq vs GoodJob on all criteria

@@ -12,20 +12,14 @@ Detect which mode based on user input:
 
 ## GENERATE MODE
 
-### Phase 1: Search Templates & History
+### Phase 1: Search Templates
 
-Before generating anything, search for existing prompts:
+Before generating anything, search:
 
 ```
-.claude/skills/prompt-generator/templates/   <- Type-specific templates
-.claude/skills/prompt-generator/history/     <- Saved past prompts
-```
-
-Also search:
-```
-/home/runner/.claude/projects/-home-runner-workspace/memory/  <- Memory files
-.claude/docs/                                                  <- Architecture, common errors, API routes
-docs/plans/                                                    <- Feature planning documents
+references/backend-templates/   <- Type-specific templates
+.claude/docs/                   <- Architecture, common errors, API routes
+docs/plans/                     <- Feature planning documents
 ```
 
 **If a good match exists:** Adapt it and skip to Phase 3 (Draft).
@@ -64,9 +58,8 @@ Detect **type** and **complexity tier** from the user's request.
 ### Phase 2b: Research (skip for Light tier)
 
 **Medium tier — Codebase search (direct Grep/Glob/Read, no agents):**
-1. Search `templates/` and `history/` for related prompts
-2. Search memory files at `/home/runner/.claude/projects/-home-runner-workspace/memory/` for related past work
-3. Search codebase for related patterns:
+1. Search `references/backend-templates/` for a related template
+2. Search codebase for related patterns:
    - `app/models/` — existing model validations, associations, scopes
    - `app/controllers/api/v1/` — controller patterns, before_actions, error handling
    - `app/services/` — service object patterns (initialize → call/create → result hash)
@@ -74,7 +67,7 @@ Detect **type** and **complexity tier** from the user's request.
    - `app/jobs/` — Solid Queue job patterns
    - `spec/` — test patterns for the domain
    - `db/migrate/` — recent migration patterns
-4. Pull relevant context files:
+3. Pull relevant context files:
    - `.claude/docs/ARCHITECTURE.md` — schema, tables, constraints
    - `.claude/docs/COMMON_ERRORS.md` — known pitfalls and DO NOT TOUCH sections
    - `.claude/docs/API_ROUTES.md` — existing routes to avoid conflicts
@@ -85,8 +78,8 @@ Detect **type** and **complexity tier** from the user's request.
 
 | Agent | Task |
 |-------|------|
-| Codebase Scout | Search templates, history, memory, codebase patterns for related code and prior art |
-| Domain Expert | Use a `general-purpose` agent carrying `/security-review`'s `references/rails.md`, or the `master-backend-ai-rails` agent, to gather domain-specific patterns, edge cases, existing conventions |
+| Codebase Scout | Search the templates and codebase patterns for related code and prior art |
+| Domain Expert | Use the `master-backend-ai-rails` agent, or a `general-purpose` one, to gather domain-specific patterns, edge cases, existing conventions |
 | Architecture Analyst | Use `architecture-reviewer` agent to evaluate design implications, identify constraints, schema relationships |
 
 ### Phase 2c: Framework Selection
@@ -102,29 +95,15 @@ Detect **type** and **complexity tier** from the user's request.
 | Migration | Structured step-by-step + safety gates | Pre-check → schema change → index → backfill → verify → rollback plan |
 | General | Chain of Thought | Safe default |
 
-See `references/prompting-frameworks.md` for full framework catalog.
+See `references/backend/prompting-frameworks.md` for full framework catalog.
 
 ### Phase 2d: Skill & Agent Mapping
 
 After classification, identify which existing skills AND agents the generated prompt should invoke as part of its workflow. This turns static prompts into orchestrated workflows.
 
-**How to map:** For the classified prompt type, consult the tables below to determine what should run BEFORE the work begins and what should VALIDATE the work after completion. Embed these as explicit instructions in the generated prompt.
+**Skills** come from [orchestrate's skill index](../../orchestrate/references/skill-index.md): its Use for column for the task, its Fires at column for the moment each one loads at. A request the index cannot place goes through `/orchestrate`. Embed them as explicit instructions in the generated prompt: what runs BEFORE the work begins and what VALIDATES it after.
 
-**Skills** (`/skill-name`) are user-invocable workflows — embed when the prompt executor should trigger them directly.
-**Agents** (`subagent_type`) are specialized workers launched via the Agent tool — embed when the prompt needs deep analysis, review, or parallel research.
-
-#### Prompt Type → Skill Mapping
-
-| Prompt Type | Pre-Work Skills | Post-Work Skills | Conditional Skills |
-|---|---|---|---|
-| Implementation | `/grill-with-docs` (if Heavy tier), `/production-data-audit` (if touching existing models) | `/check-build` (always), `/publish` (if deploying) | `/safe-migrate` (if migration needed), `/email` (if mailer work), `/security-review` (if touches auth/payments/student data) |
-| Architecture | `/grill-with-docs` → `/architect` (always — design before build) | `/check-build` (validate design meets requirements) | `/security-review` (if COPPA/auth/payment implications) |
-| Research | — | — | Thoven law's "Own what you find" (if research reveals existing debt) |
-| Audit | `/production-data-audit` (audit real data first) | Thoven law's "Own what you find": fix each finding in the round, or make it a sub-issue of its ticket | `/security-review` (if security audit), `/debug` (if audit reveals bugs) |
-| PRD/Spec | `/grill-with-docs` (validate design before specifying) | `/feature-ledger` (break spec into executable tasks) | — |
-| Testing | `/production-data-audit` (understand real data shapes) | `/check-build` (confirm tests actually pass) | — |
-| Migration | `/safe-migrate` (always — pre-flight safety checks) | `/check-build` (confirm migration succeeded in both envs), `/publish` (if deploying) | — |
-| General | — | `/check-build` (always) | Route through `/orchestrate` if type is ambiguous |
+**Agents** (`subagent_type`) are specialized workers launched via the Agent tool — embed when the prompt needs deep analysis, review, or parallel research. The tables below map them.
 
 #### Prompt Type → Agent Mapping
 
@@ -149,8 +128,7 @@ These agents activate when the prompt touches specific domains, regardless of ty
 | Payment/Stripe/credits | `security-engineer` + `backend-service-developer` | Prompt involves credit transactions, Stripe, wallet entries |
 | Student-facing features | `security-engineer` | COPPA compliance — any feature students interact with |
 | Database schema changes | `postgres-pro` + `master-backend-ai-rails` | New tables, columns, indexes, constraints |
-| Background jobs | `general-purpose` carrying `/security-review`'s `references/rails.md` | Solid Queue jobs, async processing, retry logic |
-| Email/SMS notifications | Use `/email` skill instead | Mailer creation, SendGrid, Twilio |
+| Background jobs | `general-purpose` | Solid Queue jobs, async processing, retry logic |
 | Real-time features | `websocket-engineer` | Action Cable channels, live updates |
 | External API integration | `backend-service-developer` | Google Calendar, Daily.co, Stripe webhooks |
 | Performance-critical paths | `performance-engineer` + `postgres-pro` | Dashboard endpoints, list endpoints, aggregation queries |
@@ -158,13 +136,13 @@ These agents activate when the prompt touches specific domains, regardless of ty
 
 #### Mapping Rules
 
-1. **Only use what exists** — all skills and agents listed above are verified to exist in `.claude/skills/` and `.claude/agents/`
-2. **Pre-work** goes at the TOP of the generated prompt: "Before implementing, invoke `/grill-with-docs`" or "Launch a `general-purpose` agent to analyze existing patterns"
-3. **Post-work** goes at the BOTTOM of the generated prompt: "After completing, run `/check-build`" or "Use the `code-reviewer` agent to review changes"
+1. **Only use what exists** — skills come from the index; the agents above live in `.claude/agents/`
+2. **Pre-work** goes at the TOP of the generated prompt: "Before implementing, invoke `/<skill>`" or "Launch a `general-purpose` agent to analyze existing patterns"
+3. **Post-work** goes at the BOTTOM of the generated prompt: "After completing, run `/<skill>`" or "Use the `code-reviewer` agent to review changes"
 4. **Max 2 pre + 2 post per category** (skills and agents each) — don't overwhelm the prompt
 5. **Conditional mappings** are included only when the domain trigger applies — add as "If this touches [domain], also invoke..."
-6. **Heavy tier gets more agents** — Light tier may only get post-work `/check-build`; Heavy tier gets full pre/post orchestration
-7. **Update this table** as new skills and agents are added to the codebase
+6. **Heavy tier gets more agents** — Light tier may only get one post-work check; Heavy tier gets full pre/post orchestration
+7. **Update the agent tables** as agents are added; skills change in the index
 
 #### How to Embed in the Generated Prompt
 
@@ -172,16 +150,16 @@ These agents activate when the prompt touches specific domains, regardless of ty
 ## Workflow Integration
 
 ### Before Starting
-- Invoke `/grill-with-docs` to validate design approach
+- Invoke `/<pre-work skill>` to [why]
 - Launch a `general-purpose` agent to gather existing patterns for [domain]
 
 ### After Completing
-- Run `/check-build` to confirm all tests pass and implementation is correct
+- Run `/<post-work skill>` to [why]
 - Launch `code-reviewer` agent to review changes before committing
 
 ### Conditional
-- If this touches auth: invoke `/security-review` and launch `security-engineer` agent
-- If migration needed: invoke `/safe-migrate` for pre-flight safety checks
+- If this touches auth: launch the `security-engineer` agent
+- If migration needed: launch the `postgres-pro` agent for pre-flight safety checks
 ```
 
 ### Phase 2e: Clarifying Questions
@@ -198,7 +176,7 @@ Focus on:
 
 ### Phase 3: Draft
 
-Assemble the prompt using the type-specific template from `templates/`. Adaptive length:
+Assemble the prompt using the type-specific template from `references/backend-templates/`. Adaptive length:
 - Light: 5–15 lines
 - Medium: 20–50 lines
 - Heavy: 50–150+ lines
@@ -220,22 +198,6 @@ Assemble the prompt using the type-specific template from `templates/`. Adaptive
 - Serializers: `include JSONAPI::Serializer` with `attributes` and computed `attribute` blocks
 - Error format: `render json: { error: "..." }, status: :unprocessable_entity`
 - Tests: RSpec + FactoryBot, `type: :request` for API specs, `sign_in(user)` helper for auth
-
-### Phase 4: Save Decision
-
-**Auto-save (no prompt):** Heavy-tier prompts — always save to `history/`.
-**Offer to save:** Medium-tier or when a new category is detected.
-**Don't save:** Light-tier (unless user requests).
-
-Save format: `history/YYYY-MM-DD-<slug>.md` with YAML frontmatter:
-```yaml
----
-type: implementation
-tier: medium
-domain: bookings
-created: 2026-03-10
----
-```
 
 ---
 
@@ -340,14 +302,13 @@ Enhancement focus areas:
 
 | Mistake | Fix |
 |---------|-----|
-| Generating a prompt without searching templates/history first | Always run Phase 1 — existing prompts save 80% of work |
+| Generating a prompt without searching the templates first | Always run Phase 1 — existing prompts save 80% of work |
 | Skipping the dry run confirmation | Misclassified type = wrong framework = bad prompt. Confirm before researching |
 | Embedding generic Rails examples instead of this codebase's patterns | Every pattern file reference must point to a real file in THIS repo |
 | Forgetting dual auth | If the prompt touches users OR students, specify WHICH auth system |
 | No skill/agent mapping in output | Every prompt should have a Workflow Integration section (Phase 2d) |
-| Over-mapping agents for Light tier | Light prompts need at most `/check-build` post-work. Don't overwhelm |
+| Over-mapping agents for Light tier | Light prompts need at most one post-work check. Don't overwhelm |
 | Copying the frontend prompt generator's structure literally | Backend has different types (Migration, Audit) and different concerns (N+1, transactions) |
-| Generating migration prompts without referencing `/safe-migrate` | Migration prompts ALWAYS need `/safe-migrate` as pre-work |
 
 ---
 

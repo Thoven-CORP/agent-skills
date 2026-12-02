@@ -25,14 +25,9 @@ digraph mode_detect {
 
 ## GENERATE MODE
 
-### Phase 1: Search Templates & History
+### Phase 1: Search Templates
 
-Before generating anything, search for existing prompts:
-
-```
-.claude/skills/prompt-generator/templates/   <- Type-specific templates
-.claude/skills/prompt-generator/history/     <- Saved past prompts
-```
+Before generating anything, search the type templates in `references/frontend-templates/`.
 
 **If a good match exists:** Adapt it and skip to Phase 3 (Draft).
 **If partial match (related but not exact):** Use as scaffold, layer on missing checklist items, run Medium-tier research.
@@ -72,17 +67,16 @@ Detect **type** and **complexity tier** from the user's request.
 ### Phase 2b: Research (skip for Light tier)
 
 **Medium tier — Codebase search (direct Grep/Glob/Read, no agents):**
-1. Search `templates/` and `history/` for related prompts
-2. Search memory files at `/home/runner/.claude/projects/-home-runner-workspace/memory/` for related past work
-3. Search codebase for related patterns, existing code, or prior art
-4. Pull relevant context files from `.claude/docs/` based on detected domains
+1. Search `references/frontend-templates/` for a related template
+2. Search codebase for related patterns, existing code, or prior art
+3. Pull relevant context files from `.claude/docs/` based on detected domains
 
 **Heavy tier — Orchestrated multi-agent research (3 parallel agents via Agent tool):**
 
 | Agent | subagent_type | Task |
 |-------|--------------|------|
-| Codebase Scout | `Explore` | Search templates, history, memory, codebase for related patterns and prior art |
-| Prompt Structure Researcher | `research-analyst` | Web search for best prompt frameworks for this task type. Falls back to `references/prompting-frameworks.md` if web unavailable |
+| Codebase Scout | `Explore` | Search the templates and the codebase for related patterns and prior art |
+| Prompt Structure Researcher | `research-analyst` | Web search for best prompt frameworks for this task type. Falls back to `references/frontend/prompting-frameworks.md` if web unavailable |
 | Domain Expert(s) | See mapping below | Gather domain-specific knowledge, terminology, edge cases |
 
 **Domain Expert Mapping:**
@@ -110,13 +104,13 @@ Detect **type** and **complexity tier** from the user's request.
 
 Multiple domains detected = multiple experts dispatched in parallel.
 
-**Fallback:** If web search is unavailable or returns nothing, use local `references/prompting-frameworks.md`. If a domain expert returns nothing useful, proceed with own knowledge. Research enriches but never blocks.
+**Fallback:** If web search is unavailable or returns nothing, use local `references/frontend/prompting-frameworks.md`. If a domain expert returns nothing useful, proceed with own knowledge. Research enriches but never blocks.
 
 **Synthesize** agent results into internal brief: prior art found, recommended structure, domain knowledge, anti-patterns, key technical details.
 
 ### Phase 2c: Framework Selection
 
-Consult `references/prompting-frameworks.md` and select technique(s) based on type:
+Consult `references/frontend/prompting-frameworks.md` and select technique(s) based on type:
 
 | Type | Framework | Embed How |
 |------|-----------|-----------|
@@ -133,44 +127,15 @@ Consult `references/prompting-frameworks.md` and select technique(s) based on ty
 
 ### Phase 2d: Skill Mapping
 
-After classification, identify which existing skills the generated prompt should invoke as part of its workflow. This turns dead prompts into orchestrated workflows.
-
-**Skill Mapping Table:**
-
-| Prompt Type | Pre-Work Skills | Post-Work Skills |
-|-------------|----------------|-----------------|
-| Implementation | `/architect` (if 3+ concerns), `/grill-with-docs` (if creative/new) | `/check-build`, `/qa-product` (if testable), `/publish` |
-| Architecture | `/grill-with-docs`, `/thoven-boardroom` (if strategic) | `/check-build` (docs mode) |
-| Research | `/research-orchestration` (if multi-topic) | — |
-| Debugging/Bugfix | `/debug` | `/check-build`, `/qa-product` |
-| Audit | `/accessibility-check` (if a11y), `/mobile-audit` (if responsive) | — |
-| PRD/Spec | `/grill-with-docs`, `/product-strategy-brainstorming` | — |
-| Testing | `superpowers:test-driven-development` | `/check-build` (quick mode) |
-| Creative/Brainstorming | `/grill-with-docs` | — |
-| Refactoring | `/simplify` | `/check-build` |
-| SEO work | `/programmatic-seo` | `/check-build` |
-| New component or page | `/thoven-designer`, `/building-components` | `/accessibility-check`, `/mobile-audit` |
-| Interface polish | `/interface-craft`, `/better-ui` | `/accessibility-check` |
-| One quality dimension | the matching `better-*` skill | `/check-build` |
-| Open, close, swap, page transition | `/transitions-dev` | `/check-build` |
-| Motion audit across a surface | `/improve-animations`, `/find-animation-opportunities` | — |
+Pick the skills the generated prompt invokes from [orchestrate's skill index](../../orchestrate/references/skill-index.md): its Use for column for the task, its Fires at column for the moment each one loads at. A request the index cannot place goes through `/orchestrate`.
 
 **Mapping Rules:**
 1. **Always check** — every prompt gets a skill scan, even Light tier
-2. **Pre-work skills** go at the top of the prompt ("Before implementing, invoke `/debug` to confirm root cause")
-3. **Post-work skills** go at the bottom ("After completing, run `/check-build` then `/qa-product`")
+2. **Pre-work skills** go at the top of the prompt ("Before implementing, invoke `/<skill>` to ...")
+3. **Post-work skills** go at the bottom ("After completing, run `/<skill>`")
 4. **Don't over-stack** — max 2 pre-work + 2 post-work skills per prompt. Pick the most relevant.
-5. **Conditional skills** — use "if" language when a skill only applies sometimes ("If this touches UI, run `/accessibility-check` after")
-6. **Skill chaining** — some skills naturally chain: `/debug` → implement fix → `/check-build` → `/qa-product` → `/publish`
-
-**Common Chains:**
-
-```
-Bug workflow:     /debug → [fix prompt] → /check-build → /qa-product → /publish
-Feature workflow: /grill-with-docs → /architect → /to-tickets → [implement prompt] → /check-build
-Audit workflow:   /[audit skill] → [fix prompt from findings] → /check-build
-Design workflow:  /thoven-designer → [implement prompt] → /accessibility-check → /mobile-audit → /check-build
-```
+5. **Conditional skills** — use "if" language when a skill only applies sometimes ("If this touches UI, run `/<skill>` after")
+6. **Skill chaining** — when the order matters, take the chain from the index's Chains table
 
 ### Phase 2e: Clarifying Questions
 
@@ -204,30 +169,6 @@ Never pad for length. Done when every checklist item is covered.
 1. Prompt in a code block (ready to copy)
 2. Brief note: "Used [framework]. Research found [X]."
 3. "Adjust anything, or is this ready?"
-
-### Phase 4: Save Decision
-
-| Condition | Action |
-|-----------|--------|
-| Heavy-tier prompt | Offer: "Save to history?" |
-| Medium-tier with 3+ research sources | Offer: "Save to history?" |
-| New category not in templates | Offer: "Create template from this?" |
-| Light-tier | Don't offer (unless user asks) |
-| User explicitly asks | Save regardless |
-
-Save history to: `.claude/skills/prompt-generator/history/YYYY-MM-DD-[task-summary].md`
-Save templates to: `.claude/skills/prompt-generator/templates/[type-name].md`
-
-History files include metadata frontmatter:
-```yaml
----
-type: implementation
-tier: heavy
-frameworks: [chain-of-thought, structured-constraints]
-domains: [frontend, security]
-date: 2026-03-10
----
-```
 
 ---
 
@@ -295,24 +236,4 @@ digraph enhance {
 
 **Creative/Brainstorming:** Divergent exploration boundaries, constraints, evaluation criteria, output format, number of variations.
 
-Full checklists with examples in each template file under `templates/`.
-
----
-
-## Directory Structure
-
-```
-.claude/skills/prompt-generator/
-  SKILL.md                              <- This file
-  references/
-    prompting-frameworks.md             <- Framework catalog with decision matrix
-  templates/
-    implementation.md                   <- Feature/bugfix/refactor prompts
-    architecture.md                     <- System design prompts
-    research.md                         <- Research/investigation prompts
-    audit.md                            <- Code/security/a11y audit prompts
-    prd-spec.md                         <- Product requirement docs
-    testing.md                          <- Test strategy/creation prompts
-  history/
-    YYYY-MM-DD-[task-summary].md        <- Saved reference prompts
-```
+Full checklists with examples in each template file under `references/frontend-templates/`.

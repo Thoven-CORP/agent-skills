@@ -10,7 +10,7 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
-| `/andres-mode` | Set the main session's working style | The start of every Thoven main session, and any session about Andres's own agent workflow. | A builder or subagent, which works from its brief and `worker.md`. | Session start, in main only. |
+| `/andres-mode` | Set the main session's working style | The start of every Thoven main session, and any session about Andres's own agent workflow. | A builder or subagent, which works from its brief and `~/.claude/skills/poteto-mode/worker.md`. | Session start, in main only. |
 | `/dispatch-work` | Hand a ticket to a builder and bring it back reviewed | Writing a builder's brief, answering its question, reviewing, merging and closing its work. | Writing the prompt text itself (`/prompt-generator`). |  |
 | `/orchestrate` | Name the skill or workflow a request needs | An ambiguous request, "which skill", or work no skill fits: a large migration, an ambitious multi-part change, work Andres reviews after stepping away ("figure it out"). | A request that names its skill, or a skill already running. |  |
 | `/prompt-generator` | Write or improve a prompt for an agent | Turning a task into a prompt with its skills, checklist and definition of done; improving a pasted prompt. | Handing the ticket to a builder (`/dispatch-work`). |  |
