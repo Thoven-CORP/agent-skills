@@ -106,8 +106,7 @@ reads the review and the builder's proofs, and then merges.
 Watch a PR unattended: `/babysit-pr`, with `pr-wait --until green`. A PR into `main` that is only
 behind needs nothing, since the queue tests it on the latest `main`; `/modernize` is for a DIRTY PR
 or a shared integration branch (its verdict only). Inherited work or a dead session: `/takeover`.
-Routing tables: each repo's
-`.claude/docs/SKILL_AND_AGENT_ROUTING.md` and `orchestrate`.
+The skill index: `orchestrate`, `references/skill-index.md`.
 
 ## What a PR runs, and before a feature merges into main
 

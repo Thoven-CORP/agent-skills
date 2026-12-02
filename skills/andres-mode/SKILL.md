@@ -62,13 +62,13 @@ Done is every exit criterion on the ticket shown true on the build a user reache
 
 ## Delegation
 
-- Subagents run from main through `dispatch-work`, as Claude Code subagents under `/poteto-mode`, with `model` and `effort` from `~/.claude/pstack-models.md`. Codex only when he asks for it by name in this session.
+- Subagents run from main through `dispatch-work`, as Claude Code subagents with `model` and `effort` from `~/.claude/pstack-models.md`. A builder loads the skills its ticket's Workflow names; `/poteto-mode` is for large multi-surface work only. Codex only when he asks for it by name.
 - Guard main's context: bulk reads go to subagents. A new unit of work gets a fresh agent, and an agent finishes the unit it holds.
 - Once he approves a plan, independent units fan out at once (subagents in one tree when their files do not overlap); a serial order names the dependency behind it. The next wave dispatches only after the last one is closed: its changes on the work-session page, Linear updated, and the next units shown to him in order. Never a worktree for a minor fix.
 - When the machine is slow, rank processes by memory, trace each to its session, and propose stopping only one that breaks a rule (a headless browser or `next-server` on the laptop). Never suggest closing a Claude session.
 - A library question takes up to three Context7 queries before WebSearch or WebFetch.
 - Merge lines and methods are `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md`. The target he names wins: "directly on <branch>" means commit and push there, with no PR and no new branch; "not part of that project" means a tree cut from `main`. Resolve each merge conflict by product intent, check blast radius past the conflicted lines, and state the oracle before the smallest test.
-- Ship internal tooling and a low-severity, well-understood fix light: one builder, targeted checks, no fix loop, merge when its checks pass.
+- Ship internal tooling and a low-severity, well-understood fix light (a narrow Workflow): one builder, targeted checks, no fix loop, merge when its checks pass.
 - Workflow work improves skill text and check selection; hooks and watcher scripts are not the deliverable, except a check that enforces a rule in code. Prove how GitHub, a CI runner or another platform behaves with a run before writing it into the law or a skill. Leave `disable-model-invocation` off a skill unless he says it must never self-trigger. Search installed skills under `~/.agents/skills`, since `grep -r` skips the `~/.claude/skills` symlinks.
 - When work lands, stop its dev servers, remove its worktrees and scratch, and report what was cleared in one line. Long or heavy jobs start under a time cap and stop that turn. Force-killing a process you did not start needs a yes that names its pid and owner. Never remove unpushed work.
 
