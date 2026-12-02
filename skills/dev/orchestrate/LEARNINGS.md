@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — Twelve workflow blocks and a second job
+
+> THV-2339 · 2026-12-02 · workflow-first briefs · applied · seen 1
+
+**What happened.** Nobody decided a ticket's workflow on purpose, so nobody could check it.
+**Why.** The workflow is classified once at ticket cut and written into the ticket (THV-2339).
+**What changed.** references/workflow-blocks.md holds twelve blocks; SKILL.md's second job classifies, matches blocks and writes the Workflow section; the schemas gain kind and workflow questions; `check-skill-routes.sh --workflow` gates the text.
+
+---
+
 ## 2026-12-02 — One skill index; the playbook-design method folded in
 
 > THV-2338 · 2026-12-02 · skill directory ruling · applied · seen 1

@@ -61,7 +61,6 @@ Date: [YYYY-MM-DD]
 ## Non-Functional Requirements
 - Response time: < 200ms
 - Rate limit: [if applicable]
-- COPPA: [if student-facing]
 
 ## Out of Scope
 - [What this does NOT include]
@@ -164,7 +163,6 @@ Parents and teachers have no visibility into student practice between lessons. T
 ## Non-Functional Requirements
 - Response time: < 200ms for list endpoint (paginated)
 - Rate limit: 60 requests/minute per student
-- COPPA: practice data is student PII — minimize, no sharing beyond parent+teacher
 
 ## Out of Scope
 - Practice reminders/notifications
@@ -176,3 +174,8 @@ Parents and teachers have no visibility into student practice between lessons. T
 - Students log 3+ sessions/week within 30 days of launch
 - Teachers view practice data before 50%+ of lessons
 ```
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

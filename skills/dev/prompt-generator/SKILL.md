@@ -1,18 +1,20 @@
 ---
 name: prompt-generator
-description: Use when creating or improving prompts for AI agents. Detects Rails backend vs Next.js frontend, then uses that nested engine and templates.
+description: Writes each Workflow step's why and done lines and one runnable Check per exit criterion at ticket cut, after orchestrate, and improves a pasted agent prompt. Use at ticket cut, or to improve a prompt.
 ---
 
-# Prompt Generator
+# Prompt generator
 
-1. Detect repo:
-   - Backend if `Gemfile` exists in cwd/parents, or `git remote get-url origin` contains `backend-remote`.
-   - Frontend if `package.json` exists and `app/` is Next App Router, or origin contains `frontend-remote`.
-   - Else ask once: backend or frontend?
-2. Read **only** the matching engine:
-   - Backend → `references/backend.md`
-   - Frontend → `references/frontend.md`
-3. Before generating, search that side's templates (and its references). Do not load the other side:
-   - Backend → `references/backend-templates/` and `references/backend/`
-   - Frontend → `references/frontend-templates/` and `references/frontend/`
-4. Follow that workflow exactly.
+A ticket's Workflow has two parts that need the ticket's own words: why each skill runs and when it is done, and the Checks. orchestrate has already written Class, Blocks, Principles, Steps and Moments. to-tickets calls this skill at cut, and dispatch-work copies the result into the brief.
+
+1. Read the ticket's Exit criteria and its Workflow. When it has no Workflow, run `/orchestrate` first. Done when you can name each step's skill and each exit criterion.
+2. Rewrite each step as "why …, done when …" after its skill, keeping the skill, the order and any plain-text step. The why says what that skill settles for this ticket. The done line is one condition a reader sees in the report. Done when every line names something of this ticket.
+3. Write the Checks, one per exit criterion, from its Measured line: the command or route, and the value it must return (with the old value when the criterion is a before and after). A check that stays green while the outcome is false is rewritten. For a number, `/benchmark-checklist` sets the claim, the baseline and a repeatable measure. Done when each exit criterion has one Check a builder runs once.
+4. Add repo facts from [references/repo-facts.md](references/repo-facts.md): the backend section for a Rails ticket (detect it by `Gemfile`, or an origin containing `backend-remote`), the frontend section for a Next.js one (`app/` router, or `frontend-remote`). A ticket across both repos reads both. Done when each pattern file and rule the ticket needs is named by path.
+5. Run `~/thoven/agent-skills/scripts/check-skill-routes.sh --workflow` on the section. Done when it exits 0.
+
+The type templates in `references/frontend-templates/` and `references/backend-templates/` show the shape of a ticket's sections, each with its Workflow and Check.
+
+## Improving a pasted prompt
+
+A pasted prompt is not a ticket. Check it against the universal items (goal, scope, success criteria that a command returns, context enough to avoid a guess, the skills it names), list the gaps, and redraft once the user picks. Keep the original voice and add only what is missing. The framework catalogs are `references/frontend/prompting-frameworks.md` and `references/backend/prompting-frameworks.md`.

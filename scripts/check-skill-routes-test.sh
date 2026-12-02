@@ -52,7 +52,8 @@ schemas="$SKILLS_REPO/evals/schemas" index_dir="$SKILLS_REPO/skills/dev/orchestr
 mkdir -p "$schemas" "$index_dir" "$HOME/.claude/skills/alpha" "$HOME/.claude/skills/beta"
 : >"$HOME/.claude/skills/alpha/SKILL.md"; : >"$HOME/.claude/skills/beta/SKILL.md"
 index="$index_dir/skill-index.md" fe="$schemas/orchestrate-frontend.json" be="$schemas/orchestrate-backend.json"
-schema() { jq -n --arg id "$1" '{id: $id, questions: {destination: {criteria: ($ARGS.positional | map({(.): "x"}) | add // {})}}}' --args "${@:2}"; }
+schema() { jq -n --arg id "$1" '{id: $id, questions: {destination: {criteria: ($ARGS.positional | map({(.): "x"}) | add // {})}, workflow: {criteria: {"blk-a": "x", "blk-b": "x", none: "x"}}}}' --args "${@:2}"; }
+blocks="$index_dir/workflow-blocks.md"; printf '### blk-a\n\n### blk-b\n' >"$blocks"
 
 printf '| `/alpha` |\n| `/beta` |\n' >"$index"
 schema orchestrate-frontend alpha beta >"$fe"; schema orchestrate-backend alpha >"$be"
@@ -67,6 +68,18 @@ check "fails a schema key with no index row" fails run "$fe" "$be"
 schema orchestrate-frontend alpha >"$fe"; schema orchestrate-backend alpha >"$be"
 check "fails an index row in no schema" fails run "$fe" "$be"
 check "names the index-only row" grep -q 'DRIFT index-only beta' <<<"$(run "$fe" "$be")"
+
+schema orchestrate-frontend alpha beta >"$fe"; schema orchestrate-backend alpha >"$be"
+check "workflow question keys are not read as skills" run "$fe" "$be"
+printf '### blk-a\n### blk-b\n### blk-c\n' >"$blocks"
+check "fails a block in no schema's workflow question" fails run "$fe" "$be"
+check "names the blocks-only block" grep -q 'DRIFT blocks-only block blk-c' <<<"$(run "$fe" "$be")"
+printf '### blk-a\n' >"$blocks"
+check "fails a workflow key with no block" fails run "$fe" "$be"
+: >"$blocks"
+check "refuses an empty blocks file" fails run "$fe" "$be"
+printf '### blk-a\n### blk-b\n' >"$blocks"
+check "passes when workflow keys match the blocks" run "$fe" "$be"
 
 # Workflow mode: a step names "/skill: why ..., done when ...". Fixture skills:
 # alpha is installed and invocable, beta is installed but blocked, gone is cut.

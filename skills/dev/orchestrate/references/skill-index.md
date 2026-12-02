@@ -3,7 +3,7 @@
 The one list of routed Thoven skills, grouped by where they sit in a feature's life. A skill not in this file is either kept for Andres to call by name or cut, and no route names it.
 
 - **Job** is what the skill does. **Use for** is when to reach for it. **Not for** names the sibling that owns the nearby job.
-- **Fires at** is the build moment a builder loads the skill at, without being asked. A builder reads this column at the start of a build and loads each skill at its moment; when the Skill tool refuses one, it reads that skill's `SKILL.md` in full.
+- **Fires at** is the build moment a skill joins a workflow. orchestrate reads this column when it builds a workflow and writes each moment into the ticket's Workflow; a builder loads only what its brief names, and reads a skill's `SKILL.md` in full when the Skill tool refuses it.
 - Every skill carries a leading slash, so `scripts/check-skill-routes.sh` can check it resolves and that `evals/schemas/orchestrate-*.json` lists the same skills.
 
 ## Run: the session, dispatch and records
@@ -11,10 +11,10 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
 | `/andres-mode` | Set the main session's working style | The start of every Thoven main session, and any session about Andres's own agent workflow. | A builder or subagent, which works from its brief and `~/.claude/skills/poteto-mode/worker.md`. | Session start, in main only. |
-| `/dispatch-work` | Hand a ticket to a builder and bring it back reviewed | Writing a builder's brief, answering its question, reviewing, merging and closing its work. | Writing the prompt text itself (`/prompt-generator`). |  |
+| `/dispatch-work` | Hand a ticket to a builder and bring it back reviewed | Writing a builder's brief, answering its question, reviewing, merging and closing its work. | Writing a step's why and done lines or a Check (`/prompt-generator`). |  |
 | `/orchestrate` | Name the skill or workflow a request needs | An ambiguous request, "which skill", or work no skill fits: a large migration, an ambitious multi-part change, work Andres reviews after stepping away ("figure it out"). | A request that names its skill, or a skill already running. |  |
-| `/prompt-generator` | Write or improve a prompt for an agent | Turning a task into a prompt with its skills, checklist and definition of done; improving a pasted prompt. | Handing the ticket to a builder (`/dispatch-work`). |  |
-| `/poteto-mode` | Run a large build through pstack playbooks and principles | A large or multi-surface feature, bug fix or refactor worked to a playbook. | Andres's main-session style (`/andres-mode`). |  |
+| `/prompt-generator` | Write a ticket's why, done and Check lines, or improve a prompt | Writing each Workflow step's why and done lines and the Checks at ticket cut; improving a pasted prompt. | Handing the ticket to a builder (`/dispatch-work`). |  |
+| `/poteto-mode` | Run a large build through pstack playbooks and principles | A large multi-surface feature, bug fix or refactor worked to a playbook, when the ticket's Workflow names it. | Andres's main-session style (`/andres-mode`). |  |
 | `/swarm` | Fan out parallel workers and return one report | Parallel coverage, races, gauntlets, exploration, checks split across workers or remote checkouts, "verify both repos". | Competing attempts at one artifact (`/arena`). |  |
 | `/workspace` | Keep a Linear Project's records current | A mid-session ruling, the end of a grill, Project docs, status or updates, where work stands, capturing or closing work. | Setting up a new Project (`/linear-project`). |  |
 | `/linear-project` | Set up or reshape a Linear Project | A new Project, or a change to a Project's brief, approach or sources of truth. | Day-to-day status and records (`/workspace`). |  |

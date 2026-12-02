@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — One writer of why, done and Checks
+
+> THV-2339 · 2026-12-02 · workflow-first briefs · applied · seen 1
+
+**What happened.** Two engines each classified the task, ran a research swarm, kept agent tables and capped skills at two before and two after, while orchestrate and the ticket already held the workflow.
+**Why.** A ticket's Workflow is written at cut: orchestrate picks the steps, and the ticket's own words are the only thing left to write (THV-2339).
+**What changed.** SKILL.md writes each step's why and done lines and one Check per exit criterion. frontend.md, backend.md and global-extra are deleted; repo-facts.md keeps the repo facts; every template gains Workflow and Check sections and the COPPA lines are gone.
+
+---
+
 ## 2026-12-02 — Skills come from orchestrate's index; dead paths gone
 
 > THV-2338 · 2026-12-02 · skill directory ruling · applied · seen 1

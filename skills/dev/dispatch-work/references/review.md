@@ -14,6 +14,9 @@ reruns only the checks whose files it touched. Wider suites run once, when the b
 "Check once; the first failure is a finding"). The first failure is a finding, never a rerun to
 green.
 
+The review cites the brief's CHECK lines beside the report's Checks row, value against value, and
+reads the Skills row for any Workflow skill left unloaded.
+
 **Done when:** every exit criterion has a verdict with its measurement at the head SHA.
 
 ## Every PR
@@ -39,7 +42,7 @@ deletion is not a product bug.
    | Minor | One line in the PR's report; no fix round |
 
 3. **The fix round.** Main makes each easy fix on the spot. What is left goes to one fresh
-   subagent with the fix-round brief ([brief.md](brief.md), "Fix round"), split by
+   subagent with the fix-round brief ([brief.md](brief.md), "Fix round": the Workflow narrowed to the blocks the items touch), split by
    cause into subagents whose files do not overlap. Its proof per item is the class-level check
    going green after failing on the old code. The ticket stays In Review.
 4. **After the round,** main reads the fix diff and its checks only; no second review. A fix too

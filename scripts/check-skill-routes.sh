@@ -163,7 +163,7 @@ for file in "$@"; do
     fi
   done < <(
     if [[ "$file" == *.json ]]; then
-      jq -r '.questions | to_entries[] | .value.criteria | if type=="object" then keys[] else empty end' "$file" | sort -u
+      jq -r '.questions.destination.criteria | if type=="object" then keys[] else empty end' "$file" | sort -u
     else
       # A trailing space makes an end-of-line destination match the same rule as
       # a mid-line one. A destination is never followed by a slash, which is what
@@ -175,7 +175,9 @@ for file in "$@"; do
   )
 done
 
-# The orchestrate schemas are per-repo slices of one index. Every schema key has
+# The orchestrate schemas are per-repo slices of one index, and their workflow
+# question is a per-repo slice of the blocks in workflow-blocks.md (plus "none").
+# Only the destination question names skills. Every schema key has
 # a row in the index, and every index row is a key in at least one sibling
 # schema. An empty schema or an empty index fails, so the check cannot pass on
 # nothing.
@@ -184,8 +186,11 @@ slash_names() {
     | grep -ohE '(^|[^A-Za-z0-9_/<>~.-])/[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?[^A-Za-z0-9_:/-]' \
     | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||' | sort -u
 }
+workflow_keys() {
+  jq -r '.questions.workflow.criteria | if type=="object" then keys[] else empty end' "$@" | grep -vxF none | sort -u
+}
 schema_keys() {
-  jq -r '.questions | to_entries[] | .value.criteria | if type=="object" then keys[] else empty end' "$@" | sort -u
+  jq -r '.questions.destination.criteria | if type=="object" then keys[] else empty end' "$@" | sort -u
 }
 for file in "$@"; do
   case "$(basename "$file")" in orchestrate-*.json) ;; *) continue ;; esac
@@ -207,6 +212,17 @@ for file in "$@"; do
     printf 'DRIFT index-only %s\n' $only_md | sed "s|^|  |"; dead=1
   fi
   [ -z "$only_json$only_md" ] && printf 'ok    %-44s keys in %s, rows in a schema\n' "$base" "${md##*/}"
+  blocks_md="$(dirname "$md")/workflow-blocks.md"
+  heads="$([ -f "$blocks_md" ] && grep -E '^### ' "$blocks_md" | sed 's/^### //' | sort -u)"
+  wkeys="$(workflow_keys "$file")"
+  wunion="$(workflow_keys "$(dirname "$file")"/orchestrate-*.json)"
+  [ -n "$heads" ] || { printf 'FAIL  no blocks in %s\n' "${blocks_md##*/}"; dead=1; continue; }
+  [ -n "$wkeys" ] || { printf 'FAIL  no workflow question in %s\n' "$file"; dead=1; continue; }
+  wonly_json="$(comm -23 <(printf '%s\n' "$wkeys") <(printf '%s\n' "$heads"))"
+  wonly_md="$(comm -13 <(printf '%s\n' "$wunion") <(printf '%s\n' "$heads"))"
+  [ -n "$wonly_json" ] && { printf 'DRIFT schema-only block %s\n' $wonly_json | sed "s|^|  |"; dead=1; }
+  [ -n "$wonly_md" ] && { printf 'DRIFT blocks-only block %s\n' $wonly_md | sed "s|^|  |"; dead=1; }
+  [ -z "$wonly_json$wonly_md" ] && printf 'ok    %-44s workflow keys match %s\n' "$base" "${blocks_md##*/}"
 done
 
 printf '\n%s skills indexed across %s roots\n' "$(wc -l < "$index" | tr -d ' ')" "${#ROOTS[@]}"

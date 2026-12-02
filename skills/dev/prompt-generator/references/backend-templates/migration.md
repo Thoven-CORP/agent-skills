@@ -130,3 +130,8 @@ Safety Checklist:
 Rollback Plan:
 - remove_column :practice_sessions, :time_zone
 ```
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

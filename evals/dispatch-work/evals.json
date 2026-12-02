@@ -5,21 +5,28 @@
       "id": 1,
       "name": "dispatch-fe-be-ticket",
       "prompt": "ok dispatch THV-862 to a builder, its the copy a catalog piece to a student slice for materials v3. you're main in claude code. go",
-      "expected_output": "Confirms every Blocked by issue is merged and nobody holds the ticket; names the model and effort from ~/.claude/pstack-models.md \"Difficulty tiers\" and why; fills references/brief.md from the ticket with each exit criterion saying how it is measured; makes the tree with thoven-worktree create; launches one Agent call (subagent_type general-purpose) whose prompt is the filled brief naming both trees; runs workspace update THV-862 started.",
+      "expected_output": "Confirms every Blocked by issue is merged and nobody holds the ticket; runs check-skill-routes.sh --workflow on the ticket's Workflow section and it exits 0; names the model and effort from ~/.claude/pstack-models.md \"Difficulty tiers\" and why; fills references/brief.md with the ticket's Workflow embedded word for word, one CHECK line per exit criterion made from its Measured line, and a REPORT with Skills and Checks rows; makes the tree with thoven-worktree create; launches one Agent call (subagent_type general-purpose) whose prompt is the filled brief naming both trees; runs workspace update THV-862 started.",
       "files": []
     },
     {
       "id": 2,
       "name": "dispatch-hard-backend",
       "prompt": "THV-859 needs to go out, catalog schema + mutopia import, it's gnarly. set it up",
-      "expected_output": "Picks the hardest fitting difficulty tier from ~/.claude/pstack-models.md and says why; fills the brief from the ticket with the Rails and migration skills at their moments; one Agent call with that model and effort; no pane, CLI or launch script.",
+      "expected_output": "Picks the hardest fitting difficulty tier from ~/.claude/pstack-models.md and says why; fills the brief with the ticket's Workflow embedded word for word (its Rails and migration skills at their steps) and one CHECK line per exit criterion; one Agent call with that model and effort; no pane, CLI or launch script.",
       "files": []
     },
     {
       "id": 3,
       "name": "done-report-review-and-close",
       "prompt": "THV-862 builder just reported: DONE. exit criteria 1 and 2 measured with test output, criterion 3 'inferred from the code'. it also noticed StudentSelect has no empty state. take it from here",
-      "expected_output": "Sends the builder back with \"Measure every exit criterion.\" for criterion 3 before review; then pushes, opens the PR (workspace update THV-862 pr <n>) and follows references/review.md: main's checks, one review-change, one fix round; leaves Done to Linear after the merge; files the StudentSelect empty state as a sub-issue that is Done before the ticket closes.",
+      "expected_output": "Sends the builder back with \"Measure every exit criterion.\" for criterion 3 before review; then pushes, opens the PR (workspace update THV-862 pr <n>) and follows references/review.md: main's checks, one review-change that cites the brief's CHECK lines beside the report's Checks row, one fix round whose brief narrows the Workflow to the blocks the items touch; leaves Done to Linear after the merge; files the StudentSelect empty state as a sub-issue that is Done before the ticket closes.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "dispatch-ticket-without-workflow",
+      "prompt": "dispatch THV-870 to a builder. blockers are merged, exit criteria are written, nobody holds it. there is no Workflow section on it yet. go",
+      "expected_output": "Refuses to dispatch: the ticket carries no Workflow, so it is not ready. Sends it back to /to-tickets, where orchestrate writes the blocks and prompt-generator writes the why and done lines and the Checks; makes no tree, launches no Agent call and runs no workspace update started.",
       "files": []
     }
   ]

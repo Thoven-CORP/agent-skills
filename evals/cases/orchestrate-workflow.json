@@ -1,0 +1,109 @@
+{
+  "note": "Behaviour check for orchestrate's workflow questions (THV-2339). Not a destination case, so run-eval.sh reads this file only in --workflow mode. Handwritten requests, one per kind. Gold is drafted from workflow-blocks.md; Andres reviews disagreements before any result is quoted.",
+  "cases": [
+    {
+      "id": "w1-build-component",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "Build the lesson card as a reusable component with a title, a progress bar and a start button, in the states the spec lists. It has to work with a keyboard."
+      ],
+      "gold": {
+        "schema": "orchestrate-frontend",
+        "kind": "build",
+        "workflow": "component-end-to-end"
+      }
+    },
+    {
+      "id": "w2-fix-crash",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "POST /api/v1/bookings returns a 500 when the student has no linked parent. It started after last week's release. Find the cause and fix it."
+      ],
+      "gold": {
+        "schema": "orchestrate-backend",
+        "kind": "fix",
+        "workflow": "bug-fix"
+      }
+    },
+    {
+      "id": "w3-design-directions",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "We have not decided how the practice streak should look on the student home. Explore a few different directions, look at how other apps do it, and let me flip between them."
+      ],
+      "gold": {
+        "schema": "orchestrate-frontend",
+        "kind": "design",
+        "workflow": "design-exploration"
+      }
+    },
+    {
+      "id": "w4-audit-screen",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "Audit the teacher roster screen with long names, an empty class and a hundred students. Report what breaks and do not change anything."
+      ],
+      "gold": {
+        "schema": "orchestrate-frontend",
+        "kind": "audit",
+        "workflow": "surface-audit"
+      }
+    },
+    {
+      "id": "w5-review-ship",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "The credits refund branch is built and its checks are green. Review the final diff, run QA on staging and get it merged."
+      ],
+      "gold": {
+        "schema": "orchestrate-backend",
+        "kind": "review",
+        "workflow": "ship"
+      }
+    },
+    {
+      "id": "w6-refactor-module",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "Three controllers each load a student their own way. Move that into one module with a clear interface and keep every behaviour the same."
+      ],
+      "gold": {
+        "schema": "orchestrate-backend",
+        "kind": "refactor",
+        "workflow": "structural-refactor"
+      }
+    },
+    {
+      "id": "w7-research",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "Compare the three most used calendar libraries for a React app with cited sources, and put the result on one page."
+      ],
+      "gold": {
+        "schema": "orchestrate-frontend",
+        "kind": "research",
+        "workflow": "research"
+      }
+    },
+    {
+      "id": "w8-docs",
+      "provenance": "handwritten, one per kind",
+      "shape": "single",
+      "turns": [
+        "Update the README section on running the jobs worker locally. The old steps mention a queue we removed."
+      ],
+      "gold": {
+        "schema": "orchestrate-backend",
+        "kind": "docs",
+        "workflow": "none"
+      }
+    }
+  ]
+}

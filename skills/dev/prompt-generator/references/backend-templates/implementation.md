@@ -55,11 +55,12 @@ Testing Requirements:
 - Factory traits for new states
 - Use sign_in(user) helper for authenticated specs
 
-Success Criteria:
-- [ ] All new specs pass
-- [ ] Full suite passes (bundle exec rspec)
-- [ ] No N+1 queries (check includes/joins)
-- [ ] Error responses match existing format
+Workflow:
+[The ticket's Workflow section, copied word for word]
+
+Check (one line per exit criterion, command or route and expected value):
+- [bundle exec rspec spec/requests/api/v1/<file>_spec.rb → N examples, 0 failures, with the body assertion named]
+- [the query count or the response key a spec reads, and the value it expects]
 ```
 
 ## Example: Add Booking Cancellation Endpoint
@@ -118,10 +119,11 @@ Testing Requirements:
 - Use :approved trait on booking factory for cancellable state
 - Stub Google Calendar and mailer calls
 
-Success Criteria:
-- [ ] Cancel endpoint returns 200 with updated booking
-- [ ] Credits refunded atomically within transaction
-- [ ] Teacher notification queued (not sent inline)
-- [ ] Full suite passes
-- [ ] No N+1 queries
+Workflow:
+[The ticket's Workflow section, copied word for word]
+
+Check:
+- Exit 1 (cancel returns the booking): `bundle exec rspec spec/requests/api/v1/parents/bookings_cancel_spec.rb` → 0 failures, the 200 body has `status: "cancelled"`
+- Exit 2 (credits refunded atomically): `bundle exec rspec spec/services/cancellation_service_spec.rb` → the rollback example passes and the balance is unchanged after a failed refund
+- Exit 3 (notification queued): the same request spec → the mailer job is enqueued and nothing is sent inline
 ```

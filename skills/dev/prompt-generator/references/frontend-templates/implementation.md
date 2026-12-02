@@ -13,12 +13,12 @@ frameworks: [structured-step-by-step, constraints]
 ## Quality Checklist
 - [ ] Clear goal statement
 - [ ] Scope boundaries (in/out)
-- [ ] Success criteria (testable)
+- [ ] Exit criteria, each with one runnable Check (command or route, expected value)
+- [ ] Workflow copied from the ticket, each step with why and done lines
 - [ ] Output format specified
 - [ ] Edge cases explicitly listed
-- [ ] Acceptance criteria with testable conditions
 - [ ] Pattern files to mimic (existing codebase examples)
-- [ ] Testing requirements (unit, integration, coverage threshold)
+- [ ] Testing requirements (the seam each test sits at)
 - [ ] Error handling expectations
 - [ ] Files/modules likely affected
 - [ ] Dependencies and ordering constraints
@@ -29,9 +29,11 @@ frameworks: [structured-step-by-step, constraints]
 3. **Technical Context** — Existing patterns, files to reference, architectural constraints
 4. **Requirements** — Numbered list of specific behaviors
 5. **Edge Cases** — Explicit list of boundary conditions to handle
-6. **Acceptance Criteria** — Testable conditions for "done"
-7. **Testing Requirements** — What tests to write, coverage expectations
-8. **Pattern Files** — 2-3 existing files to mimic style/structure from
+6. **Exit Criteria** — Outcomes a person sees, each with its Measured line
+7. **Workflow** — The ticket's Workflow section, word for word
+8. **Check** — One line per exit criterion: command or route, expected value
+9. **Testing Requirements** — What tests to write, and at which seam
+10. **Pattern Files** — 2-3 existing files to mimic style/structure from
 
 ## Framework
 **Structured step-by-step + constraints.** Implementation prompts benefit from explicit ordering and boundary conditions. Break the work into sequential steps with clear dependencies.
@@ -65,12 +67,16 @@ Implement booking cancellation flow allowing teachers to cancel upcoming session
 - Network failure during cancel: show retry option
 - Concurrent cancel (another user cancels same session): handle 404 gracefully
 
-### Acceptance Criteria
-- [ ] Cancel button visible only on future sessions
-- [ ] Confirmation modal shows correct session details
-- [ ] Credits refunded on successful cancellation
-- [ ] Error states handled with user feedback
-- [ ] All new code has test coverage >= 80%
+### Exit Criteria
+- A teacher cancels a future session and sees it leave the list, and the credits return to the balance. Measured: an e2e test that cancels and reads the list and the balance.
+- A failed cancel shows an error toast and keeps the session. Measured: a component test with the request failing.
+
+### Workflow
+The ticket's Workflow section, copied word for word.
+
+### Check
+- Exit 1: `pnpm exec playwright test e2e/cancel-session.spec.ts` → 1 passed, and the balance read after cancel is the old balance plus the session's credits
+- Exit 2: `pnpm exec vitest run components/booking/SessionCard.test.tsx` → the failing-request test passes and finds the session still listed
 
 ### Testing Requirements
 - Unit tests for cancellation logic

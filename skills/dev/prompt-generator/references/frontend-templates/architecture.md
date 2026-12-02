@@ -51,7 +51,6 @@ Design the data architecture for a student practice tracking system that records
 - Must support offline-first (students practice without internet)
 - PostgreSQL for relational data (existing infra)
 - Sub-200ms API response times for dashboard queries
-- COPPA compliant (students may be under 13)
 
 ### Evaluation Criteria
 1. Query performance for dashboard aggregations (weight: high)
@@ -75,3 +74,8 @@ Design the data architecture for a student practice tracking system that records
 3. API endpoint design for CRUD + aggregations
 4. Migration plan from current schema
 5. Offline sync strategy
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

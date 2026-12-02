@@ -4,6 +4,8 @@
 #   run-eval.sh              run both arms against the live classifier endpoint
 #   run-eval.sh --stub       run with a local stub standing in for the endpoint
 #   run-eval.sh --score-only re-score the last run without re-running any agent
+#   run-eval.sh --workflow   score the workflow questions (kind and block) against
+#                            the gold in evals/cases/orchestrate-workflow.json, live
 #
 # Each arm is a worktree with its own project .agents/skills, so the two skills
 # cannot see each other. Devin refuses a fresh worktree in print mode, so the run
@@ -18,6 +20,29 @@ cases="$repo/evals/cases/cases.json"
 out="$repo/evals/runs/$(date +%Y%m%d-%H%M%S)"
 stub_port=8741
 mode="${1:-}"
+
+if [ "$mode" = "--workflow" ]; then
+  wcases="$repo/evals/cases/orchestrate-workflow.json"
+  [ -n "${TYPESAFE_API_KEY:-}" ] || { echo "TYPESAFE_API_KEY is not set: the classifier would answer undecided" >&2; exit 1; }
+  n="$(jq '.cases | length' "$wcases")"
+  [ "$n" -gt 0 ] || { echo "no workflow cases" >&2; exit 1; }
+  passed=0
+  for i in $(seq 0 $((n - 1))); do
+    id="$(jq -r ".cases[$i].id" "$wcases")"
+    schema="$repo/evals/schemas/$(jq -r ".cases[$i].gold.schema" "$wcases").json"
+    record="$(jq -r ".cases[$i].turns | join(\"\n\n\")" "$wcases" | CLASSIFY_TIMEOUT="${CLASSIFY_TIMEOUT:-30}" "$repo/enforcement/bin/classify" "$schema")"
+    kind="$(jq -r '.answers.kind.value // "-"' <<<"$record")"
+    block="$(jq -r '.answers.workflow.value // "-"' <<<"$record")"
+    want_kind="$(jq -r ".cases[$i].gold.kind" "$wcases")"
+    want_block="$(jq -r ".cases[$i].gold.workflow" "$wcases")"
+    verdict=FAIL
+    if [ "$kind" = "$want_kind" ] && [ "$block" = "$want_block" ]; then verdict=ok; passed=$((passed + 1)); fi
+    printf '%-4s %-24s kind %s (want %s)  block %s (want %s)\n' "$verdict" "$id" "$kind" "$want_kind" "$block" "$want_block"
+  done
+  echo "workflow: $passed of $n"
+  [ "$passed" -eq "$n" ]
+  exit $?
+fi
 
 if [ "$mode" = "--score-only" ]; then
   out=""

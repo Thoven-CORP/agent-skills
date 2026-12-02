@@ -39,7 +39,6 @@ Generate 5 distinct approaches for gamifying student practice sessions in a musi
 
 ### Constraints
 - Must work for ages 8-18 (wide age range)
-- No real-money transactions (COPPA compliance)
 - Must integrate with existing XP/level system
 - Should encourage daily practice, not marathon sessions
 
@@ -61,3 +60,8 @@ For each of the 5 approaches:
 3. Pros and cons
 4. Implementation estimate (days)
 5. Similar feature in another app (reference point)
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

@@ -16,7 +16,6 @@ Constraints:
 - All tables use UUIDs (id: :uuid)
 - Soft deletes via archived_at where applicable
 - Sub-200ms API response time target
-- COPPA compliant for student-facing features
 - Dual auth system (Users vs Students — never cross)
 - Must work with existing JSONAPI::Serializer pattern
 
@@ -57,7 +56,6 @@ Context:
 
 Constraints:
 - All tables use UUIDs
-- COPPA compliant — practice data is student PII, minimize collection
 - Must support offline-first (frontend posts batch data)
 - Sub-200ms for practice summary endpoints
 - Soft deletes on practice sessions (archived_at)
@@ -90,3 +88,8 @@ Output Expected:
 - Caching: Redis keys, TTL, invalidation triggers
 - Testing: model specs, service specs, request specs with time-travel for date ranges
 ```
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

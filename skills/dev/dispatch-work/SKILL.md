@@ -20,32 +20,37 @@ the ticket. The thread is the build's one log (THV-2217): no brief, state, repor
 - Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
 - Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-22)
 - Put a batch of findings Andres reports through [review.md](references/review.md) "Handling findings", grouped by cause, before any fix dispatches. A cause that is a module's shape gets an architecture pass over that flow first. (LEARNINGS 2026-11-30)
-- Send every follow-up and fix unit through [brief.md](references/brief.md), pointed at the ticket's exit criteria. (LEARNINGS 2026-11-30)
+- Send every follow-up and fix unit through [brief.md](references/brief.md), pointed at the ticket's exit criteria and the blocks they touch. (LEARNINGS 2026-11-30)
 
 ## 1. Ready, then pick the model
 
 A ticket is ready when every `Blocked by` issue has merged into `main` (Linear plus
-`git log origin/main`) and no session holds it (its status). A blocked ticket goes back to Andres
-with the blocker named.
+`git log origin/main`), no session holds it (its status), and it carries a Workflow that passes the
+route gate: copy the Workflow section to a scratchpad file and run
+`~/thoven/agent-skills/scripts/check-skill-routes.sh --workflow <file>`. A blocked ticket goes back to
+Andres with the blocker named. A ticket with no Workflow, or one the gate refuses, goes back to
+`/to-tickets`, where `orchestrate` and `prompt-generator` write it.
 
 Pick the subagent's `model` and `effort` from `~/.claude/pstack-models.md`, "Difficulty tiers".
 
-**Done when:** the blockers are merged, nobody holds the ticket, and you can name the model, the
-effort and why.
+**Done when:** the blockers are merged, nobody holds the ticket, the gate exits 0 on its Workflow, and
+you can name the model, the effort and why.
 
 ## 2. Ticket, then brief
 
-The ticket is the builder's spec: Outcome, What to build, Build from, Exit criteria and Leave alone,
-as the workspace Build ticket template lays them out. Its exit criteria are the eval
+The brief is the ticket plus its Workflow, copied verbatim. The ticket holds Outcome, What to build,
+Build from, Exit criteria, Workflow and Leave alone, as the workspace Build ticket template lays them out. Its exit criteria are the eval
 ([WORKFLOW.md](../workspace/references/WORKFLOW.md), "Exit criteria"): what done is and how it is
 measured, never a list of steps.
 
 1. Read the ticket, the spec rules and architecture units it links, and the Project's latest
    Update. A ruling the spec lacks goes in with `workspace` `update THV-n grill`.
-2. Fill [references/brief.md](references/brief.md) and post it as the root of the build's thread.
+2. Fill [references/brief.md](references/brief.md) from the ticket and its Workflow, and post it as the
+   root of the build's thread.
 
-**Done when:** every ticket section is filled, each exit criterion says how it is measured, and the
-brief has no `<<…>>` slot left. A section you cannot fill means the ticket is not ready.
+**Done when:** every ticket section is filled, each exit criterion says how it is measured, the
+brief holds the Workflow word for word with one Check per exit criterion, and it has no `<<…>>`
+slot left. A section you cannot fill means the ticket is not ready.
 
 ## 3. Launch
 

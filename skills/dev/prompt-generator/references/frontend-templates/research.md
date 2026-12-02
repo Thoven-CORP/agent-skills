@@ -61,3 +61,8 @@ Followed by 1-paragraph recommendation with justification.
 3. Quality of similarity search for educational content
 4. Managed vs self-hosted options
 5. Community support and documentation quality
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

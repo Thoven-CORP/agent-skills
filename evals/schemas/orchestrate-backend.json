@@ -9,8 +9,8 @@
         "andres-mode": "The start of every Thoven main session, and any session about Andres's own agent workflow.",
         "dispatch-work": "Writing a builder's brief, answering its question, reviewing, merging and closing its work.",
         "orchestrate": "An ambiguous request, \"which skill\", or work no skill fits: a large migration, an ambitious multi-part change, work Andres reviews after stepping away (\"figure it out\").",
-        "prompt-generator": "Turning a task into a prompt with its skills, checklist and definition of done; improving a pasted prompt.",
-        "poteto-mode": "A large or multi-surface feature, bug fix or refactor worked to a playbook.",
+        "prompt-generator": "Writing each Workflow step's why and done lines and the Checks at ticket cut; improving a pasted prompt.",
+        "poteto-mode": "A large multi-surface feature, bug fix or refactor worked to a playbook, when the ticket's Workflow names it.",
         "swarm": "Parallel coverage, races, gauntlets, exploration, checks split across workers or remote checkouts, \"verify both repos\".",
         "workspace": "A mid-session ruling, the end of a grill, Project docs, status or updates, where work stands, capturing or closing work.",
         "linear-project": "A new Project, or a change to a Project's brief, approach or sources of truth.",
@@ -58,6 +58,34 @@
         "unslop": "Any prose: replies, docs, PR text, briefs.",
         "technical-writing": "Docs, RFCs, readmes, PR descriptions, commit messages.",
         "visual-artifacts": "Walkthroughs, explainers, architecture and flow pages, decisions, workbooks, dashboards."
+      }
+    },
+    "kind": {
+      "type": "choice",
+      "instructions": "Name the kind of work this ticket or request is. Pick the one verb that describes what the work does.",
+      "criteria": {
+        "build": "Add or change a feature, screen, component or endpoint that works as specified.",
+        "fix": "Something is broken, throwing, failing or slow and should work.",
+        "design": "Choose or explore how something should look or work before it is built.",
+        "audit": "Look over a built surface or code for problems without changing it.",
+        "review": "Judge a finished diff or PR before it merges.",
+        "refactor": "Change the structure of code and keep its behaviour.",
+        "research": "Answer a question with sources, or compare options.",
+        "docs": "Write or edit documentation, a skill or an instruction file."
+      }
+    },
+    "workflow": {
+      "type": "choice",
+      "instructions": "Name the one workflow block whose When line holds for this ticket or request. When two blocks hold, name the one the work mostly is. When none holds, answer none.",
+      "criteria": {
+        "bug-fix": "Something is broken, throwing, failing or slow, and the fix needs a cause, a test and a check.",
+        "stateful-flow": "A flow with a status write, or two or more flags that move together.",
+        "structural-refactor": "Restructure a module or its seams across several files and keep its behaviour.",
+        "risky-change": "A change to a shared model, money, auth, student data or a migration, where the blast radius matters.",
+        "path-choice": "Choose between competing approaches when the winner can be measured by a number.",
+        "research": "Answer a question with cited sources, or compare options, and report it on a page.",
+        "ship": "Check, review, QA, deploy and watch a finished change to its merge.",
+        "none": "No block above holds. Compose the steps from the skill index."
       }
     }
   }

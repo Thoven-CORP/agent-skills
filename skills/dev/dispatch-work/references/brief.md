@@ -1,12 +1,11 @@
 # The brief
 
-The ticket is the spec; the brief says only where the builder works and how it reports. Main posts
+The brief is the ticket plus its Workflow, copied verbatim; it adds where the builder works and how it reports. Main posts
 the filled brief as the root of the build's thread on the team board (THV-2217), and the thread is
 the build's one log: brief, claims, check results, questions, evidence and REPORT. No brief, state,
 report or evidence file is written anywhere.
 
-Fill each `<<…>>` slot on one line, writing `none` where nothing applies. `<<playbook>>` is the
-poteto-mode playbook for the work: `feature`, `bug-fix` or `refactoring`. Posts leave our
+Fill each `<<…>>` slot on one line, writing `none` where nothing applies. Posts leave our
 machines, so the brief holds no user data: no names, emails or IDs from production, only seeded
 fixtures.
 
@@ -23,7 +22,7 @@ The `--file` is a scratch file under the session's scratchpad, deleted once post
 ## The brief
 
 ```text
-Load poteto-mode with the Skill tool, playbook <<playbook>>, for THV-<<id>> "<<ticket title>>".
+THV-<<id>> "<<ticket title>>", workflow <<the ticket's Blocks line>>.
 
 TICKET    Read THV-<<id>> in Linear now, and again whenever main says it changed. Build its What to
           build from its Build from links, to its Outcome; leave its Leave alone as it is. Its Exit
@@ -34,6 +33,13 @@ WHERE     Repo <<absolute path>>, branch <<branch>>, base <<sha>>.
 KNOWN     <<commits and interfaces from earlier tickets this one builds on, by SHA and path, or none>>
 RESUME    <<the fix-round line, or none>>
 STANDING  Read ~/.agents/skills/dispatch-work/references/standing.md now and follow it.
+
+WORKFLOW  Load each skill below with the Skill tool at its step, and meet its done line.
+<<the ticket's Workflow section, copied word for word>>
+
+CHECK     One line per exit criterion, from the Workflow's Checks: the command or route and the value
+          it must return. Measure each once, at the head SHA.
+<<each Check line, copied from the Workflow>>
 
 LOG       This thread is your log. Reply in it as you go (standing.md, "The thread"): a claim per
           commit, each check with command, host, result line and SHA, each question, and evidence
@@ -48,8 +54,10 @@ REPORT    The last reply in this thread, --label kind=report, once the whole dis
   Status    DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED, then THV-<<id>> and one line
   Eval      one row per exit criterion: met or not, with its measurement (command, host and
             result line, or file:line; a capture only when the criterion names one, attached)
-  Checks    each command standing.md names, with its result line and the SHA it ran at, or the
-            id of the check reply that holds it
+  Skills    one row per Workflow skill: loaded or not, and whether its done line held
+  Checks    each CHECK line with the value measured at the head SHA, then each command
+            standing.md names, with its result line and the SHA it ran at, or the id of the
+            check reply that holds it
   Commits   SHAs and git diff --stat against base
   Rulings   what you decided that the ticket did not, and why
   Noticed   one line per problem outside this ticket, with file:line
@@ -68,6 +76,7 @@ vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }; vb rea
 
 ## Fix round
 
-A fresh builder gets a new thread whose brief is the same, with RESUME:
+A fresh builder gets a new thread whose brief is the same, with the WORKFLOW narrowed to the blocks the
+items touch and the CHECK lines to the items, and with RESUME:
 `Fix round. Base <<sha>>. Earlier thread <<message id>>. Items: <<each root cause, its locations, and the class-level check that fails on the old code>>.`
 Each item is an exit criterion for the round, measured by its check going green.

@@ -41,7 +41,10 @@ it does not say.
   - A post is not a ruling. A ruling lives in Linear, and a product call goes to main.
 - Whether a user-facing change is walked as its users, and which journeys, is `qa-product`
   ("Pick the run", [SKILL.md](../../qa-product/SKILL.md)).
-- Skills: [skills.md](skills.md) names the moment each Thoven skill fires. Load each one there.
+- Skills: load each skill the brief names, at its step, with the Skill tool; when it refuses, read that
+  skill's `SKILL.md` in full. Load another only when the work hits a moment the brief missed, and
+  say so in the thread. Before reading Sentry, prod SQL, Mixpanel or SendGrid, read
+  `~/.agents/skills/debug/references/vendor-access.md` for the org, project and tool to use.
 - Browser driving and screenshots go to a Sonnet subagent with a narrow brief that returns paths
   and a verdict; you judge the shots. Send Escape in-page (dispatchEvent of a keydown), never with
   `agent-browser press Escape`, which pins the renderer.

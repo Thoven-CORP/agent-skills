@@ -116,3 +116,8 @@ Context:
 - See .claude/docs/COMMON_ERRORS.md for auth-related known bugs
 - Rack::Attack configured for rate limiting (config/initializers/rack_attack.rb)
 ```
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

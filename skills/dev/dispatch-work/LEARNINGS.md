@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — The brief copies the ticket's Workflow
+
+> THV-2339 · 2026-12-02 · workflow-first briefs · applied · seen 1
+
+**What happened.** Every brief opened with "load poteto-mode, playbook X" and told the builder to scan the skill index, so builders picked their own skills and nobody could check which ran.
+**Why.** Andres ruled that the workflow is decided once, when a ticket is cut, and written into the ticket (THV-2339).
+**What changed.** Step 1 Ready needs a Workflow that passes `check-skill-routes.sh --workflow`. brief.md drops the playbook slot, embeds the Workflow word for word, then CHECK, then REPORT with Skills and Checks rows. skills.md is gone; standing.md says to load each skill the brief names at its step. review.md cites the CHECK lines and the fix round narrows the Workflow.
+
+---
+
 ## 2026-11-30 — rulings reach the spec and Andres in plain words
 
 > reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23

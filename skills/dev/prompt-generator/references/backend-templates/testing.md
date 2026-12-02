@@ -120,3 +120,8 @@ Test Scenarios:
 - booking.can_be_cancelled? returns true for pending/approved, false for others
 - booking.cancel! transitions status correctly
 ```
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.

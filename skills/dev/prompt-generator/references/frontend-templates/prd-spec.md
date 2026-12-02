@@ -62,3 +62,8 @@ Teachers have no visibility into their remaining class credits after purchasing 
 - Credit data comes from `GET /api/v1/teachers/credit_balance` (existing endpoint)
 - Must work with both Parent/Teacher auth system
 - Dashboard already has a complex layout — credit display must fit without redesign
+
+## Workflow and Check
+
+- **Workflow:** the ticket's Workflow section, copied word for word.
+- **Check:** one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Example: `<command or route>` → `<expected value>`.
