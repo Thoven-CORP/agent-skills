@@ -26,7 +26,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
 4. **Read each row** before you propose it. The table is mechanical; the write is your call from the ticket, its parent and its PRs:
    - Follow-up or Tech debt with no yes: fold into its parent as a sub-issue, fix it now, or close it with one evidence line. The script names a parent when the ticket has one or its description names an open ticket.
    - Merged or Done with nothing merged: find where it shipped and write that evidence line, or reopen it to Todo.
-   - Open ticket whose PR merged: a PR that carried only part of the ticket keeps it open, and the next PR says `Part of THV-n`.
+   - Open ticket whose PR merged: a PR that carried only part of the ticket keeps it open, and the next PR links it as WORKFLOW.md §7 says.
    - A row that closes a ticket checks that the ruling it carried is in the Spec and the Log (`$workspace`, Ruling); a missing ruling joins the table.
 
    Done when every row has one concrete write and its evidence.

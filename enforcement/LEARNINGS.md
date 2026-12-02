@@ -5,6 +5,26 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — every PR body carries a picture and its evidence
+
+> reflect · 2026-12-02 · 26f69803 · skill-gap · applied · seen 1
+
+**What happened.** #848 and #650 merged with no evidence in their bodies. Andres reviews from the Linear ticket with Diffs and Guided Reviews on, so the body is what he sees.
+**Why.** No skill wrote PR bodies.
+**What changed.** `rules/branches-and-prs.md` gains "PR body": the `mattpocock-skills:pr` template (Summary picture, before and after Evidence uploaded so it renders, Merge Danger) plus the ticket link line, with the law's Lexicon for its GLOSSARY. dispatch-work §5 points at it. Also: Linear's GitHub integration is connected, so an agent-skills commit that finishes a ticket writes `Fixes THV-x` and is read back after the push.
+
+---
+
+## 2026-12-02 — babysit-pr reopens only a ticket with none of its own work merged
+
+> reflect · 2026-12-02 · 4530f269 · correction · applied · seen 1
+
+**What happened.** Session 4530f269 put a merged parent back to In Review three times after its PR merged.
+**Why.** The override's "After the merge" step 2 reopened each closed ticket "whose work is not on its target branch", which a parent with one unmeasured criterion seemed to match.
+**What changed.** `skill-overrides/babysit-pr.SKILL.md` step 2: reopen only a ticket none of whose own work merged, never the ticket whose PR just merged. WORKFLOW.md defines Done as the work in `main` (workspace LEARNINGS).
+
+---
+
 ## 2026-11-30 — the law drops quoted rulings; poteto-mode proceeds only on a work ask
 
 > reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23

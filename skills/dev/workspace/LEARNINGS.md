@@ -5,6 +5,56 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 ---
 
+## 2026-12-02 — status replies are a picture; the snapshot is working data
+
+> reflect · 2026-12-02 · 26f69803 · correction · applied · seen 3
+
+**What happened.** In b7e860dd, 26f69803 and ef25dd82 an orient reply printed the whole snapshot (hashes, the full ledger with Done and Canceled, VERIFIED and ADVISORY codes, the completion claim) and closed on a Touched/Unchanged line, and Andres said he was confused after each one.
+**Why.** Recipe step 5 said "print the snapshot unchanged", and Completion ended every reply with the surfaces line.
+**What changed.** Step 5: the snapshot is working data; the reply follows `andres-mode`'s eight-line status pitfall, one ASCII flow per parent in product words ending in its status, then what waits on him, with ids only where he acts. The full ledger prints when he asks. Completion moves the surfaces line into the write's Linear comment or Update. Evals 01 and 02 match.
+
+---
+
+## 2026-12-02 — an empty ledger for a live Project is UNKNOWN
+
+> reflect · 2026-12-02 · 1c87b338 · skill-gap · applied · seen 1
+
+**What happened.** Session 1c87b338 met an empty ticket ledger for a Project that had open issues, and nothing in the Recipe said what that meant.
+**Why.** Step 4 named a failed fetch `UNKNOWN` but said nothing about a fetch that returned nothing.
+**What changed.** Recipe step 4: an empty ledger for a Project with open issues is `UNKNOWN`, said in the reply.
+
+---
+
+## 2026-12-02 — Done means the work is in main
+
+> reflect · 2026-12-02 · 4530f269 · correction · applied · seen 1
+
+**What happened.** Session 4530f269 put a merged parent back to In Review three times, reading WORKFLOW's second definition of Done (every criterion measured) over "in `main`".
+**Why.** WORKFLOW.md gave Done two meanings: the status (in `main`) and "every criterion measured true". babysit-pr's step 2 reopened any closed ticket "whose work is not on its target branch", which read as the parent itself.
+**What changed.** WORKFLOW.md, Exit criteria: a ticket whose work is all in `main` is Done; an unmeasured criterion becomes a sub-issue, never a held status. The Checks line no longer calls the criteria Done's definition. The babysit-pr override reopens only a ticket none of whose own work merged (enforcement LEARNINGS).
+
+---
+
+## 2026-12-02 — every PR links its ticket by id; Part of only before later PRs exist
+
+> reflect · 2026-12-02 · 26f69803 · broken-rule · applied · seen 1
+
+**What happened.** #860 was a ticket's only PR and still kept the id out of its branch and title and wrote "Part of", so its merge closed nothing.
+**Why.** WORKFLOW.md §7 told every multi-PR ticket to write "Part of", and §4 still doubted that Linear waits for the last linked PR ("not yet seen on a Thoven ticket").
+**What changed.** §7: link every PR by id in its branch or title, and Linear moves the ticket when the last linked PR merges. Only a PR opened before the later PRs exist writes "Part of", and the last PR carries `Closes THV-x`. §4 drops the doubt. §7 needs a re-paste into Linear Settings > Agents > Additional guidance.
+
+---
+
+## 2026-12-02 — merged reads every ticket back and corrects a missed status
+
+> reflect · 2026-12-02 · 26f69803 · broken-rule · applied · seen 2
+
+**What happened.** The 2026-12-02 sweep and session 26f69803 found tickets whose PR had merged still reading below Merged or Done.
+**Why.** The `merged` row said Linear sets Merged or Done and only read it back, and WORKFLOW.md said "an agent sets only In Progress", so no one moved a ticket Linear missed.
+**What changed.** `merged <n>` reads back every ticket the PR names (title, branch, body, attachment) and moves any below Merged or Done with `set-status.js` in the same turn, after the parent auto-close Gotcha. WORKFLOW.md: an agent sets In Progress when it claims and corrects a status Linear missed after a merge. An agent-skills commit that finishes a ticket writes `Fixes THV-x` (`branches-and-prs.md`), and the same read-back catches a miss.
+
+---
+
 ## 2026-11-30 — the Log paraphrases; rules are plain words with his dated yes
 
 > reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23

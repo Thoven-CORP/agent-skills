@@ -77,7 +77,7 @@ Done is in `main`, where a user can reach the work. `Ready` ("come look") is now
 
 Claim is `In Progress`. A `Writes to:` line names the Linear record or deliberately selected technical artifact. It does not pick a second lane.
 
-**Linear moves a ticket with its pull request; an agent sets only `In Progress`, when it claims.**
+**Linear moves a ticket with its pull request; an agent sets `In Progress` when it claims, and corrects a status Linear missed after a merge** (workspace, `merged`).
 A draft PR sets In Progress. An opened PR, a review request and ready-to-merge set In Review. A
 merge into a Project's integration branch sets Merged, into `main` Done. This is the main team
 (`THV`); Deployment and Lab keep their own rules. A ticket with no PR (a document, research) moves
@@ -170,10 +170,10 @@ demoable alone. Split an issue by repo and both suites can pass while the produc
   Done
 ```
 
-The id in the branch name or PR title links the PR to its ticket. `THV-42` in a commit is a git
-reference and moves nothing. A closing word (`Fixes`, `Closes`) belongs only in the landing PR's
-description (`branches-and-prs.md`, "Landing line"), because Linear moves only the tickets that PR
-names.
+The id in the branch name or PR title links the PR to its ticket. `THV-42` in a product-repo commit
+is a git reference and moves nothing. A closing word (`Fixes`, `Closes`) goes only where §7 or
+`branches-and-prs.md` ("Landing line", the agent-skills commit) names it, because Linear moves only
+the tickets a PR or commit names.
 
 **Auto-close stays on** (Andres's pick, against main's recommendation, 2026-11-12): closing the last
 child closes the parent, and closing a parent closes its remaining children. Read the children
@@ -190,11 +190,11 @@ A vertical issue touches both repos, so it gets **the same branch name in each**
 frontend    teacher/thv-42
 backend     teacher/thv-42
 
-"THV-42"  in both commits. No closing word outside the landing PR.
+"THV-42"  in both commits. No closing word in a commit.
 ```
 
-Both PRs link the issue by its id. Linear's documentation says a ticket waits until every linked PR
-has merged (not yet seen on a Thoven ticket), so read the status after the second merge. Merge the backend first so the frontend never ships against a contract that
+Both PRs link the issue by its id, and Linear moves the ticket when the last linked PR merges; read
+the status after the second merge (workspace, `merged`). Merge the backend first so the frontend never ships against a contract that
 is not live yet.
 
 ### The ticket
@@ -232,7 +232,7 @@ Checks
 ```
 
 - **Class** answers the four questions (kind, surface, size, decision). **Steps** name each skill with its leading slash; the principles do not, because a slash names a skill the builder loads.
-- **Checks** hold one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Done has one definition, the exit criteria, and a Check is how it is read.
+- **Checks** hold one line per exit criterion, made from its Measured line: a command or route, and the value it must return. A Check is how its criterion is read.
 - `scripts/check-skill-routes.sh --workflow` passes on the section before the ticket is ready: every skill it names exists, is not retired and is model-invocable.
 
 ### Exit criteria
@@ -264,9 +264,10 @@ right.
 - **Main and Andres edit criteria,** when the Spec line one serves changes. The builder never
   edits them; a builder who thinks one is wrong asks main. A narrower build is fixed in the build,
   never in the criterion.
-- **Done is every criterion measured true** at the head SHA, in the builder's `kind=report` reply. For a
-  visual or user-facing change, read the capture attached to its check reply (law, "User-facing
-  work is checked as a user") before moving it to Done. Keep the branch and worktree until every criterion is met.
+- **A ticket whose work is all in `main` is Done; an unmeasured criterion becomes a sub-issue, never
+  a held status.** Each criterion is measured at the head SHA in the builder's `kind=report` reply.
+  For a visual or user-facing change, read the capture attached to its check reply (law,
+  "User-facing work is checked as a user") before it merges. Keep the branch and worktree until every criterion is met.
 
 A screen with a design (ids are illustrative):
 
@@ -467,8 +468,8 @@ BRANCHES AND PULL REQUESTS
   `thoven-worktree create <fe|be> <area> <id>` gives `<area>/thv-<id>`, the same name in both repos.
 - Open a PR, append the ticket's remaining known work to it, and arm auto-merge once its PR review passes, backend first, with no go from Andres, UI included (2026-11-05). The merge method follows the PR's role (`branches-and-prs.md`); name source, target and method in the report line.
 - Put `THV-<id>` in the commit message with no closing word. Linear moves the ticket with its PR: In Review when the PR opens, Merged when it lands in an integration branch, Done in `main`. The PR that lands an integration branch in `main` lists every ticket it carries as `Closes THV-<id>` (`branches-and-prs.md`, "Landing line").
-- A ticket that takes more than one PR: an id in the branch name or PR title links that PR as closing, so its first merge moves the ticket to Merged or Done. Keep the id out of both and write `Part of THV-<id>` in the PR body, which links without closing. (2026-10-25: the test-cadence ticket closed on its first of five PRs.)
-- After the merge, read the status back (Linear set it) and run `dispatch-work`'s close step: its tree removed, its merged branches gone. UI merges on green `CI` too; Andres reviews it on staging.
+- Link every PR by its id in the branch name or PR title; Linear moves the ticket when the last linked PR merges. Only a PR opened before the ticket's later PRs exist keeps the id out of both and writes `Part of THV-<id>` in its body, which links without closing, and the last PR carries `Closes THV-<id>`. (2026-10-25: the test-cadence ticket closed on its first of five PRs; #860 was a ticket's only PR and still used `Part of`.)
+- After the merge, run workspace `update THV-<id> merged <n>`, which reads every ticket back and corrects one Linear missed, then `dispatch-work`'s close step: its tree removed, its merged branches gone. UI merges on green `CI` too; Andres reviews it on staging.
 - Watch a PR unattended with `/babysit-pr`, then for a PR into `main` with `enforcement/bin/pr-queue-wait <owner/repo> <n>` (`branches-and-prs.md`).
 - A PR or branch behind `main`: `/modernize` gives MODERNIZE, REWORK or CLOSE before any rebase. On a shared integration branch take the verdict only; the catch-up stays a merge commit.
 - Another person's or agent's PR, branch or dead session: `/takeover` re-proves it and keeps their credit.

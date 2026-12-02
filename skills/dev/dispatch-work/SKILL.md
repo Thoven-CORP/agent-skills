@@ -85,7 +85,7 @@ A correction is an edit to the ticket line in Linear, then one message to a runn
 
 ## 5. Review
 
-Push, open the PR (`workspace` `update THV-x pr <n>`), then follow
+Push, open the PR with its body written as `branches-and-prs.md` "PR body" says (`workspace` `update THV-x pr <n>`), then follow
 [references/review.md](references/review.md): main's checks, one `review-change`, one fix round.
 Watch CI and the merge queue with `/babysit-pr`.
 

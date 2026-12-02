@@ -5,6 +5,16 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-02 — the PR body follows branches-and-prs "PR body"
+
+> reflect · 2026-12-02 · 26f69803 · skill-gap · applied · seen 1
+
+**What happened.** #848 and #650 merged with no evidence in their bodies, and Andres reviews from the Linear ticket's guided review, which shows the body.
+**Why.** Step 5 said "open the PR" and nothing about its body.
+**What changed.** Step 5 points at `branches-and-prs.md` "PR body", the one home for the template.
+
+---
+
 ## 2026-12-02 — The brief copies the ticket's Workflow
 
 > THV-2339 · 2026-12-02 · workflow-first briefs · applied · seen 1

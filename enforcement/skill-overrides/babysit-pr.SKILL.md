@@ -134,8 +134,9 @@ On a Thoven repo, once the PR merges (`pr-wait` or `pr-queue-wait` exits 0), clo
 same turn:
 
 1. `workspace` `update THV-x merged <n>` for each ticket the PR carries.
-2. A merge also closes the sub-issues and unbuilt parents above a merged ticket. Reopen each one
-   whose work is not on its target branch, back to the status it had.
+2. A merge also closes the sub-issues and unbuilt parents above a merged ticket. Reopen only a
+   ticket none of whose own work merged, back to the status it had, never the ticket whose PR just
+   merged.
 3. Remove the PR's own tree with `~/thoven/agent-skills/enforcement/bin/thoven-worktree remove <path>`,
    never a live integration tree or one another session works in.
 4. Prune the merged branch: `~/thoven/agent-skills/enforcement/bin/thoven-branch-prune --delete`.

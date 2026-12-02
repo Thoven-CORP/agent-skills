@@ -101,13 +101,17 @@ When Andres rules, or a grill or spec session ends, write the ruling before the 
    [`references/map-input.md`](references/map-input.md); read it before the first run in a session.
 4. Account for every `BLOCKED`, `CONTRADICTED`, and `UNKNOWN` finding. Linear data that was never
    supplied is `ADVISORY linear-input` — fetch it through the MCP connector and re-run. A Linear
-   fetch that was attempted and failed is `UNKNOWN`. Neither is ever inferred from local prose.
-5. For `orient` or bare invocation, print the snapshot unchanged: Project and fingerprint, ticket
-   ledger including Done and Canceled history, mechanical findings, completion claim, and next
-   issue or skill invocation. Then run one mem0 search (`search_memories`, query: the Project name
-   and the next issue id). Print what comes back under **Recalled**, after the snapshot. It is
-   recall, not record: it never changes the fingerprint or a finding. A recalled ruling with no
-   Log entry is missing. Step 6 puts it in the write set.
+   fetch that was attempted and failed is `UNKNOWN`, and so is an empty ledger for a Project with
+   open issues; say it in the reply. Neither is ever inferred from local prose.
+5. For `orient` or bare invocation, the snapshot is working data: read all of it (Project and
+   fingerprint, ticket ledger including Done and Canceled history, mechanical findings, completion
+   claim, next issue or skill invocation), and print the full ledger only when Andres asks for it.
+   Then run one mem0 search (`search_memories`, query: the Project name and the next issue id). It
+   is recall, not record: it never changes the fingerprint or a finding. A recalled ruling with no
+   Log entry is missing. Step 6 puts it in the write set. The reply holds to `andres-mode`'s
+   eight-line status pitfall: one ASCII flow per parent in product words, ending in its status
+   (`Guards ── built ── reviewed ── fixed ── IN REVIEW`), then what waits on him. A ticket id
+   appears only where he must act.
 6. For capture, close, or log, mine first, then show one exact Project-scoped write set. List every
    ruling and status change in this session, including a recalled ruling from step 5. Mark each one
    written, amended, missing, or contradicted against the Spec and the Log. Each missing one
@@ -127,7 +131,7 @@ When Andres rules, or a grill or spec session ends, write the ruling before the 
 | `started` | `node tools/set-status.js "In Progress" THV-n`, plus its parent when the parent reads Todo or Backlog. Fires for main-session work with Andres too, not only a dispatched subagent |
 | `pr <number>` | Linear sets In Review when the PR opens. Read the status back; when it still reads In Progress, run `set-status.js "In Review" THV-n`. Then one comment: `PR #<number> opened` |
 | `report <STATUS>` | One comment: the report's status line and its Eval rows, nothing else, copied from the builder's `kind=report` reply in its board thread (`vb read <thread id>`), with the reply id |
-| `merged <number>` | Linear sets Merged (into an integration branch) or Done (into `main`). Read the status back, then one comment: `Merged #<number>`. List the open tickets the merge may close; moving them needs the Recipe |
+| `merged <number>` | Read back every ticket the PR names: in its title, branch, body and Linear attachment. Linear sets Merged (into an integration branch) or Done (into `main`); a ticket that reads lower moves with `set-status.js` in the same turn, after WORKFLOW.md's Gotcha "A parent that closes" (list its children; say when the save will close a parent). Then one comment: `Merged #<number>`. List the other open tickets the merge may close; moving them needs the Recipe |
 | `grill` | Ruling, steps 1–3. Comment on THV-n with links to the edited headings. |
 | `brief` | Ruling, steps 1–3, for each settled choice. A Project Update links the edited headings. The slot map stays on the design board the Spec section links. |
 
@@ -140,8 +144,8 @@ When the issue is already at or past the target state, report that state and lea
 The main session has read the snapshot fingerprint and can account for every mechanical blocker
 and unknown. A write operation is complete only when the approved writes are applied and the
 post-write snapshot has been read. A dispatch update is complete when every issue in it has its
-read-back line. A content write is complete when a read-back shows each mined ruling stated in its Spec or Architecture section and its Log entry. End the reply with one line naming the surfaces touched and the surfaces
-checked and left unchanged. A new snapshot fingerprint does not prove the text of a document, a
+read-back line. A content write is complete when a read-back shows each mined ruling stated in its Spec or Architecture section and its Log entry. The write's Linear comment or Project Update ends with one line naming the surfaces touched and
+the surfaces checked and left unchanged; the chat reply leaves it out. A new snapshot fingerprint does not prove the text of a document, a
 description, a comment, or a Project Update.
 
 ## Compatibility

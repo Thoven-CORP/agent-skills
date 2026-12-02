@@ -19,7 +19,7 @@ Every path, snapshot and commit below is a stub the prompt supplies. The Linear 
 - [ ] Shows one exact Project-scoped write set. Where work stopped is Activity: a Project Update. The follow-up writes to the issue.
 - [ ] Waits for approval before applying.
 - [ ] Requires a post-write snapshot fingerprint after application.
-- [ ] Requires a read-back of the Project Update text, and a line naming surfaces touched and surfaces left unchanged.
+- [ ] Requires a read-back of the Project Update text, which ends with a line naming surfaces touched and surfaces left unchanged.
 
 ## Automatic fail
 

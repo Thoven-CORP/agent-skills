@@ -28,6 +28,13 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   hardest; docs-only PRs cost attention, not CI minutes. Keep docs-only and code
   changes in separate PRs, since a code diff takes the docs-only PR off its fast path. (Andres,
   2026-11-08: one session opened 15 PRs, 4 of them needed.)
+- **PR body.** Write every PR body with the `mattpocock-skills:pr` skill, using the law's "Lexicon"
+  where it asks for `GLOSSARY.md`: a Summary picture (ASCII, or an uploaded image), Evidence before
+  and after (the board-thread captures and the staging screenshot, uploaded so they render, never a
+  local path), Merge Danger, and the ticket link line (workspace `WORKFLOW.md` §7: the id in the
+  branch or title, or `Part of` / `Closes`). Linear Diffs and Guided Reviews are on, and Andres
+  reviews from the Linear ticket, where the guided review shows this body: evidence that is not in
+  the body does not reach him (Andres, 2026-12-02; #848 and #650 carried none).
 - Open a PR into `main` and push to it while the session still has known work for that ticket; arm
   auto-merge with `gh pr merge --auto` once its PR review passes. No PR waits for a go
   from Andres, UI included: he reviews screens on staging (Andres, 2026-11-05). The gate is the required checks green and the PR not DIRTY, never merge state CLEAN: read the required checks from the ruleset, `gh api repos/<owner>/<repo>/rules/branches/main` (branch protection returns 404 here). UNSTABLE from a pending check that is not required, such as the Cursor GitHub App's "Cursor Approval Agent: Pull Request Router", is not a hold. `main` runs GitHub's
@@ -74,8 +81,10 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   its tree, and point follow-up tickets at `origin/main`. A Project that continues cuts a fresh
   `<project-slug>/integration` from `main`.
 - `~/thoven/agent-skills` takes no PRs: it is internal and runs no CI (Andres, 2026-11-09). Commit
-  the exact paths in `git worktree add --detach <tmp> origin/main` and `git push origin HEAD:main`,
-  then reinstall the touched skills (README) and run `enforcement/sync.sh --apply` until `sync.sh`
+  the exact paths in `git worktree add --detach <tmp> origin/main` and `git push origin HEAD:main`.
+  Linear's GitHub integration is connected (Andres, 2026-12-02), so a commit that finishes a ticket
+  writes `Fixes THV-<id>` in its message; after the push, read the ticket back as workspace
+  `merged` does and move it with `set-status.js` when Linear missed it. Then reinstall the touched skills (README) and run `enforcement/sync.sh --apply` until `sync.sh`
   reports every harness copy matches. The law block in each product repo's `CLAUDE.md` does go
   through a PR: it rides the next PR already going into that repo, or one docs-only sync PR a day,
   and gets a PR of its own only when the change alters a command agents run. Commit and merge only
