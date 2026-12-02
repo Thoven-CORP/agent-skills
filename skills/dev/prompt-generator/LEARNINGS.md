@@ -9,7 +9,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 > THV-2338 · 2026-12-02 · skill directory ruling · applied · seen 1
 
-**What happened.** Both engines kept their own skill mapping tables, which named cut skills (`/accessibility-check`, `/mobile-audit`, `/safe-migrate`, `/security-review`), and pointed at `templates/`, `history/` and a Replit memory path that do not exist here.
+**What happened.** Both engines kept their own skill mapping tables, which named skills the directory cut, and pointed at `templates/`, `history/` and a Replit memory path that do not exist here.
 **Why.** Andres ruled every dev skill routed, kept or cut (skill directory, 2026-12-02); orchestrate holds the one routing index.
 **What changed.** Phase 2d in both engines picks skills from orchestrate's skill index. The templates live in `references/<side>-templates/`, the frameworks in `references/<side>/prompting-frameworks.md`, and the save-to-history phase is gone. The backend research example names Render, not Replit.
 
