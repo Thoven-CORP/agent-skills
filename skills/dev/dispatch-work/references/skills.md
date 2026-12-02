@@ -24,7 +24,9 @@ it, read its `SKILL.md` in full. poteto-mode routes its own skills; this table a
 | Before designing a new API contract or redesigning one the ticket names | `/api-designer` |
 | Before writing or changing a migration | `/safe-migrate` |
 | A change to consent, VPC, activation gates or a parent-facing compliance surface | `/thoven-coppa-vpc-contracts` |
-| Writing, changing or auditing a test | `/write-tests` |
-| Before a requested test-first change, or a bug fix with an obvious cheap test target | `write-tests` |
+| Writing, changing or auditing a test, or a test-first change | `/write-tests` |
 | Before reading Sentry, prod SQL, Mixpanel or SendGrid | `~/.agents/skills/debug/references/vendor-access.md` for the org, project and tool to use |
 | A change affects documented behaviour or setup, before handoff | `/doc-freshness`, scoped to the affected docs |
+| After each commit, before DONE | `/check-build` |
+| A heavy run the Bash guard refuses | `/run-on-mini` |
+| Replying in the build thread | `board` (`disable-model-invocation`: read `~/.agents/skills/board/SKILL.md`; the CLI line is `standing.md`, "The thread") |

@@ -30,7 +30,6 @@ When two rows match equally, ask one question.
 | An existing verify-app map is stale | `/maintain-verification-skill` |
 | Commit, deploy, release | `/publish` |
 | Watch a PR through CI and comments without me | `/babysit-pr` |
-| Watch a PR until its checks pass, in the terminal | `/loop-on-ci` |
 | CI is red on a PR | `/fix-ci` |
 | An old PR or branch is behind `main`, "rebase this" | `/modernize` |
 | Pick up another person's or agent's PR, branch or dead pane | `/takeover` |
@@ -49,7 +48,7 @@ When two rows match equally, ask one question.
 | Query plans, indexes, Postgres behaviour | `/postgres-pro` |
 | A schema change or migration | `/safe-migrate` |
 | Find the specs covering a change | `/rspec-map` |
-| Smoke the running app | `/run-smoke-tests` |
+| Smoke the running app | `/qa-product` |
 | What is actually in production data | `/production-data-audit` |
 | Delete a user and everything attached | `/delete-user-account` |
 
@@ -77,8 +76,8 @@ When two rows match equally, ask one question.
 |---|---|
 | Strip AI slop from a diff | `/deslop` |
 | Remove comments that restate the code | `/no-comments` |
-| Review a branch against standards and spec | `/mattpocock-skills:code-review` |
-| Write the test first | `/tdd` |
+| Review a branch against standards and spec | `/review-change` |
+| Write the test first | `/write-tests` |
 
 ## Chains
 
@@ -87,7 +86,7 @@ When two rows match equally, ask one question.
 | Idea to shipped feature | `/grill-with-docs` → `/architect` → `/to-tickets`; `/feature-ledger` when documents and code may disagree |
 | Bug report | `/debug` → `/check-build` |
 | Schema change | `/safe-migrate` → `/check-build` |
-| Before the PR merges | `/check-build` → `/mattpocock-skills:code-review` once on the final diff |
+| Before the PR merges | `/check-build` → `/review-change` once on the final diff |
 | Ship | `/check-build` → `/publish` → `/babysit-pr` |
 
 ## Rules

@@ -145,7 +145,7 @@ Critical signs (context >85% utilized):
 <CRITICAL_CONSTRAINTS>                    # At start (high attention)
 - Never modify production files directly
 - Always run tests before committing
-- Maximum file size: 500 lines
+- Maximum file size: 1,000 lines
 </CRITICAL_CONSTRAINTS>
 
 <DETAILED_GUIDELINES>                     # Middle (lower attention)

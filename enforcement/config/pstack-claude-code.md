@@ -35,7 +35,7 @@ Before generating a verification plan or delegating a check, read `~/.agents/ski
 | `environment: "local"` | Omit. |
 | `cloud_base_branch: <b>` | Tell the worker to check out `<b>` first. |
 | `run_in_background: true` | Omit. Subagents run in the background by default and notify you when they finish. |
-| `resume` | `SendMessage` to the earlier agent when it is still listed. Otherwise spawn a new agent and paste the earlier result into its brief. |
+| `resume` | `SendMessage` to the earlier agent when it is still listed. Otherwise spawn a new agent whose brief's RESUME line names the earlier board thread id (dispatch-work brief.md, "Fix round"). |
 | `file_attachments` | List the paths in the brief. |
 
 ## Models
@@ -44,7 +44,7 @@ Before generating a verification plan or delegating a check, read `~/.agents/ski
 
 | Cursor | Claude Code |
 | --- | --- |
-| A slug a skill names, Claude or not (`claude-opus-5-5-xhigh`, `grok-4.7-xhigh-fast`, `gpt-*`) | The role's row in `~/.claude/pstack-models.md`, such as `sonnet` at `high` for swarm workers. A role with no row takes the difficulty tier that fits the job. |
+| A slug a skill names, Claude or not (`claude-opus-5-5-xhigh`, `grok-4.7-xhigh-fast`, `gpt-*`) | The role's row in `~/.claude/pstack-models.md`, such as `sonnet` at `medium` for swarm workers. A role with no row takes the difficulty tier that fits the job. |
 | `auto` or `inherit-parent` | The role's row in `~/.claude/pstack-models.md`. Never silently inherit Opus for routine work. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.claude/pstack-models.md`. There is no `~/.claude/rules/pstack-models.md`. |
 
@@ -72,5 +72,6 @@ Claude Code has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in 
 | Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, and `SendToUser` secret requests | Skip with the line. |
 | Bugbot | Bugbot comments on a GitHub PR are ordinary review threads, so triage them with the forge command that the step gives. Skip a step that starts, waits for, or configures Bugbot when the PR has no Bugbot check or comment. |
 | Cursor cloud agents | `environment: "cloud"` maps to a worktree, as in Subagent fields. Skip a step that needs the cloud agent itself, such as its dashboard status or its own machine. |
-| Cursor's built-in babysit skill | Not present. The poteto-mode Babysit playbook applies. |
+| Cursor's built-in babysit skill | The installed `babysit-pr` skill; the poteto-mode Babysit playbook does not run in Thoven. |
+| The poteto-mode Visual parity playbook | `/build-design`. |
 | A built-in PR tool | Use the forge command that the step gives, such as `gh pr create`. That is not a skip, so write no line. |

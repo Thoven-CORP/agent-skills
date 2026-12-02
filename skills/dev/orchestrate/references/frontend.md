@@ -40,7 +40,6 @@ domain row over a universal one. When two rows match equally, ask one question.
 | An existing verify-app map is stale | `/maintain-verification-skill` |
 | Commit, deploy, release | `/publish` |
 | Watch a PR through CI and comments without me | `/babysit-pr` |
-| Watch CI in the terminal until it passes | `/loop-on-ci` |
 | CI is red on a PR | `/fix-ci` |
 | An old PR or branch is behind `main`, "rebase this" | `/modernize` |
 | Pick up another person's or agent's PR, branch or dead pane | `/takeover` |
@@ -67,11 +66,11 @@ domain row over a universal one. When two rows match equally, ask one question.
 | Radius, depth, hit areas, icon choice | `/better-ui` |
 | Product copy, labels, error strings | `/better-writing` |
 | Check a shipped surface against a11y rules | `/accessibility-check` |
-| Critique, audit, polish, harden, distill, clarify a surface | `/impeccable <verb>` |
-| Make it bolder, quieter, more delightful, animate it | `/impeccable <verb>` |
+| Critique, audit, polish, harden, distill, clarify a surface | `/better-interface` |
+| Make it bolder, quieter, more delightful | `/emil-design-eng` |
+| Animate it | `/animate` |
 | How this behaves on a phone | `/mobile-audit` |
 | Explore a UX pattern before designing | `/design-research` |
-| Set up or extract a design system, run live browser iteration | `/impeccable <verb>` |
 | Sketch a layout before committing | `/wireframe` |
 | Build a Figma or board frame | `/build-design` |
 | Work on every state of one component | `/state-machine` |
@@ -108,7 +107,7 @@ domain row over a universal one. When two rows match equally, ask one question.
 | Upgrade Next across a major | `/next-upgrade` |
 | Render cost, bundle size, re-renders | `/vercel-react-best-practices` |
 | Plain JS, Node, tooling | `/javascript-pro` |
-| Drive or inspect a real browser | `/playwright-expert` |
+| Drive or inspect a real browser | `/agent-browser` |
 
 ### Before review
 
@@ -117,8 +116,8 @@ domain row over a universal one. When two rows match equally, ask one question.
 | Strip AI slop from a diff | `/deslop` |
 | Sharpen prose, remove AI tells | `/unslop` |
 | Remove comments that restate the code | `/no-comments` |
-| Review a branch against standards and spec | `/mattpocock-skills:code-review` |
-| Write the test first | `/tdd` |
+| Review a branch against standards and spec | `/review-change` |
+| Write the test first | `/write-tests` |
 
 ### Domain
 
@@ -142,20 +141,10 @@ A chain is worth naming when the order matters and the wrong order wastes work.
 | Bug report | `/debug` → `/check-build` |
 | New component | `/thoven-designer` → `/building-components` → `/check-build` |
 | New component with motion | `/thoven-designer` → `/motion` → `/motion-react` → `/check-build` |
-| Pre-ship quality pass | `/impeccable polish` → `/accessibility-check` → `/qa-product` → `/publish` |
-| Before the PR merges | `/check-build` → `/mattpocock-skills:code-review` once on the final diff |
+| Pre-ship quality pass | `/better-interface` → `/accessibility-check` → `/qa-product` → `/publish` |
+| Before the PR merges | `/check-build` → `/review-change` once on the final diff |
 | Screen from a frame | `/thoven-designer` → `/build-design` → `/state-machine` → `/check-build` |
 | Ship | `/check-build` → `/publish` → `/babysit-pr` |
-
-## Quality work, `/impeccable` or a `better-*` skill
-
-Both cover interface quality. Split on what the human said. A verb from
-`/impeccable`'s own set goes there, since the verb is its argument surface:
-`shape`, `audit`, `critique`, `animate`, `bolder`, `colorize`, `delight`,
-`layout`, `overdrive`, `quieter`, `typeset`, `adapt`, `clarify`, `distill`,
-`harden`, `onboard`, `optimize`, `polish`, `init`, `document`, `extract`,
-`live`. A dimension named without a verb goes to the matching `better-*` row
-above.
 
 ## Disambiguation
 

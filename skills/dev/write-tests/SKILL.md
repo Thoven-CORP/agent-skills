@@ -12,6 +12,7 @@ A test exists to catch a credible regression in a core mechanism or a repeated f
 - When two tests in one file fail, fix the earliest first, rerun the file alone, and drain leftover `...Once` queues with `vi.resetAllMocks()`, since `vi.clearAllMocks()` leaves them queued. (LEARNINGS 2026-08-14)
 - A test that starts a CI script or child process sets or clears every environment variable the CI workflow sets that the child reads, so the workflow's value cannot leak in and fail it only in CI.
 - Keep e2e to what jsdom cannot express, and run it on a production build's real route, never `next dev` or a `/dev` route. (LEARNINGS 2026-08-28)
+- Wait for a mocked call with `callSignal` from the frontend's `test-utils/call-signal.ts` (`await signal.call(n)` or `signal.first(match)`), never a sleep or a polled spy. (THV-2231)
 - Test a promise about an HTTP status, header or redirect against a built server's response (`next build && next start`, then `curl -I`), because a streamed Next page has sent its status before the body throws. (LEARNINGS 2026-11-30)
 
 ## Pick the mode
