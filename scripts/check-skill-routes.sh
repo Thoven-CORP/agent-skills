@@ -121,28 +121,38 @@ for file in "$@"; do
   )
 done
 
-for file in "$@"; do
-  [[ "$file" == *.json ]] || continue
-  base="$(basename "$file" .json)"
-  case "$base" in
-    orchestrate-frontend) md="$(dirname "$file")/../../skills/dev/orchestrate/references/frontend.md" ;;
-    orchestrate-backend)  md="$(dirname "$file")/../../skills/dev/orchestrate/references/backend.md" ;;
-    *) continue ;;
-  esac
-  [ -f "$md" ] || { printf 'FAIL  no fallback md for %s\n' "$file"; dead=1; continue; }
-  keys="$(jq -r '.questions | to_entries[] | .value.criteria | if type=="object" then keys[] else empty end' "$file" | sort -u)"
-  slashes="$(sed 's|$| |' "$md" \
+# The orchestrate schemas are per-repo slices of one index. Every schema key has
+# a row in the index, and every index row is a key in at least one sibling
+# schema. An empty schema or an empty index fails, so the check cannot pass on
+# nothing.
+slash_names() {
+  sed 's|$| |' "$1" \
     | grep -ohE '(^|[^A-Za-z0-9_/<>~.-])/[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?[^A-Za-z0-9_:/-]' \
-    | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||' | sort -u)"
-  only_json="$(comm -23 <(printf '%s\n' "$keys") <(printf '%s\n' "$slashes"))"
-  only_md="$(comm -13 <(printf '%s\n' "$keys") <(printf '%s\n' "$slashes"))"
+    | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||' | sort -u
+}
+schema_keys() {
+  jq -r '.questions | to_entries[] | .value.criteria | if type=="object" then keys[] else empty end' "$@" | sort -u
+}
+for file in "$@"; do
+  case "$(basename "$file")" in orchestrate-*.json) ;; *) continue ;; esac
+  [ -f "$file" ] || continue
+  base="$(basename "$file" .json)"
+  md="$(dirname "$file")/../../skills/dev/orchestrate/references/skill-index.md"
+  [ -f "$md" ] || { printf 'FAIL  no skill index for %s\n' "$file"; dead=1; continue; }
+  keys="$(schema_keys "$file")"
+  union="$(schema_keys "$(dirname "$file")"/orchestrate-*.json)"
+  rows="$(slash_names "$md")"
+  [ -n "$keys" ] || { printf 'FAIL  no keys in %s\n' "$file"; dead=1; continue; }
+  [ -n "$rows" ] || { printf 'FAIL  no skills in %s\n' "${md##*/}"; dead=1; continue; }
+  only_json="$(comm -23 <(printf '%s\n' "$keys") <(printf '%s\n' "$rows"))"
+  only_md="$(comm -13 <(printf '%s\n' "$union") <(printf '%s\n' "$rows"))"
   if [ -n "$only_json" ]; then
-    printf 'DRIFT schema-only %s\n' "$only_json" | sed "s|^|  |"; dead=1
+    printf 'DRIFT schema-only %s\n' $only_json | sed "s|^|  |"; dead=1
   fi
   if [ -n "$only_md" ]; then
-    printf 'DRIFT md-only %s\n' "$only_md" | sed "s|^|  |"; dead=1
+    printf 'DRIFT index-only %s\n' $only_md | sed "s|^|  |"; dead=1
   fi
-  [ -z "$only_json$only_md" ] && printf 'ok    %-44s schema matches %s\n' "$base" "${md##*/}"
+  [ -z "$only_json$only_md" ] && printf 'ok    %-44s keys in %s, rows in a schema\n' "$base" "${md##*/}"
 done
 
 printf '\n%s skills indexed across %s roots\n' "$(wc -l < "$index" | tr -d ' ')" "${#ROOTS[@]}"
