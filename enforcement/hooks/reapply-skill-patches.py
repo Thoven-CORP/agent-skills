@@ -335,7 +335,12 @@ PATCHES = [
     (
         "to-tickets",
         "## Acceptance criteria\n\n- [ ] Criterion 1\n- [ ] Criterion 2\n",
-        "## Exit criteria\n\n- [Outcome a person can see or a caller can observe.] Proof: [the one check that cannot pass while the outcome is false].\n",
+        "## Exit criteria\n\n- [Outcome a person can see or a caller can observe.] Measured: [the one check that cannot pass while the outcome is false].\n",
+    ),
+    (
+        "to-tickets",
+        "Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.",
+        "Apply no triage label: the workspace allows only `Follow-up` and `Tech debt`, and a Thoven ticket is ready for an agent when it carries Exit criteria and a Workflow.",
     ),
     (
         "to-tickets",
@@ -344,8 +349,11 @@ PATCHES = [
         "A row other rows build on is cut first, and its ticket blocks theirs. Use the Build issue template in Linear and fill its sections. "
         "What to build links each row. Build from links the Spec rules, screens and existing modules. Outcome links the Spec's \"Done for the product\" line the ticket serves.\n\n"
         "**Exit criteria** is the ticket's whole definition of done: three to ten exit lines, each one outcome a person can see or a caller can observe, "
-        "then \"Proof:\" and the one check that cannot pass while the outcome is false. Start from each row's Smallest proof. "
-        "(\"A failed save keeps the text and says Try again. Proof: a test that fails the save request and reads the field and the message.\")\n"
+        "then \"Measured:\" and the one check that cannot pass while the outcome is false. Start from each row's Smallest proof. "
+        "(\"A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.\")\n\n"
+        "**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps and Moments from its workflow blocks. "
+        "Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. "
+        "Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and run `~/thoven/agent-skills/scripts/check-skill-routes.sh --workflow` on it before publishing.\n"
         "\n<issue-template>\n",
     ),
     # Reflect 2026-11-18 (session d515ee1a). blast-radius never fired when a kill switch was

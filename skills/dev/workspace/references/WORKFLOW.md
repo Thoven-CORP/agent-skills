@@ -153,7 +153,7 @@ demoable alone. Split an issue by repo and both suites can pass while the produc
 
 ```
   Triage
-    │  Andres accepts: writes the brief, sets Project + Milestone, adds the cycle
+    │  Andres accepts: writes the brief and its Workflow, sets Project + Milestone, adds the cycle
     ▼
   Todo
     │  agent claims: In Progress, assigns itself, comments which tool it is
@@ -199,18 +199,41 @@ is not live yet.
 
 ### The ticket
 
-The ticket is the builder's brief. A build ticket is written from the Build ticket template; research, design, plan, review and spec work from the Work item template. In order:
+The brief is the ticket plus its Workflow, copied verbatim. A build ticket is written from the Build ticket template; research, design, plan, review and spec work from the Work item template. In order:
 
 - `Writes to:` on its own line, first. A build ticket names `[frontend, backend or both] on [branch]`. Other work names the Linear document and heading it fills, or `this ticket`. The session gate reads this line.
 - **Outcome.** One or two sentences: what a person can do when this ships, and why it matters to them. It links the Spec's "Done for the product" line it serves.
 - **What to build.** The pieces, one line each, each linked to its row in the Architecture's Units table. The builder plans its own steps.
 - **Build from.** Links only, each to its exact heading: the Spec rules, the screens, the Architecture units, and the existing modules to extend, by path.
 - **Exit criteria.** The ticket's eval: three to ten criteria on a build ticket, one to five on other work ("Exit criteria", below).
+- **Workflow.** Build tickets only, under Exit criteria ("Workflow", below).
 - **Leave alone.** Optional. Neighbouring screens or code the builder must leave as they are.
 
-The whole ticket is 400 words at most. More than ten criteria means two tickets. Project, milestone, assignee and blocking are native fields and relations; the body leaves them out. A subissue links its parent and holds only its own part.
+The whole ticket is 400 words at most, its Workflow apart. More than ten criteria means two tickets. Project, milestone, assignee and blocking are native fields and relations; the body leaves them out. A subissue links its parent and holds only its own part.
 
 A Linear destination resolves with Linear access, not filesystem existence; a URL alone does not prove access. A technical artifact may name an existing repository path, and a required local path that does not resolve is an error. A new top-level folder is Andres's call. Do not rewrite an existing task's destination merely to orient a session.
+
+### Workflow
+
+A build ticket carries `## Workflow` under Exit criteria, written when the ticket is cut and confirmed with the slices. `orchestrate` writes Class, Blocks, Principles, Steps and Moments from its `references/workflow-blocks.md`; `prompt-generator` writes each step's why and done lines and the Checks. A ticket without a Workflow is not ready for a builder, and `dispatch-work` sends it back to `/to-tickets`.
+
+```
+## Workflow
+Class: build · component, motion · wide · settled
+Blocks: component-end-to-end + motion-pass
+Principles: experience-first, subtract-before-you-add
+Steps
+1. /thoven-designer: why, match the Paper frame "Lesson card". Done when the frame and tokens are named in the report.
+2. /building-components: why, one composable card with slots. Done when the lab shows all 4 states.
+Moments: copy changes → /thoven-branding
+Checks
+- Exit 1 (states): /lab/lesson-card shows 4 states, one screenshot each
+- Exit 2 (motion): the enter duration is 240ms or less, read from the computed style
+```
+
+- **Class** answers the four questions (kind, surface, size, decision). **Steps** name each skill with its leading slash; the principles do not, because a slash names a skill the builder loads.
+- **Checks** hold one line per exit criterion, made from its Measured line: a command or route, and the value it must return. Done has one definition, the exit criteria, and a Check is how it is read.
+- `scripts/check-skill-routes.sh --workflow` passes on the section before the ticket is ready: every skill it names exists, is not retired and is model-invocable.
 
 ### Exit criteria
 
@@ -218,7 +241,7 @@ Every ticket carries `## Exit criteria`: three to ten on a build ticket, one to 
 They are the ticket's eval, the one target for the builder and the reviewer. Each criterion says
 what done is, then how it is measured. Done is one outcome a person sees or a caller observes.
 Measured is a number or a pass/fail a command returns (quantitative), a judgment against a named
-source (qualitative), or both. The outcome comes first, so a green check alone never counts as done.
+source (qualitative), or both; the Workflow's Checks are made from these lines. The outcome comes first, so a green check alone never counts as done.
 
 Never write a step as a criterion ("run lint", "record a video", "open a PR"): the law's "Check
 once" and the PR review already run those, and a step list says nothing about whether the work is
@@ -422,8 +445,9 @@ CLAIMING
   One issue = one agent session.
 - Claim is always In Progress. A "Writes to:" line names the Linear record or deliberately selected technical artifact.
 - To claim: set In Progress, take the issue, comment which tool you are.
-- Start once the issue has Exit criteria. If it has none, ask Andres in
-  a comment.
+- Start once the issue has Exit criteria and, on a build ticket, a Workflow. If either is
+  missing, ask Andres in a comment. A ticket is ready for a builder only with a Workflow; /to-tickets
+  writes it at cut.
 
 DOCUMENTS
 - Grill with /grill-with-docs, then /architect. Protos and app/dev/ routes are in scope.

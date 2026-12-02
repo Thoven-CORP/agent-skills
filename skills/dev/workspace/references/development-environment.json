@@ -2414,7 +2414,7 @@
         "Playwright in the frontend repo",
         "mcp-excalidraw-server only when rendering Excalidraw boards"
       ],
-      "policy": "Model invocation stays off; a brief names it. The product map captures run on the mini."
+      "policy": "Not routed, so model invocation stays off and no Workflow names it; a routed skill is listed in skills-invocable.txt. The product map captures run on the mini."
     },
     {
       "source": "manssorr/screenmap",
@@ -2426,7 +2426,7 @@
       "requirements": [
         "Expo, React Native or NativeScript app for its own captures; Thoven web uses its ideas, not its capture pipeline"
       ],
-      "policy": "Model invocation stays off; a brief names it."
+      "policy": "Not routed, so model invocation stays off and no Workflow names it; a routed skill is listed in skills-invocable.txt."
     },
     {
       "source": "janestreet/agent_skills",
