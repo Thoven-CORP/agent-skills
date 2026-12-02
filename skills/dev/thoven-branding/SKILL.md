@@ -1,6 +1,6 @@
 ---
 name: thoven-branding
-description: Use for Thoven emails, parent notices, in-app and component text, buttons, headlines, public pages, ads and social posts, and before any Thoven copy reaches Andres even when no-ai-slop already loaded. Writes or reviews the copy, or a diff that changes it, in Thoven's voice.
+description: Use for Thoven emails, parent notices, in-app and component text, buttons, headlines, public pages, ads and social posts, and before any Thoven copy reaches Andres even when another writing skill already loaded. Writes or reviews the copy, or a diff that changes it, in Thoven's voice.
 ---
 
 # Thoven branding

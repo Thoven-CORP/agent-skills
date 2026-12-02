@@ -57,6 +57,68 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # (skill, old, new) — `old` is upstream's text, `new` is what we want locally.
 PATCHES = [
+    # THV-2338: figure-it-out merged into orchestrate's design-a-workflow.
+    (
+        "poteto-mode",
+        "belongs to the **figure-it-out** skill",
+        "belongs to the **orchestrate** skill's design-a-workflow",
+    ),
+    # THV-2338: better-writing folded into thoven-branding; better-motion is cut, animate owns motion.
+    (
+        "better-typography",
+        "The words belong to `better-writing`",
+        "The words belong to `thoven-branding`",
+    ),
+    (
+        "better-layout",
+        "The words themselves belong to `better-writing`",
+        "The words themselves belong to `thoven-branding`",
+    ),
+    (
+        "better-layout",
+        "and animation to `better-motion`",
+        "and animation to `animate`",
+    ),
+    (
+        "better-interface",
+        "copy to `better-writing`",
+        "copy to `thoven-branding`",
+    ),
+    (
+        "better-interface",
+        "3. `better-writing`",
+        "3. `thoven-branding`",
+    ),
+    (
+        "better-interface",
+        "and motion to `better-motion`",
+        "and motion to `animate`",
+    ),
+    (
+        "better-accessibility",
+        "wording belong to `better-writing`",
+        "wording belong to `thoven-branding`",
+    ),
+    (
+        "better-accessibility",
+        "Animation recipes belong to `better-motion`",
+        "Animation recipes belong to `animate`",
+    ),
+    (
+        "better-interface",
+        "7. `better-motion`",
+        "7. `animate`",
+    ),
+    (
+        "better-ui",
+        "every other animation belong to `better-motion`",
+        "every other animation belong to `animate`",
+    ),
+    (
+        "better-typography",
+        "its motion is `better-motion`'s",
+        "its motion is `animate`'s",
+    ),
     # THV-2338: tdd is cut; write-tests owns the failing-test-first cadence.
     (
         "poteto-mode",
