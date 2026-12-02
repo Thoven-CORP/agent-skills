@@ -102,24 +102,54 @@
         "docs": "Write or edit documentation, a skill or an instruction file."
       }
     },
-    "workflow": {
+    "surface": {
       "type": "choice",
-      "instructions": "Name the one workflow block whose When line holds for this ticket or request. When two blocks hold, name the one the work mostly is. When none holds, answer none.",
+      "instructions": "Name the one surface this ticket or request mostly changes. A second surface it also changes is for orchestrate to add.",
       "criteria": {
-        "component-end-to-end": "Build a component: its API, states, accessibility and polish, from the shared component and tokens.",
-        "screen-from-frame": "Build a screen in code from a Paper, Figma or board frame.",
-        "design-exploration": "Explore several directions for a surface or flow whose design is still open, from reference products to side-by-side versions.",
-        "motion-pass": "Add, tune or review animation or a transition.",
-        "bug-fix": "Something is broken, throwing, failing or slow, and the fix needs a cause, a test and a check.",
-        "stateful-flow": "A flow with a status write, or two or more flags that move together.",
-        "structural-refactor": "Restructure a module or its seams across several files and keep its behaviour.",
-        "risky-change": "A change to a shared model, money, auth, student data or a migration, where the blast radius matters.",
-        "surface-audit": "Audit a built screen or component with worst-case data, a critique and a motion review, without changing it.",
-        "path-choice": "Choose between competing approaches when the winner can be measured by a number.",
-        "research": "Answer a question with cited sources, or compare options, and report it on a page.",
-        "ship": "Check, review, QA, deploy and watch a finished change to its merge.",
-        "none": "No block above holds. Compose the steps from the skill index."
+        "component": "A reusable component: its API, variants, states or composition.",
+        "screen": "A whole page or screen a person reaches by route.",
+        "motion": "Animation or transitions: what moves, how and when.",
+        "copy": "Customer-facing words: labels, errors, emails, notices.",
+        "art": "Stickers, icons, illustrations, photos or other pictures.",
+        "frontend data": "Fetching, caching or shaping data in the frontend, with no visual change.",
+        "backend": "The Rails API, jobs, models or the database.",
+        "both repos": "A change that needs the backend and the frontend together."
       }
+    },
+    "size": {
+      "type": "choice",
+      "instructions": "Name how far the work reaches.",
+      "criteria": {
+        "narrow": "One file or one function, a small well-understood change.",
+        "wide": "Several files or modules, or a change that crosses a function boundary.",
+        "large": "Several surfaces or units of work, too much for one builder at once."
+      }
+    },
+    "decision": {
+      "type": "choice",
+      "instructions": "Name how settled the approach is.",
+      "criteria": {
+        "settled": "The approach is decided; the work is to build it.",
+        "open paths": "The direction is still open and versions should be compared side by side.",
+        "contested": "A design people disagree on, which should be challenged before it is built.",
+        "measurable": "Competing approaches whose winner a number can pick."
+      }
+    },
+    "moves": {
+      "type": "noul",
+      "instructions": "Does the work add or change something that moves on screen: an animation or a transition?"
+    },
+    "frame": {
+      "type": "noul",
+      "instructions": "Does a design frame (Paper, Figma or an image) exist for the screen this work builds?"
+    },
+    "state": {
+      "type": "noul",
+      "instructions": "Does the work write a status, or move two or more flags that change together for one flow?"
+    },
+    "risk": {
+      "type": "noul",
+      "instructions": "Does the work touch a shared model, money, auth, user data or a database migration?"
     }
   }
 }

@@ -22,11 +22,19 @@
 # nothing. SKILLS_REPO and RETIRED_SOURCE override the repo and the list.
 #
 # Workflow mode, `check-skill-routes.sh --workflow <file> [<file> ...]`, reads
-# Workflow text: the blocks reference, a ticket's Workflow section, a brief. A
-# step names its skill as "/name: why ..., done when ...", so a colon may follow
-# the name. A skill passes when it exists, is not retired, and is listed in
+# Workflow text: the blocks reference, a ticket's Workflow section, a brief. It
+# reads skills only where a Workflow names them, by the line's shape: a step
+# ("N. /name: why ..., done when ..." with any indented lines under it), a
+# "Moments:" line, and the lines under a "## Moments" or "## Modifiers" heading.
+# Checks and prose are never read, so a route (/lessons), a path (/tmp) or a URL
+# there is not a skill. Inside those lines every /token is a skill: it must be a
+# lowercase name that exists, is not retired, and is listed in
 # skills-invocable.txt (INVOCABLE_SOURCE overrides it), because a builder loads
-# what the brief names and a blocked skill refuses. Text that names no skill
+# what the brief names and a blocked skill refuses. Every step, skill or plain,
+# ends on a "done when" line, and a list of steps names its lead skill once (a
+# "### " block, "Steps" or "Main steps" starts a new list). Each name on a
+# "Principles:" line is a principle-<name> skill that is installed; principles
+# are not loaded, so they need not be invocable. Text that names no skill
 # fails, so the check cannot pass on nothing.
 #
 # Exits 1 if any destination does not resolve. It indexes global skills and
@@ -55,12 +63,60 @@ REPO="${SKILLS_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 RETIRED_SOURCE="${RETIRED_SOURCE:-$REPO/scripts/assert-retired-skills-not-installable.sh}"
 INVOCABLE_SOURCE="${INVOCABLE_SOURCE:-$REPO/enforcement/config/skills-invocable.txt}"
 
-# A workflow step reads "/name: why ...", so a colon may follow the name, and the
-# app routes a check can mention ("/teacher") are not skills.
-slash_workflow_names() {
-  sed 's|$| |' "$1" \
-    | grep -ohE '(^|[^A-Za-z0-9_/<>~.-])/[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?([^A-Za-z0-9_/-])' \
-    | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||; s|:$||' | grep -vxE "$(tr ' ' '|' <<<"$APP_ROUTES")" | sort -u
+# One record per line, read by check_workflow: SKILL, PRINCIPLE, BAD-NAME, NO-DONE
+# or TWICE, then a tab and the name or the step's first words.
+workflow_records() {
+  python3 - "$1" <<'PY'
+import re, sys
+STEP = re.compile(r"^\s*(?:\*\*)?\d+[.)](?:\*\*)?\s*(.*)$")
+TOKEN = re.compile(r"(?:^|(?<=[^A-Za-z0-9_/~]))/([A-Za-z0-9_][A-Za-z0-9_-]*)(?![A-Za-z0-9_/-])")
+NAME = re.compile(r"^[a-z][a-z0-9-]*$")
+LABEL = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?(Moments|Principles)(?:\*\*)?:\s*(.*)$")
+LIST_START = re.compile(r"^\s*(?:#|(?:Main steps|Steps)\s*:?\s*$)")
+out = []
+
+def skills(text):
+    for token in TOKEN.findall(text):
+        out.append(("SKILL" if NAME.match(token) else "BAD-NAME", token))
+
+def close(step, seen):
+    if step is None:
+        return
+    text = " ".join(step)
+    if not re.search(r"done when", text, re.I):
+        out.append(("NO-DONE", text[:60]))
+    skills(text)
+    lead = re.match(r"(?:\*\*)?/([a-z][a-z0-9-]*)", step[0])
+    if lead:
+        if lead.group(1) in seen:
+            out.append(("TWICE", lead.group(1)))
+        seen.add(lead.group(1))
+
+step, seen, section = None, set(), ""
+for line in open(sys.argv[1], encoding="utf-8").read().splitlines():
+    if step is not None and line[:1].isspace() and line.strip() and not STEP.match(line):
+        step.append(line.strip())
+        continue
+    close(step, seen)
+    step = None
+    if re.match(r"^##\s", line):
+        section = line[3:].strip()
+    if LIST_START.match(line):
+        seen = set()
+    m = STEP.match(line)
+    label = LABEL.match(line)
+    if m:
+        step = [m.group(1)]
+    elif label and label.group(1) == "Principles":
+        for name in re.split(r"\s*,\s*", label.group(2).strip().rstrip(".")):
+            if name:
+                out.append(("PRINCIPLE" if NAME.match(name) else "BAD-NAME", name))
+    elif label or section in ("Moments", "Modifiers"):
+        skills(line)
+close(step, seen)
+for kind, value in out:
+    print(f"{kind}\t{value}")
+PY
 }
 
 retired_names() {
@@ -119,10 +175,11 @@ sort -u -o "$index" "$index"
 # A name in the retired list is cut unless a SKILL.md folder of that name is in
 # this repo, the same reading check_catalog uses.
 check_workflow() {
-  local file="$1" text names retired invocable name bad=0
+  local file="$1" text records names retired invocable name kind bad=0
   text="${file/#$HOME/~}"
   [ -f "$file" ] || { printf 'FAIL  no such file: %s\n' "$text"; return 1; }
-  names="$(slash_workflow_names "$file")"
+  records="$(workflow_records "$file")"
+  names="$(grep '^SKILL' <<<"$records" | cut -f2 | sort -u)"
   [ -n "$names" ] || { printf 'FAIL  no skill named in %s\n' "$text"; return 1; }
   retired="$(retired_names)"
   [ -n "$retired" ] || { printf 'FAIL  no retired names read from %s\n' "${RETIRED_SOURCE/#$HOME/~}"; return 1; }
@@ -139,6 +196,17 @@ check_workflow() {
       printf 'ok    %-44s %s\n' "/$name" "$text"
     fi
   done <<<"$names"
+  while IFS=$'\t' read -r kind name; do
+    case "$kind" in
+      PRINCIPLE)
+        name="principle-${name#principle-}"
+        if grep -qxF "$name" "$index"; then printf 'ok    %-44s %s\n' "$name" "$text"
+        else printf 'NO-PRINCIPLE %-36s %s\n' "$name" "$text"; bad=1; fi ;;
+      BAD-NAME) printf 'BAD-NAME %-40s %s\n' "/$name" "$text"; bad=1 ;;
+      NO-DONE) printf 'NO-DONE  step "%s" has no "done when"  %s\n' "$name" "$text"; bad=1 ;;
+      TWICE) printf 'TWICE %-43s %s\n' "/$name" "$text"; bad=1 ;;
+    esac
+  done < <(grep -v '^SKILL' <<<"$records")
   return "$bad"
 }
 
@@ -175,9 +243,9 @@ for file in "$@"; do
   )
 done
 
-# The orchestrate schemas are per-repo slices of one index, and their workflow
-# question is a per-repo slice of the blocks in workflow-blocks.md (plus "none").
-# Only the destination question names skills. Every schema key has
+# The orchestrate schemas are per-repo slices of one index. Only the destination
+# question names skills; the class questions are checked against
+# workflow-blocks.md by scripts/workflow-blocks.py. Every schema key has
 # a row in the index, and every index row is a key in at least one sibling
 # schema. An empty schema or an empty index fails, so the check cannot pass on
 # nothing.
@@ -185,9 +253,6 @@ slash_names() {
   sed 's|$| |' "$1" \
     | grep -ohE '(^|[^A-Za-z0-9_/<>~.-])/[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?[^A-Za-z0-9_:/-]' \
     | grep -oE '/[a-z][a-z0-9:-]*' | sed 's|^/||' | sort -u
-}
-workflow_keys() {
-  jq -r '.questions.workflow.criteria | if type=="object" then keys[] else empty end' "$@" | grep -vxF none | sort -u
 }
 schema_keys() {
   jq -r '.questions.destination.criteria | if type=="object" then keys[] else empty end' "$@" | sort -u
@@ -212,17 +277,6 @@ for file in "$@"; do
     printf 'DRIFT index-only %s\n' $only_md | sed "s|^|  |"; dead=1
   fi
   [ -z "$only_json$only_md" ] && printf 'ok    %-44s keys in %s, rows in a schema\n' "$base" "${md##*/}"
-  blocks_md="$(dirname "$md")/workflow-blocks.md"
-  heads="$([ -f "$blocks_md" ] && grep -E '^### ' "$blocks_md" | sed 's/^### //' | sort -u)"
-  wkeys="$(workflow_keys "$file")"
-  wunion="$(workflow_keys "$(dirname "$file")"/orchestrate-*.json)"
-  [ -n "$heads" ] || { printf 'FAIL  no blocks in %s\n' "${blocks_md##*/}"; dead=1; continue; }
-  [ -n "$wkeys" ] || { printf 'FAIL  no workflow question in %s\n' "$file"; dead=1; continue; }
-  wonly_json="$(comm -23 <(printf '%s\n' "$wkeys") <(printf '%s\n' "$heads"))"
-  wonly_md="$(comm -13 <(printf '%s\n' "$wunion") <(printf '%s\n' "$heads"))"
-  [ -n "$wonly_json" ] && { printf 'DRIFT schema-only block %s\n' $wonly_json | sed "s|^|  |"; dead=1; }
-  [ -n "$wonly_md" ] && { printf 'DRIFT blocks-only block %s\n' $wonly_md | sed "s|^|  |"; dead=1; }
-  [ -z "$wonly_json$wonly_md" ] && printf 'ok    %-44s workflow keys match %s\n' "$base" "${blocks_md##*/}"
 done
 
 printf '\n%s skills indexed across %s roots\n' "$(wc -l < "$index" | tr -d ' ')" "${#ROOTS[@]}"

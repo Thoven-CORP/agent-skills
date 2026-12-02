@@ -38,7 +38,7 @@ you can name the model, the effort and why.
 
 ## 2. Ticket, then brief
 
-The brief is the ticket plus its Workflow, copied verbatim. The ticket holds Outcome, What to build,
+The brief is the ticket plus its Workflow, copied verbatim but for its Main steps, which main runs after the REPORT. The ticket holds Outcome, What to build,
 Build from, Exit criteria, Workflow and Leave alone, as the workspace Build ticket template lays them out. Its exit criteria are the eval
 ([WORKFLOW.md](../workspace/references/WORKFLOW.md), "Exit criteria"): what done is and how it is
 measured, never a list of steps.
@@ -49,7 +49,7 @@ measured, never a list of steps.
    root of the build's thread.
 
 **Done when:** every ticket section is filled, each exit criterion says how it is measured, the
-brief holds the Workflow word for word with one Check per exit criterion, and it has no `<<…>>`
+brief holds the Workflow word for word but for its Main steps, with one Check per exit criterion, and it has no `<<…>>`
 slot left. A section you cannot fill means the ticket is not ready.
 
 ## 3. Launch

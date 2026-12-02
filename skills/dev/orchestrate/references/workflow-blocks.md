@@ -1,27 +1,39 @@
 # Workflow blocks
 
-A block is a reusable workflow for one kind of ticket. At ticket cut, orchestrate classifies the ticket, copies the matching block's steps into the ticket's Workflow section, and adds moments from the [skill index](skill-index.md). prompt-generator then rewrites each step's why and done lines to the ticket.
+A block is a reusable workflow for one kind of ticket. At ticket cut, orchestrate classifies the ticket, copies the matching blocks' steps into the ticket's Workflow section, and adds moments from the [skill index](skill-index.md). prompt-generator then rewrites each step's why and done lines to the ticket.
 
 ## Classify
 
-Answer four questions for the ticket.
+Answer five questions for the ticket. The Class line writes the answers in this order, joined by ` · `, with the surfaces and signals as lists: `Class: build · component, motion · wide · settled · state`.
 
 | Question | Answers | Effect |
 | -- | -- | -- |
-| Kind | build, fix, design, audit, review, refactor, research, docs | Picks the core block. |
-| Surface | component, screen, motion, copy, art, frontend data, backend, both repos | Adds blocks and moments. |
-| Size | narrow, wide, large | See Modifiers. |
-| Decision | settled, open paths, contested, measurable | See Modifiers. |
+| Kind | build, fix, design, audit, review, refactor, research, docs | One answer. Picks the core block. |
+| Surface | component, screen, motion, copy, art, frontend data, backend, both repos | One or more. Adds blocks and moments. |
+| Size | narrow, wide, large | One answer. See Modifiers. |
+| Decision | settled, open paths, contested, measurable | One answer. See Modifiers. |
+| Signal | frame, state, risk | None or more. Adds blocks. |
 
-Match the ticket to the block whose When line holds. Two blocks can hold (a component that moves takes component-end-to-end and motion-pass), and their steps run in the order the blocks are listed here. When no block holds, compose steps from the index.
+The signals: frame when a design frame exists for the screen; state when the work writes a status or moves two or more flags for one flow; risk when it touches a shared model, money, auth, data or a migration.
+
+A block holds when each clause of its When line holds: the question it names takes one of the answers listed. A question the When line leaves out takes any answer. `scripts/workflow-blocks.py match "<Class line>"` prints the blocks that hold. Kind docs and kind review hold only the ship block, so the builder's steps for docs come from the index's Write rows. When no builder block holds, compose the steps from the index.
+
+## Composing steps
+
+When two or more blocks hold, merge their steps into one list. Done when the gate passes on it.
+
+- Each skill leads one step. A skill two blocks share, or a modifier repeats, keeps one step.
+- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate, /find-animation-opportunities), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
+- The plain build steps become one step.
+- Steps from a block that runs in main go under Main steps, after the Checks. The brief leaves Main steps out, so the builder never loads them; main runs them after the builder's REPORT.
 
 ## Blocks
 
-Each step names its skill with a leading slash, then why it runs and when it is done. A step with no slash is plain work. The gate runs on this file: `scripts/check-skill-routes.sh --workflow skills/dev/orchestrate/references/workflow-blocks.md`.
+Each step names its skill with a leading slash, then why it runs and when it is done. A step with no slash is plain work and ends on a done line too. **Runs** says who runs the steps: the builder, or main under Main steps. The gates run on this file: `scripts/check-skill-routes.sh --workflow skills/dev/orchestrate/references/workflow-blocks.md` and `scripts/workflow-blocks.py check`.
 
 ### component-end-to-end
 
-- **When:** kind build, surface component, decision settled.
+- **When:** kind build · surface component · decision settled.
 - **Runs:** builder.
 
 1. /thoven-designer: why the build starts from the shared component and tokens, done when the frame or component, its call sites and its tokens are named in the report.
@@ -32,7 +44,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### screen-from-frame
 
-- **When:** kind build, surface screen, decision settled, a frame exists.
+- **When:** kind build · surface screen · decision settled · signal frame.
 - **Runs:** builder.
 
 1. /thoven-designer: why the screen reuses the system, done when the shared components and tokens it uses are named in the report.
@@ -43,7 +55,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### design-exploration
 
-- **When:** kind design, any surface, decision open paths.
+- **When:** kind design · decision open paths.
 - **Runs:** builder.
 
 1. /design-research: why the options start from how other products solve it, done when the board holds references for each path.
@@ -52,7 +64,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### motion-pass
 
-- **When:** any kind, surface motion.
+- **When:** surface motion.
 - **Runs:** builder.
 
 1. /find-animation-opportunities: why motion goes where it helps, done when the surface's candidates are listed. Skip when the ticket names the motion.
@@ -61,7 +73,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### bug-fix
 
-- **When:** kind fix, any surface, decision settled.
+- **When:** kind fix.
 - **Runs:** builder.
 
 1. /debug: why the fix lands at the cause, done when the module and the cause are named in the report. Use /diagnosing-bugs instead when no loop goes red on the bug yet.
@@ -70,35 +82,35 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### stateful-flow
 
-- **When:** any kind, a status write or two or more flags for one flow.
+- **When:** signal state.
 - **Runs:** builder.
 
 1. /state-brief: why the machine is designed before it is built, done when the transition table and invariants are in the report.
-2. Build the flow from that table.
+2. Build the flow from that table, done when each transition in the table has the code that makes it.
 3. /state-audit: why built state logic is checked for flag soup and missing recovery, done when the rating and every Low finding are in the report.
 
 ### structural-refactor
 
-- **When:** kind refactor, size wide.
+- **When:** kind refactor · size wide.
 - **Runs:** builder.
 
 1. /codebase-design: why the seams are chosen before code moves, done when the target modules and seams are named.
 2. /architect: why the new shape is sketched before the move, done when the types and signatures are written down.
-3. Refactor to that shape.
+3. Refactor to that shape, done when the old seams have no callers left.
 4. /thermo-nuclear-code-quality-review: why the result is held to a strict maintainability bar, done when every finding is fixed or answered.
 
 ### risky-change
 
-- **When:** any kind, a shared model, money, auth, data or a migration.
+- **When:** signal risk.
 - **Runs:** builder.
 
 1. /blast-radius: why what the change breaks elsewhere is found before it ships, done when the one fact it is safe because of is proven by a run.
-2. Build the change.
+2. Build the change, done when the diff touches only what the proven fact covers.
 3. /thermos: why a risky diff gets both audits, done when every finding is fixed or answered.
 
 ### surface-audit
 
-- **When:** kind audit, surface screen or component.
+- **When:** kind audit · surface screen or component.
 - **Runs:** builder.
 
 1. /break-ui: why worst-case data shows what the happy path hides, done when long, empty, huge and non-Latin data have each been rendered.
@@ -107,7 +119,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### path-choice
 
-- **When:** decision measurable, any kind.
+- **When:** decision measurable.
 - **Runs:** main.
 
 1. /benchmark-checklist: why the measure is set before the candidates race, done when the claim, the baseline and a repeatable measure are written.
@@ -115,7 +127,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### research
 
-- **When:** kind research, any surface.
+- **When:** kind research.
 - **Runs:** main.
 
 1. /in-your-own-words: why the question is restated before the search, done when the goal and the answer's shape are written.
@@ -124,7 +136,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ### ship
 
-- **When:** every ticket, after the build.
+- **When:** kind build, fix, refactor, docs or review.
 - **Runs:** main.
 
 1. /check-build: why the build is checked before review, done when the checks the diff reaches pass at the head SHA.
@@ -138,7 +150,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 - **Size narrow:** the Principles line only, no extra step.
 - **Size wide:** /architect first, before any block's steps.
-- **Size large:** split the work with [design-a-workflow.md](design-a-workflow.md). Each unit gets its own Workflow.
+- **Size large:** split the work with [design-a-workflow.md](design-a-workflow.md). Each unit gets its own Workflow, and a unit that still spans more than one surface runs /poteto-mode as its first step, done when its playbook is picked. This is the one rule for /poteto-mode in a Workflow.
 - **Decision open paths:** /prototype, or /variant for one component on one axis.
 - **Decision contested:** /interrogate before the build.
 - **Decision measurable:** the path-choice block.

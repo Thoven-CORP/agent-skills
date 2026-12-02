@@ -1,6 +1,6 @@
 # The brief
 
-The brief is the ticket plus its Workflow, copied verbatim; it adds where the builder works and how it reports. Main posts
+The brief is the ticket plus its Workflow, copied verbatim but for its Main steps, which main runs after the REPORT; it adds where the builder works and how it reports. Main posts
 the filled brief as the root of the build's thread on the team board (THV-2217), and the thread is
 the build's one log: brief, claims, check results, questions, evidence and REPORT. No brief, state,
 report or evidence file is written anywhere.
@@ -35,7 +35,7 @@ RESUME    <<the fix-round line, or none>>
 STANDING  Read ~/.agents/skills/dispatch-work/references/standing.md now and follow it.
 
 WORKFLOW  Load each skill below with the Skill tool at its step, and meet its done line.
-<<the ticket's Workflow section, copied word for word>>
+<<the ticket's Workflow section, copied word for word, without its Main steps>>
 
 CHECK     One line per exit criterion, from the Workflow's Checks: the command or route and the value
           it must return. Measure each once, at the head SHA.
@@ -54,7 +54,8 @@ REPORT    The last reply in this thread, --label kind=report, once the whole dis
   Status    DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED, then THV-<<id>> and one line
   Eval      one row per exit criterion: met or not, with its measurement (command, host and
             result line, or file:line; a capture only when the criterion names one, attached)
-  Skills    one row per Workflow skill: loaded or not, and whether its done line held
+  Skills    one row per skill in the Workflow's Steps and Moments: loaded or not, and whether its
+            done line held
   Checks    each CHECK line with the value measured at the head SHA, then each command
             standing.md names, with its result line and the SHA it ran at, or the id of the
             check reply that holds it

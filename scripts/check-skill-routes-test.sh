@@ -52,8 +52,7 @@ schemas="$SKILLS_REPO/evals/schemas" index_dir="$SKILLS_REPO/skills/dev/orchestr
 mkdir -p "$schemas" "$index_dir" "$HOME/.claude/skills/alpha" "$HOME/.claude/skills/beta"
 : >"$HOME/.claude/skills/alpha/SKILL.md"; : >"$HOME/.claude/skills/beta/SKILL.md"
 index="$index_dir/skill-index.md" fe="$schemas/orchestrate-frontend.json" be="$schemas/orchestrate-backend.json"
-schema() { jq -n --arg id "$1" '{id: $id, questions: {destination: {criteria: ($ARGS.positional | map({(.): "x"}) | add // {})}, workflow: {criteria: {"blk-a": "x", "blk-b": "x", none: "x"}}}}' --args "${@:2}"; }
-blocks="$index_dir/workflow-blocks.md"; printf '### blk-a\n\n### blk-b\n' >"$blocks"
+schema() { jq -n --arg id "$1" '{id: $id, questions: {destination: {criteria: ($ARGS.positional | map({(.): "x"}) | add // {})}, kind: {criteria: {build: "x", fix: "x"}}}}' --args "${@:2}"; }
 
 printf '| `/alpha` |\n| `/beta` |\n' >"$index"
 schema orchestrate-frontend alpha beta >"$fe"; schema orchestrate-backend alpha >"$be"
@@ -70,21 +69,13 @@ check "fails an index row in no schema" fails run "$fe" "$be"
 check "names the index-only row" grep -q 'DRIFT index-only beta' <<<"$(run "$fe" "$be")"
 
 schema orchestrate-frontend alpha beta >"$fe"; schema orchestrate-backend alpha >"$be"
-check "workflow question keys are not read as skills" run "$fe" "$be"
-printf '### blk-a\n### blk-b\n### blk-c\n' >"$blocks"
-check "fails a block in no schema's workflow question" fails run "$fe" "$be"
-check "names the blocks-only block" grep -q 'DRIFT blocks-only block blk-c' <<<"$(run "$fe" "$be")"
-printf '### blk-a\n' >"$blocks"
-check "fails a workflow key with no block" fails run "$fe" "$be"
-: >"$blocks"
-check "refuses an empty blocks file" fails run "$fe" "$be"
-printf '### blk-a\n### blk-b\n' >"$blocks"
-check "passes when workflow keys match the blocks" run "$fe" "$be"
+check "keys of a question other than destination are not read as skills" run "$fe" "$be"
 
 # Workflow mode: a step names "/skill: why ..., done when ...". Fixture skills:
 # alpha is installed and invocable, beta is installed but blocked, gone is cut.
-printf 'alpha\n' >"$INVOCABLE_SOURCE"
-mkdir -p "$HOME/.claude/skills/gone"; : >"$HOME/.claude/skills/gone/SKILL.md"
+printf 'alpha\ndelta\nalpha_\n' >"$INVOCABLE_SOURCE"
+printf 'must_not_exist=(\n  "skills/dev/gone/SKILL.md"\n  "skills/dev/dev/SKILL.md"\n)\n' >"$RETIRED_SOURCE"
+for s in gone delta dev alpha_ principle-lever; do mkdir -p "$HOME/.claude/skills/$s"; : >"$HOME/.claude/skills/$s/SKILL.md"; done
 wf="$lab/workflow.md"
 wrun() { bash "$script" --workflow "$@"; }
 
@@ -100,8 +91,46 @@ check "workflow: refuses a skill that exists but cannot be model-invoked" fails 
 check "workflow: names the blocked skill" grep -q '^NOT-INVOCABLE /beta' <<<"$(wrun "$wf")"
 printf '1. /alpha: why the frame is read, done when it is named.\n2. /nowhere: why, done when.\n' >"$wf"
 check "workflow: refuses a skill that does not exist" fails wrun "$wf"
-printf '## a-block\n\n1. /alpha: why the frame is read, done when it is named.\n2. Build the card.\n3. /alpha: why it is read again, done when the report says so.\n' >"$wf"
+printf '## a-block\n\n1. /alpha: why the frame is read, done when it is named.\n2. Build the card, done when the lab shows it.\n3. /delta: why it is checked, done when the report says so.\n' >"$wf"
 check "workflow: passes a valid block" wrun "$wf"
+: >"$RETIRED_SOURCE.empty"
+check "workflow: refuses an empty retired list" fails env RETIRED_SOURCE="$RETIRED_SOURCE.empty" bash "$script" --workflow "$wf"
+
+# Skills are read by a line's shape: steps, Moments, Principles. Checks and prose
+# hold routes, paths and URLs, which are not skills.
+step1='1. /alpha: why the cause is found, done when it is named.'
+for text in 'CHECK: the /lessons page renders.' 'CHECK: writes the log to /tmp' 'CHECK: `curl -s "${BASE_URL}/health"`' 'Checks\n- Exit 1: GET /api/health returns 200, and /marketplace lists teachers.'; do
+  printf '%s\n%b\n' "$step1" "$text" >"$wf"
+  check "workflow: a Check line is not read for skills ($text)" wrun "$wf"
+done
+for step in '2. /Alpha: why, done when it runs.' '2./gone: why, done when it runs.' '2. a gate (e.g./gone), done when it runs.' '2. /dev: why, done when it runs.' '2. Open /teacher, done when it renders.' '2. /alpha_: why, done when it runs.'; do
+  printf '%s\n%s\n' "$step1" "$step" >"$wf"
+  check "workflow: refuses a step naming a skill that is not a lowercase routed name ($step)" fails wrun "$wf"
+done
+printf '%s\n2. /Alpha: why, done when it runs.\n' "$step1" >"$wf"
+check "workflow: names the upper-case skill" grep -q '^BAD-NAME /Alpha' <<<"$(wrun "$wf")"
+printf '%s\nMoments: copy changes → /gone\n' "$step1" >"$wf"
+check "workflow: refuses a cut skill on the Moments line" fails wrun "$wf"
+
+printf '%s\nPrinciples: lever, principle-made-up\n' "$step1" >"$wf"
+check "workflow: refuses a principle with no principle skill" fails wrun "$wf"
+check "workflow: names the missing principle" grep -q '^NO-PRINCIPLE principle-made-up' <<<"$(wrun "$wf")"
+printf '%s\nPrinciples: lever\n' "$step1" >"$wf"
+check "workflow: passes an installed principle that is not invocable" wrun "$wf"
+
+printf '1. /alpha\n' >"$wf"
+check "workflow: refuses a skill step with no done line" fails wrun "$wf"
+printf '%s\n2. Build the card.\n' "$step1" >"$wf"
+check "workflow: refuses a plain step with no done line" fails wrun "$wf"
+printf '%s\n2. Build the card, then read it in the lab,\n   done when every state renders.\n' "$step1" >"$wf"
+check "workflow: reads a done line wrapped onto the next line" wrun "$wf"
+
+printf '%s\n2. /delta: why, done when it runs.\n3. /alpha: why again, done when it runs.\n' "$step1" >"$wf"
+check "workflow: refuses a Steps list naming a skill twice" fails wrun "$wf"
+check "workflow: names the repeated skill" grep -q '^TWICE /alpha' <<<"$(wrun "$wf")"
+printf '### a\n%s\n### b\n%s\nSteps\n%s\nMain steps\n%s\n' "$step1" "$step1" "$step1" "$step1" >"$wf"
+check "workflow: a skill may lead a step once in each block or list" wrun "$wf"
+
 : >"$INVOCABLE_SOURCE"
 check "workflow: refuses an empty invocable list" fails wrun "$wf"
 

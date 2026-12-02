@@ -1,5 +1,5 @@
 {
-  "note": "Behaviour check for orchestrate's workflow questions (THV-2339). Not a destination case, so run-eval.sh reads this file only in --workflow mode. Handwritten requests, one per kind. Gold is drafted from workflow-blocks.md; Andres reviews disagreements before any result is quoted.",
+  "note": "Behaviour check for orchestrate's cut step, the class questions (THV-2339). Not a destination case, so run-eval.sh reads this file only in --workflow mode. Handwritten requests, one per kind. Gold is drafted from workflow-blocks.md; Andres reviews disagreements before any result is quoted.",
   "cases": [
     {
       "id": "w1-build-component",
@@ -102,7 +102,7 @@
       "gold": {
         "schema": "orchestrate-backend",
         "kind": "docs",
-        "workflow": "none"
+        "workflow": "ship"
       }
     }
   ]

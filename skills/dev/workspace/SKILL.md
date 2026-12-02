@@ -49,7 +49,7 @@ Each kind of writing has one home. Write it there; everywhere else links to it.
 | Current truth: the goal and why, what each screen shows and does, its rules and design source | The Project's Spec document, from the Spec template | Builders, reviewers, Andres |
 | How it is built: shape, units, data, payload fields, modules by path, the seam between the repos | The Project's Architecture document, from the Architecture template | Builders, reviewers |
 | History: what we worked on, what he decided, what we brainstormed and turned down and why, paraphrased, and the chat it came from | The Project's Log document, from the Log template | Main and grills, before asking or ruling |
-| One unit of work | The issue, from the Build ticket template (Work item for other work). The builder's brief is the issue plus its Workflow, copied verbatim | The builder |
+| One unit of work | The issue, from the Build ticket template (Work item for other work). The builder's brief is the issue plus its Workflow, copied verbatim but for its Main steps | The builder |
 | Where the Project stands | The description's first block, "Where we are": 200 words at most | Andres |
 | Purpose, scope, approach, sources of truth | The Project description, through `$linear-project` | Everyone |
 | Progress, risk, handoff, next step | A Project Update with health (WORKFLOW.md, "Project Update") | Andres |

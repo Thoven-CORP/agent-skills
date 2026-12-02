@@ -38,10 +38,10 @@ Two jobs: route an ambiguous request, and build a ticket's workflow at cut.
 
 to-tickets and workspace triage acceptance call this at ticket cut. dispatch-work reads the result and never rebuilds it.
 
-1. Classify the ticket on the four questions in workflow-blocks.md: kind, surface, size, decision. Done when each has one answer.
-2. Match the blocks whose When line holds. Done when the Blocks line names each one.
-3. When no block holds, compose steps from the index, one skill per step, and take moments from its Fires at column. When size is large, split the work with [references/design-a-workflow.md](references/design-a-workflow.md) and give each unit its own Workflow.
-4. Write the ticket's Workflow section: Class line, Blocks, Principles (two or three principle skills), Steps (each a skill with its leading slash, why it runs and when it is done), Moments. prompt-generator then writes each why and done line and the Checks. Done when `scripts/check-skill-routes.sh --workflow` passes on the section.
+1. Classify the ticket: run `classify` on the repo's schema (step 2 of the first job) with the ticket's text as stdin. Each binding answer fills its question; the moves, frame, state and risk answers add the surface motion and the signals. Answer what is left unbound yourself from the five questions in workflow-blocks.md. Done when the Class line holds an answer to each question.
+2. Run `~/thoven/agent-skills/scripts/workflow-blocks.py match "<Class line>"`. Done when the Blocks line names each block it prints.
+3. Compose the steps (workflow-blocks.md, "Composing steps"): builder blocks merge into Steps, one step per skill at its Fires at moment, and blocks that run in main go under Main steps. Add each modifier's step and the moments from the index's Fires at column. When no builder block holds, compose Steps from the index. When size is large, split the work with [references/design-a-workflow.md](references/design-a-workflow.md) and give each unit its own Workflow. Done when every step ends on a done line.
+4. Write the ticket's Workflow section: Class, Blocks, Principles (two or three, each an installed principle skill, written without the slash), Steps, Moments, Checks and Main steps, in that order. prompt-generator then writes each why and done line and the Checks. Done when `scripts/check-skill-routes.sh --workflow` and `scripts/workflow-blocks.py check` both pass on the section.
 
 ## Rules
 
@@ -61,7 +61,8 @@ change, `/how` walks a subsystem, and `/why` gives the motivation behind one.
 ## Keeping the index honest
 
 The schemas in `evals/schemas/orchestrate-*.json` are the classifier's outcome
-lists, one per repo; the index is the fallback and the reference. Every schema key
+lists, one per repo: the destination for the first job, the class questions for the second. The
+index is the fallback and the reference. Every schema key
 has a row in the index, and every row is a key in at least one schema.
 `scripts/check-skill-routes.sh` resolves every destination and fails on either
 drift. Run it after editing the index or a schema.
@@ -69,4 +70,5 @@ drift. Run it after editing the index or a schema.
 ```
 scripts/check-skill-routes.sh skills/dev/orchestrate/SKILL.md skills/dev/orchestrate/references/*.md evals/schemas/orchestrate-frontend.json evals/schemas/orchestrate-backend.json
 scripts/check-skill-routes.sh --workflow skills/dev/orchestrate/references/workflow-blocks.md
+scripts/workflow-blocks.py check --schema evals/schemas/orchestrate-frontend.json --schema evals/schemas/orchestrate-backend.json
 ```

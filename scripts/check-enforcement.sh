@@ -59,6 +59,12 @@ elif [ -d "$O" ]; then
       && pass "every workflow block skill resolves and can be invoked" \
       || fail "workflow blocks name skills a builder cannot load: $(grep -E '^(DEAD|RETIRED|NOT-INVOCABLE|FAIL)' /tmp/routes-$$.txt | awk '{print $2}' | paste -sd, -)"
     rm -f /tmp/routes-$$.txt
+    if [ -f "$SD/workflow-blocks.py" ]; then
+      BLOCKS="$O/references/workflow-blocks.md" python3 "$SD/workflow-blocks.py" check >/tmp/routes-$$.txt 2>&1 \
+        && pass "every workflow block is reachable from a classification" \
+        || fail "workflow blocks: $(grep -c '^FAIL' /tmp/routes-$$.txt) problems ($(grep '^FAIL' /tmp/routes-$$.txt | head -3 | paste -sd';' -))"
+      rm -f /tmp/routes-$$.txt
+    fi
   fi
 else
   fail "orchestrate not installed at ~/.agents/skills-on-demand"

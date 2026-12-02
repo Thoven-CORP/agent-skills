@@ -15,7 +15,7 @@ reruns only the checks whose files it touched. Wider suites run once, when the b
 green.
 
 The review cites the brief's CHECK lines beside the report's Checks row, value against value, and
-reads the Skills row for any Workflow skill left unloaded.
+reads the Skills row for any skill in the Workflow's Steps or Moments left unloaded.
 
 **Done when:** every exit criterion has a verdict with its measurement at the head SHA.
 
