@@ -46,7 +46,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
 |---|---|---|
 | In Review with no open PR | no open PR names it, and it is not a docs ticket | `In Progress`, or open its PR |
 | Merged or Done with nothing merged | no merged PR mentions it or its parent, no commit on `main` or an integration branch names it or its parent, and it is not a docs ticket | one evidence line naming where it shipped, or `Todo` |
-| Open ticket whose PR merged | a closing PR merged and none is open | `Done` when it merged into `main`, else `Merged` |
+| Open ticket whose PR merged | a closing PR merged and none is open, or an In Review ticket's linked PR merged without closing it | `Done` when it merged into `main`, else `Merged` |
 | Branch for a closed ticket | origin has a `thv-n` branch for a Done or Canceled ticket | prune or delete the branch |
 | Worktree for a closed ticket | a worktree's branch or folder names a closed ticket | `thoven-worktree remove` |
 | Follow-up or Tech debt with no yes | an open ticket has the label and no dated word of his | fold into the parent, fix now, or close |

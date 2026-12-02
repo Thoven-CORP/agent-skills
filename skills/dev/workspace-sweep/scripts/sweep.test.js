@@ -172,11 +172,14 @@ test("a PR linked as a Linear attachment or named in a comment counts; a ticket 
       issue("THV-96", "In Review", "started"),
       issue("THV-97", "Done", "completed", said("This was not fixed by frontend #7.")),
       issue("THV-98", "Done", "completed", attached("frontend-remote/pull/404")),
+      issue("THV-99", "In Review", "started", attached("frontend-remote/pull/7")),
     ],
     evidence,
   };
-  assert.deepEqual(sweep(input).rows.map((r) => [r.id, r.kind]),
-    [["THV-90", "closed-no-merge"], ["THV-96", "review-no-pr"], ["THV-97", "closed-no-merge"], ["THV-98", "closed-no-merge"]]);
+  const rows = sweep(input).rows;
+  assert.deepEqual(rows.map((r) => [r.id, r.kind]),
+    [["THV-90", "closed-no-merge"], ["THV-96", "review-no-pr"], ["THV-97", "closed-no-merge"], ["THV-98", "closed-no-merge"], ["THV-99", "open-pr-merged"]]);
+  assert.match(rows.find((r) => r.id === "THV-99").proposal, /"Done" THV-99/);
 });
 
 test("a Writes to: that names a document is a doc ticket, and one that writes code is not", () => {

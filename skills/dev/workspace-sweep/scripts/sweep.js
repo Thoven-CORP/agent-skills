@@ -161,12 +161,14 @@ function sweep(input) {
       add(issue, "closed-no-merge", "no merged PR and no commit on main or an integration branch names it" + (issue.parent ? " or its parent " + issue.parent : "") + (issue.writesTo ? "; Writes to: " + issue.writesTo : "; no Writes to: line"),
         "comment one evidence line naming where it shipped, or set-status.js \"Todo\" " + issue.id);
     }
-    if (!closed && closingMerged.length && !open.length) {
-      const intoMain = closingMerged.filter((pr) => pr.baseRefName === "main");
+    const fromTicket = !closingMerged.length && /^in review$/i.test(issue.state);
+    const merged = fromTicket ? named.filter((pr) => pr.state === "MERGED") : closingMerged;
+    if (!closed && merged.length && !open.length) {
+      const intoMain = merged.filter((pr) => pr.baseRefName === "main");
       const target = intoMain.length ? "Done" : "Merged";
       if (!(target === "Merged" && isMerged(issue))) {
-        const pr = (intoMain[0] || closingMerged[0]);
-        add(issue, "open-pr-merged", prRef(pr) + " merged into " + pr.baseRefName + " " + String(pr.mergedAt || "").slice(0, 10),
+        const pr = (intoMain[0] || merged[0]);
+        add(issue, "open-pr-merged", prRef(pr) + " merged into " + pr.baseRefName + " " + String(pr.mergedAt || "").slice(0, 10) + (fromTicket ? "; linked on the ticket, did not close it" : ""),
           "set-status.js \"" + target + "\" " + issue.id);
       }
     }
