@@ -53,7 +53,7 @@ Detect **type** and **complexity tier** from the user's request.
 | PRD/Spec | "PRD", "spec", "requirements", "user stories" |
 | Testing | "write tests", "test strategy", "QA", "coverage" |
 | Creative/Brainstorming | "brainstorm", "ideate", "explore options" |
-| Cross-Codebase Handoff | "handover to backend", "backend prompt", "cross-team" |
+| Work across both repos | "handover to backend", "backend prompt", "cross-team". Not a prompt: one builder works both trees through `/dispatch-work` |
 | General | Doesn't fit above categories |
 
 **Complexity Tiers:**
@@ -147,7 +147,6 @@ After classification, identify which existing skills the generated prompt should
 | PRD/Spec | `/grill-with-docs`, `/product-strategy-brainstorming` | — |
 | Testing | `superpowers:test-driven-development` | `/check-build` (quick mode) |
 | Creative/Brainstorming | `/grill-with-docs` | — |
-| Cross-Codebase Handoff | — | — |
 | Refactoring | `/simplify` | `/check-build` |
 | SEO work | `/programmatic-seo` | `/check-build` |
 | New component or page | `/thoven-designer`, `/building-components` | `/accessibility-check`, `/mobile-audit` |
@@ -296,8 +295,6 @@ digraph enhance {
 
 **Creative/Brainstorming:** Divergent exploration boundaries, constraints, evaluation criteria, output format, number of variations.
 
-**Cross-Codebase Handoff:** Business context, data contract, "don't care" section, existing patterns, scale context.
-
 Full checklists with examples in each template file under `templates/`.
 
 ---
@@ -316,7 +313,6 @@ Full checklists with examples in each template file under `templates/`.
     audit.md                            <- Code/security/a11y audit prompts
     prd-spec.md                         <- Product requirement docs
     testing.md                          <- Test strategy/creation prompts
-    cross-codebase-handoff.md           <- Frontend-to-backend handovers
   history/
     YYYY-MM-DD-[task-summary].md        <- Saved reference prompts
 ```

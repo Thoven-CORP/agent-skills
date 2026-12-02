@@ -47,7 +47,7 @@ Detect **type** and **complexity tier** from the user's request.
 | PRD/Spec | "PRD", "spec", "requirements", "API contract" | Endpoint specs, data contracts, business rules |
 | Testing | "write tests", "test strategy", "coverage", "specs" | Model specs, request specs, service specs, factories |
 | Migration | "migration", "schema change", "add column", "index" | DB migrations with rollback safety, zero-downtime |
-| Cross-Codebase Handoff | "handover to frontend", "frontend prompt", "API contract for frontend" | Backend-to-frontend endpoint/contract handoffs |
+| Work across both repos | "handover to frontend", "frontend prompt", "API contract for frontend" | Not a prompt: one builder works both trees through `/dispatch-work` |
 | General | Doesn't fit above | Flexible structure |
 
 **Complexity Tiers:**
@@ -100,7 +100,6 @@ Detect **type** and **complexity tier** from the user's request.
 | PRD/Spec | Structured sections + JTBD | Endpoint contract → business rules → edge cases → data shapes |
 | Testing | Least-to-Most | Build from model spec → service spec → request spec → integration |
 | Migration | Structured step-by-step + safety gates | Pre-check → schema change → index → backfill → verify → rollback plan |
-| Cross-Codebase Handoff | Requirements-only + debate-first | Receiver (frontend) owns architecture; backend specifies contract only |
 | General | Chain of Thought | Safe default |
 
 See `references/prompting-frameworks.md` for full framework catalog.
@@ -125,7 +124,6 @@ After classification, identify which existing skills AND agents the generated pr
 | PRD/Spec | `/grill-with-docs` (validate design before specifying) | `/feature-ledger` (break spec into executable tasks) | — |
 | Testing | `/production-data-audit` (understand real data shapes) | `/check-build` (confirm tests actually pass) | — |
 | Migration | `/safe-migrate` (always — pre-flight safety checks) | `/check-build` (confirm migration succeeded in both envs), `/publish` (if deploying) | — |
-| Cross-Codebase Handoff | — | `/frontend-handover` (orchestrates the full handoff) | — |
 | General | — | `/check-build` (always) | Route through `/orchestrate` if type is ambiguous |
 
 #### Prompt Type → Agent Mapping
@@ -139,7 +137,6 @@ After classification, identify which existing skills AND agents the generated pr
 | PRD/Spec | `api-designer` (API contract design) | `architecture-reviewer` (validate spec feasibility) | `general-purpose` (check existing patterns) |
 | Testing | `qa-expert` (test strategy), `test-automator` (test generation) | `code-reviewer` (review test quality) | `general-purpose` (Rails testing conventions) |
 | Migration | `master-backend-ai-rails` (migration safety), `postgres-pro` (PostgreSQL specifics) | `database-administrator` (verify migration) | `performance-engineer` (if large table migration) |
-| Cross-Codebase Handoff | `api-designer` (contract clarity) | — | `frontend-developer` (validate frontend can consume) |
 | General | `general-purpose` (default codebase expert) | `code-reviewer` (general review) | — |
 
 #### Domain-Conditional Agents (apply to ANY prompt type)
@@ -336,14 +333,6 @@ Enhancement focus areas:
 - [ ] Error response shapes for each failure mode
 - [ ] Rate limiting considerations (Rack::Attack)
 - [ ] Pagination (Kaminari) for list endpoints
-
-### Cross-Codebase Handoff (Backend → Frontend)
-- [ ] Endpoint spec (URL, method, params, response JSON)
-- [ ] Auth requirements (JWT Bearer token, role needed)
-- [ ] Error response shapes (status codes + JSON body for each error)
-- [ ] Pagination details (Kaminari cursor/page format)
-- [ ] Rate limits if applicable
-- [ ] "What we don't care about" (how frontend renders, state management, component structure)
 
 ---
 

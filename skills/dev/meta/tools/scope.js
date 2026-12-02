@@ -5,7 +5,7 @@
 // node scope.js '<spaceLabel>'
 //   exit 0, print JSON { folder, nowHeading }
 // node scope.js '<spaceLabel>' '<writePath>'
-//   exit 0 if writePath is inside the bind or is STATE.md / monitor/
+//   exit 0 if writePath is inside the bind or is STATE.md
 //   exit 1 otherwise
 
 const path = require('node:path');
@@ -33,11 +33,7 @@ function allowedWrite(label, writePath) {
   const abs = path.resolve(writePath);
   const folder = path.resolve(THOVEN, b.folder);
   const state = path.resolve(THOVEN, '.workspace/STATE.md');
-  const monitor = path.resolve(THOVEN, '.workspace/monitor');
   if (abs === state) return { ok: true, bind: b, via: 'state' };
-  if (abs === monitor || abs.startsWith(monitor + path.sep)) {
-    return { ok: true, bind: b, via: 'monitor' };
-  }
   if (abs === folder || abs.startsWith(folder + path.sep)) {
     return { ok: true, bind: b, via: 'folder' };
   }

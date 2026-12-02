@@ -44,7 +44,6 @@
 | PRD/Spec | Skeleton of Thought + JTBD framing | CO-STAR for stakeholder framing |
 | Testing | Least-to-Most | Few-Shot for test format |
 | Creative/Brainstorming | Divergent + Constraints | Tree of Thoughts for evaluation |
-| Cross-Codebase Handoff | Requirements-Only | Prompt Chaining (design → implement) |
 | Backend Pre-Implementation | Tree of Thoughts + Step-Back | ReAct for exploration |
 | General/Unknown | CoT | Safe default |
 
