@@ -1,11 +1,13 @@
 ---
 name: start-staging
-description: Start a deliberate, timed Thoven staging session with selected frontend and backend commits; also check, extend, or stop that session. Use for explicit staging availability requests, separate from merging code or publishing production.
+description: Start a deliberate, timed Thoven staging session with selected frontend and backend commits; also check, extend, or stop that session. Use for explicit staging availability requests and as qa-product's first step before a walk on staging ahead of a publish, separate from merging code or publishing production.
 ---
 
 # Start staging
 
 Make `https://staging.thoven.co` usable for a bounded testing session. Merging to `main` neither starts staging nor updates an active session's selected versions. Discussing or editing this skill authorizes no provider changes.
+
+This skill is also `qa-product`'s hand-off before a pre-publish walk on staging: QA loads it, pins the pair it is about to walk, and starts walking when step 6 reports staging ready. The walk keeps its own bounded hold (step 6).
 
 ## Sources and authority
 

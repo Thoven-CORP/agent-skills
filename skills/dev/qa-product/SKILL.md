@@ -13,7 +13,8 @@ agent-browser is the QA tool. A journey that walks clean and is stable becomes a
 
 | The run | Load |
 |---|---|
-| A change on a branch, local or on staging (the default) | [references/walk.md](references/walk.md) |
+| A change on a branch, run locally (the default) | [references/walk.md](references/walk.md) |
+| A change on staging, before a publish | the `start-staging` skill until it reports staging ready with your pair, then [references/walk.md](references/walk.md) |
 | A production report to reproduce | [references/prod-snapshot.md](references/prod-snapshot.md) for the data, then [references/walk.md](references/walk.md) |
 | Production, after a promote | [references/production.md](references/production.md) |
 
