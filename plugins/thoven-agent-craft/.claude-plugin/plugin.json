@@ -1,0 +1,8 @@
+{
+  "name": "thoven-agent-craft",
+  "version": "0.1.0",
+  "description": "Write better agent work: author skills and subagents, engineer context, generate prompts, research with citations, and write a /goal condition.",
+  "author": {
+    "name": "Thoven"
+  }
+}

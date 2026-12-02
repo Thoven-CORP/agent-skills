@@ -54,6 +54,33 @@ grep -l "<a line you just added>" ~/.agents/skills/*/SKILL.md \
 
 The canonical hit is what matters for Codex; agent-specific hits confirm the other requested adapters.
 
+## Install as Claude Code plugins, by department (optional)
+
+This repo is also a Claude Code plugin marketplace, `thoven-skills`. Each plugin is one small department of work, so you install only the ones you use. It is an alternative to the `npx skills add` route above, which is unchanged and still installs every skill. Use one route per machine so a skill is not installed twice.
+
+| Plugin | Skills | For |
+| --- | --- | --- |
+| `thoven-design` | 7 | Designing a screen, art, copy, journeys, the product map |
+| `thoven-frontend` | 6 | Next.js motion, interface craft, accessibility, mobile, design QA |
+| `thoven-backend` | 7 | Rails endpoints, migrations, specs, flags, frontend handover |
+| `thoven-security` | 5 | Security, COPPA/VPC and compliance review |
+| `thoven-quality` | 5 | Checks, tests, debugging, QA as a user, testing runbooks |
+| `thoven-growth` | 4 | GEO/SEO, email, cutting AI tells |
+| `thoven-ops` | 5 | Weekly ops, class activity, receipts, account deletion (needs production-data access) |
+| `thoven-strategy` | 8 | Product fundamentals, boardroom, advisor, legal risk, market research |
+| `thoven-learning` | 3 | Learning science, Socratic tutor, courses |
+| `thoven-agent-craft` | 7 | Writing skills, subagents, prompts, research, goals |
+
+```
+/plugin marketplace add Thoven-CORP/agent-skills
+/plugin install thoven-design@thoven-skills
+/plugin marketplace update thoven-skills
+```
+
+Claude Code on the web reads the same marketplace from the GitHub repo. A plugin's skills run as `/<plugin>:<skill>`, for example `/thoven-design:thoven-branding`.
+
+**Where the list lives.** `plugins/departments.json` is the only list of which skill sits in which department. After you edit it, run `scripts/build-plugins.py`: it writes each `plugins/<dept>/.claude-plugin/plugin.json`, symlinks the skills into `plugins/<dept>/skills/` and rewrites `.claude-plugin/marketplace.json`. `scripts/build-plugins.py --check` fails when those files are stale. A skill sits in one department only. Skills tied to one person's machine (Obsidian vault, Mac mini, the dispatch and worktree harness) stay out of every department; the `npx` route still installs them.
+
 ## Update after we change skills
 
 Two commands update two sets of skills, then two follow-ups put your local setup back. Run them in

@@ -1,0 +1,8 @@
+{
+  "name": "thoven-security",
+  "version": "0.1.0",
+  "description": "Review Thoven code for security and children's-privacy risk: auth, payments, student data, COPPA and VPC gates, browser security and the compliance audit.",
+  "author": {
+    "name": "Thoven"
+  }
+}

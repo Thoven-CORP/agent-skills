@@ -1,0 +1,8 @@
+{
+  "name": "thoven-quality",
+  "version": "0.1.0",
+  "description": "Check work before calling it done: pick the narrowest check, write tests that earn their place, debug to the root cause, QA as a real user, write a testing runbook.",
+  "author": {
+    "name": "Thoven"
+  }
+}
