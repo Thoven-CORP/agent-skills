@@ -62,7 +62,7 @@ Done is every exit criterion on the ticket shown true on the build a user reache
 
 ## Delegation
 
-- Subagents run from main through `dispatch-work`, as Claude Code subagents with `model` and `effort` from `~/.claude/pstack-models.md`. A builder loads the skills its ticket's Workflow names; `/poteto-mode` is for large multi-surface work only. Codex only when he asks for it by name.
+- Subagents run from main through `dispatch-work`, as Claude Code subagents with `model` and `effort` from `~/.claude/pstack-models.md`. A builder loads the skills its ticket's Workflow names; `/poteto-mode` follows its skill index row. Codex only when he asks for it by name.
 - Guard main's context: bulk reads go to subagents. A new unit of work gets a fresh agent, and an agent finishes the unit it holds.
 - Once he approves a plan, independent units fan out at once (subagents in one tree when their files do not overlap); a serial order names the dependency behind it. The next wave dispatches only after the last one is closed: its changes on the work-session page, Linear updated, and the next units shown to him in order. Never a worktree for a minor fix.
 - When the machine is slow, rank processes by memory, trace each to its session, and propose stopping only one that breaks a rule (a headless browser or `next-server` on the laptop). Never suggest closing a Claude session.

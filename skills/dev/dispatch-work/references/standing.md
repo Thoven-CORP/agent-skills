@@ -42,7 +42,8 @@ it does not say.
 - Whether a user-facing change is walked as its users, and which journeys, is `qa-product`
   ("Pick the run", [SKILL.md](../../qa-product/SKILL.md)).
 - Skills: load each skill the brief names, at its step, with the Skill tool; when it refuses, read that
-  skill's `SKILL.md` in full. Load another only when the work hits a moment the brief missed, and
+  skill's `SKILL.md` in full. Load another only when the work hits a moment the brief missed (the Fires at column of
+  `~/.agents/skills/orchestrate/references/skill-index.md`), and
   say so in the thread. Before reading Sentry, prod SQL, Mixpanel or SendGrid, read
   `~/.agents/skills/debug/references/vendor-access.md` for the org, project and tool to use.
 - Browser driving and screenshots go to a Sonnet subagent with a narrow brief that returns paths
