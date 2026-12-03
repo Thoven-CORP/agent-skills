@@ -10,7 +10,7 @@ description: >-
 
 One review per PR, on its final diff. Each axis runs in its own fresh subagent, because a change
 can follow every standard and build the wrong thing, or build the right thing badly, and one
-context reviewing both lets one axis hide the other. This skill reports findings and stops; in a
+context reviewing both lets one axis hide the other. This skill reports findings, records a pass, and stops; in a
 dispatch, [dispatch-work review.md](../dispatch-work/references/review.md), "Handling findings",
 decides what each one becomes.
 
@@ -72,4 +72,25 @@ Put each axis under its own heading (`## Standards`, `## Spec`, `## Code`) as it
 merge or rerank findings across axes. End with one line: the count per axis and per kind, and the
 worst finding in each axis.
 
-**Done when:** every exit criterion has a row and every finding has file:line and a kind. Then stop.
+**Done when:** every exit criterion has a row and every finding has file:line and a kind.
+
+## 5. Record a pass
+
+The review passes when every exit-criterion row is met (or Spec reports no spec) and no axis reports
+a User bug or a Broken ruling. On a pass, write the record for the head SHA from step 1, in the
+PR's tree:
+
+```bash
+~/thoven/agent-skills/enforcement/bin/review-record <head sha> "<the count line from step 4>"
+```
+
+`review-record` is the record's only writer; the Bash guard refuses any other command that names
+the record's path, and holds `gh pr merge --auto` until the record exists for the SHA it names with
+`--match-head-commit` (`enforcement/rules/branches-and-prs.md`, "Merge gate"). A fix committed
+after the review gets a review of the fix commits, based on the reviewed head, and its pass writes
+the record for the new head. After a merge of the base that resolved no conflict, write the record
+for the merge commit with the reviewed head's count line; a merge that resolved a conflict gets a
+review of the merge commit.
+
+**Done when:** the record exists for the head SHA, or the report names the finding that withholds
+it. Then stop.

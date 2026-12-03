@@ -20,10 +20,11 @@ Board cleanup, which lines tickets up with their pull requests, branches and wor
 ## Pitfalls
 
 - When Andres describes a problem and asks for a ticket, write it with what is known and the candidates named as candidates; investigate or grill only when he asks. (LEARNINGS 2026-09-03)
-- Fix a finding in its round, or make it a sub-issue of its ticket when it is too big for one (law, "Own what you find"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups"). Close a done or stale ticket with one evidence line instead of moving it. (LEARNINGS 2026-09-29, 2026-11-12, 2026-11-23)
+- Fix a finding in its round, or write it to Linear in the same turn as a sub-issue of its ticket when it is too big for one, including when a triage skill is refused (law, "Own what you find"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups"). Close a done or stale ticket with one evidence line instead of moving it. (LEARNINGS 2026-09-29, 2026-11-12, 2026-11-23, 2026-12-03)
 - After every merge or promote, check the Project's open tickets against the merged diff by id and file path, and put each one it fixed into the write set with its SHA in the same turn; say how each review finding was settled: fixed, a sub-issue, or asked. (LEARNINGS 2026-09-29)
 - Close a research ticket once its findings are build tickets, and cancel the tickets the research made stale. (LEARNINGS 2026-10-03)
 - When an issue has no `Writes to:` line, write the spec into its Linear description below Andres's text with `Writes to: this ticket`, through `save_issue` patch ops, then check its embeds survived. (LEARNINGS 2026-10-03)
+- While Andres holds writes, keep the held list in a file in the session's scratchpad, which survives compaction, and show it to him when the hold lifts. A design ticket's exit criteria point at its Paper page. (LEARNINGS 2026-12-03)
 
 ## Project setup and live context
 

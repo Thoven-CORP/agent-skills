@@ -5,6 +5,30 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — Analytics are proven by a unit test and production Live View, never on staging
+
+> reflect · 2026-12-03 · 34b5a095 · discovery · applied · seen 1
+
+**What happened.** Main planned to prove analytics on staging, then found at 21:40 that staging has no Mixpanel token and sends nothing. The 2026-11-09 entry below lists "Mixpanel event" among the effects to check on staging.
+**Why.** walk.md's "Off-screen effects" sends every effect the screen cannot show to staging's database or a provider dashboard, and staging's Mixpanel is empty by design.
+**What changed.** walk.md "Off-screen effects": an analytics event is proven by a unit test on its track call and, after publish, by production Live View. The 2026-11-09 entry's Mixpanel line is superseded.
+
+## 2026-12-03 — A finding that repeats only on a slow phone is a performance bug
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** A walker reported a phone tap that "did nothing" on the Create account popup and put it down to the video tool after one fast tap. The real cause was 2.35 MB of art over a slow connection.
+**Why.** diagnose-and-report's cause table had no row for a symptom that only shows under real-phone conditions, so "Walker error" or "Environment limit" absorbed it.
+**What changed.** A Pitfalls line, and a "Product bug (performance)" row in diagnose-and-report.md: it repeats only on the cheap-phone profile.
+
+## 2026-12-03 — Walk landing, conversion and dashboard journeys on the cheap-phone profile
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** The Create account popup passed staging videos and a desktop production walk. On Andres's phone its art drew 37.3 s after the tap, from 2.35 MB of PNGs. Andres asked for a throttled walk himself (12-03 03:08) and again as this run's seed.
+**Why.** Nothing in qa-product throttled the network or the CPU. The "Network and performance" verdict row went out with the fc43933fc rename, so no walk recorded load numbers.
+**What changed.** walk.md step 2 runs landing, conversion and dashboard journeys, and any journey through a change that adds images, animation or pixels, on journey-map's cheap-phone profile. A new "Network and performance" section records tap-to-usable, tap-to-art-drawn, bytes and layout shift, with budgets. production.md step 3 walks the conversion surface a release changed on the same profile. A step at seen 1 because Andres asked for it.
+
 ## 2026-11-30 — qa-product owns when a walk is owed
 
 > reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 2

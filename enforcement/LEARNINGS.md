@@ -5,6 +5,30 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — The Bash guard holds `gh pr merge --auto` until pre-enqueue and review ran for HEAD
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1
+
+**What happened.** From 21:39 to 00:27, #819 and the backend PR left the merge queue seven times, about 1.5 h with production waiting. Neither pre-enqueue nor `review-change` ran before the queue, and the review that did run came after the prod tag.
+**Why.** branches-and-prs.md asked for pre-enqueue and a review before arming auto-merge, but nothing checked it, and check-build, which holds the landing steps, never loaded.
+**What changed.** Andres approved new check (a) on 2026-12-03. `hooks/thoven-guard-bash` holds every `gh pr merge` with no merge method and no `--disable-auto` until `$(git rev-parse --git-common-dir)/thoven/` holds `review-<sha>` and, in a repo with `scripts/ci/pre-enqueue.sh`, `pre-enqueue-<sha>`, for the SHA named by the required `--match-head-commit`; it refuses `--admin`, a `--repo` that is not `origin`, and any other command that names a record's path. `bin/review-record` is the review record's only writer, run by `review-change` step 5 on a pass; the frontend's pre-enqueue writes its record (frontend PR). branches-and-prs.md names the gate as "Merge gate". Tests: `bin/thoven-guard-merge-gate-test`, `bin/review-record-test`.
+
+## 2026-12-03 — poteto-agent commits as it goes; mini-run stops a run by label
+
+> reflect · 2026-12-03 · 34b5a095 · tooling · applied · seen 1
+
+**What happened.** Nine poteto-agent builders hit `maxTurns: 60`, several with nothing committed. At 01:47 a `pkill -f` on the mini was refused and the agent read pids from `ps` by hand.
+**Why.** `agents/poteto-agent.md` named no commit cadence and no stop before the cap. `bin/mini-run` had no way to end one run without a pattern kill.
+**What changed.** poteto-agent.md: `git add` each new file, then `git commit -- <paths>` as each unit is verified. `mini-run --label <name>` records the run's pid and its start time on the mini and is refused while a live run holds the name; the record drops when the run exits. `mini-run --stop <name>` kills only that tree when the start time still matches, and otherwise removes the stale record and exits 3. `bin/mini-run-test` covers each case and checks that no process of a stopped run survives.
+
+## 2026-12-03 — arena: causes cite a reproduction, mechanisms are traced, criteria are observed
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** At 01:41 the arena brief for the Create account popup carried an unverified cause, "preload on mount of every page". The judge scored "reuses the in-flight fetch" from the code, and the candidate "ran no checks", so a warm-up that never runs on public pages shipped.
+**Why.** `skill-overrides/arena.SKILL.md` let a brief state a cause without a reproduction, let the judge score a mechanism from code, and let Phase F verify without observing each criterion on the route.
+**What changed.** The override gains a Pitfalls section: every known cause cites a reproduction (Phase A), the judge traces each claimed mechanism to where it mounts (Phase C), and Phase F observes each rubric criterion on the real route.
+
 ## 2026-12-02 — every PR body carries a picture and its evidence
 
 > reflect · 2026-12-02 · 26f69803 · skill-gap · applied · seen 1

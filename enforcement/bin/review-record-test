@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# review-record refuses empty input and a ref that is not a commit, and writes the record for the
+# full SHA under the git common dir, so a linked worktree and its main checkout share it.
+set -uo pipefail
+
+TOOL="$(cd "$(dirname "$0")" && pwd)/review-record"
+T="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$T"' EXIT
+
+failed=0
+ok() { printf 'ok %s\n' "$1"; }
+fail() { printf 'FAIL %s: got %s\n' "$1" "$2"; failed=1; }
+expect() { if [ "$2" = "$3" ]; then ok "$1"; else fail "$1" "'$2' (want '$3')"; fi; }
+rc() { "$@" >/dev/null 2>&1; echo $?; }
+
+g() { git -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
+g init -q -b main "$T/repo"
+g -C "$T/repo" commit -q --allow-empty -m init
+g -C "$T/repo" worktree add -q "$T/wt" -b work
+sha="$(git -C "$T/wt" rev-parse HEAD)"
+mkdir -p "$T/plain"
+
+expect "no sha is refused" "$(cd "$T/wt" && rc "$TOOL")" 2
+expect "an empty sha is refused" "$(cd "$T/wt" && rc "$TOOL" "")" 2
+expect "outside a git tree is refused" "$(cd "$T/plain" && rc "$TOOL" "$sha")" 2
+expect "a ref that is not a commit is refused" "$(cd "$T/wt" && rc "$TOOL" deadbeef)" 2
+expect "nothing is written on a refusal" "$(ls "$T/repo/.git/thoven" 2>/dev/null | wc -l | tr -d ' ')" 0
+
+expect "a short sha is written" "$(cd "$T/wt" && rc "$TOOL" "${sha:0:9}" "Standards 0, Spec 0")" 0
+expect "the record sits under the common dir at the full sha" "$(cat "$T/repo/.git/thoven/review-$sha" 2>/dev/null)" "Standards 0, Spec 0"
+
+[ "$failed" -eq 0 ] || exit 1
+echo "all passed"

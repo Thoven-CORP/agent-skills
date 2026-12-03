@@ -10,6 +10,7 @@ A visual read of a built screen, the way a designer looks at it: does it feel li
 ## Pitfalls
 
 - Read what assistive technology hears on every state you judge: accessible names match the visible words, live regions read right for 1 and for N ("1 teacher loaded", never "1 teachers"), and a dialog's description fits the viewer who opens it. (LEARNINGS 2026-11-30)
+- Screenshot the widths between a surface's frames too (about 430, 536, 768 and 1024), and treat any diff that moves a breakpoint or a computed size as a visual change. (LEARNINGS 2026-12-03)
 
 ## Steps
 

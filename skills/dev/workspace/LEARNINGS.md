@@ -5,6 +5,22 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 ---
 
+## 2026-12-03 — A write hold keeps its list in a file
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** Andres held writes at 04:17 ("relax on any writes"). The held list was last mentioned at 05:32 and lost at the 05:36 compaction, so the Log entries, the art INDEX rows and the palette rule were never written. A design ticket's exit criterion became "art brief as a comment".
+**Why.** The held list lived only in the conversation, and nothing tied a design ticket's done to the Paper page Andres reviews (memory `user_reviews_in_paper_directly`).
+**What changed.** A Pitfalls line: keep a held list in a file in the session's scratchpad and show it when the hold lifts; a design ticket's exit criteria point at its Paper page. This covers to-tickets too, which is third-party and has no Thoven override.
+
+## 2026-12-03 — A confirmed review finding reaches Linear the same turn
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1
+
+**What happened.** At 00:47 main confirmed two review findings, a kid-name leak in teacher-facing writes and a hidden teacher accepted at booking, then parked them "waiting on the triage" when the Skill tool refused triage. They lived only in a scratch review.md until this run's Ask.
+**Why.** The Pitfalls line said a finding too big for its round becomes a sub-issue, but not when, so a refused helper skill read as a reason to wait.
+**What changed.** That Pitfalls line now says the sub-issue is written in the same turn, including when a triage skill is refused.
+
 ## 2026-12-02 — status replies are a picture; the snapshot is working data
 
 > reflect · 2026-12-02 · 26f69803 · correction · applied · seen 3

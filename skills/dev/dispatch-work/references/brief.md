@@ -30,6 +30,7 @@ TICKET    Read THV-<<id>> in Linear now, and again whenever main says it changed
 WHERE     Repo <<absolute path>>, branch <<branch>>, base <<sha>>.
           Paired: <<the other repo's path, branch and base, or none>>.
           Others in this tree: <<each builder and the paths it owns, or none>>.
+SERVER    Main's running dev server: <<its URL, or none>>.
 KNOWN     <<commits and interfaces from earlier tickets this one builds on, by SHA and path, or none>>
 RESUME    <<the fix-round line, or none>>
 STANDING  Read ~/.agents/skills/dispatch-work/references/standing.md now and follow it.

@@ -5,6 +5,14 @@ New entries go on top. Keep each one to: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — A browser run on the mini checks its target before it measures
+
+> reflect · 2026-12-03 · 34b5a095 · tooling · applied · seen 1
+
+**What happened.** From 01:39 to 02:05 an expired preview OIDC token served a sign-in wall, and headless Chrome stayed open on the error. About 25 minutes were read as a slow run, over raw ssh instead of `mini-run`.
+**Why.** mirror-run.md said where a browser check runs but nothing about proving the target answers, refreshing a preview token, bounding each load or closing the browser on failure.
+**What changed.** mirror-run.md step 3: curl the target and stop on anything but 200, mint a fresh preview token per run, time out each load, close the browser in `finally`. The route table names the frontend's `perf:popup` and `perf:cls` measurements (scripts land in the frontend's own PR).
+
 ## 2026-11-30 — a listing flag runs on the laptop
 
 > reflect · 2026-11-30 · 015910a4 · tooling · applied · seen 2

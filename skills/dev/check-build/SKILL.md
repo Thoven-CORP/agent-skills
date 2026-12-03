@@ -1,6 +1,6 @@
 ---
 name: check-build
-description: The builder's check loop. Use while building and before saying work is done, to pick the narrowest check, run lint and type-check on touched files, and run the tests a commit reaches once.
+description: The builder's check loop. Use while building, before saying work is done, and when landing a branch or arming `gh pr merge --auto`, to pick the narrowest check, run lint and type-check on touched files, and run the tests a commit reaches once.
 ---
 
 # Check build

@@ -11,7 +11,11 @@ Thoven's users, by the shape production holds: a platform built for under-13 lea
 | Adult learner | Signs up as "Myself", pays for their own lessons | Phone or laptop | No guardian; adult date of birth; the adult path everywhere a child path exists (THV-2003) |
 | Younger teacher | A few students, works from a phone between commitments, moves fast | Phone, 390 | Small roster, open availability, recent bookings |
 | Older teacher | Teaches many families from a desk, reads every screen, slower with new controls | 1280×720 window | Large roster across households, long history, notes, recurring Lessons |
-| Prospective family | Arrives from the public site, has no account yet | Phone, 390 | None: walks sign-up from the public route |
+| Prospective family | Arrives from the public site, often through a link in Instagram or a text, has no account yet | Phone, 390, on the cheap-phone profile | None: walks sign-up from the public route |
+
+## Cheap-phone profile
+
+The prospective family's device, and the profile `qa-product`'s walk.md applies to a phone persona's landing, conversion and dashboard journeys. Its viewport, Slow 3G network, CPU slowdown and in-app user agent are the `phone` and `slow3g` profile in the frontend's `scripts/perf/lib.mjs`, and its budgets are `scripts/perf/budget.json`; take the values from there. Send the throttles over the page's CDP endpoint (`agent-browser get cdp-url`) before the entry URL loads.
 
 Names are real length: the snapshot scrubber cuts every name to 17 characters, which hides layout bugs, so a seed gives some people long names.
 

@@ -6,6 +6,8 @@ Once per branch, before its PR into `main`:
 - **Full verify.** `bin/verify --base <integration branch>` on the mini; from the laptop that is `remote-verify` (`run-on-mini`). Paste its `THOVEN_VERIFY` block verbatim. Mutation runs on GitHub; locally only when Andres asks.
 - **The user's view.** User-facing work is walked as a user by `qa-product` (law, "User-facing work is checked as a user").
 
-What CI runs: `TESTING.md`, "What CI runs". Local checks before `gh pr merge --auto`: `enforcement/rules/branches-and-prs.md`.
+- **Into the queue.** In the PR's tree, follow enforcement/rules/branches-and-prs.md, "Merge gate", then wait with enforcement/bin/pr-queue-wait <owner/repo> <n>.
 
-**Done when:** the `THOVEN_VERIFY` block is pasted, and user-facing work has its `qa-product` report.
+What CI runs: `TESTING.md`, "What CI runs".
+
+**Done when:** the `THOVEN_VERIFY` block is pasted, user-facing work has its `qa-product` report, and `pr-queue-wait` exited 0.

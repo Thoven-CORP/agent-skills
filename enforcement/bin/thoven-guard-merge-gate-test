@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016 # test commands are text handed to the guard, unexpanded on purpose
+# The merge gate in thoven-guard-bash: `gh pr merge --auto` runs only when the records for the
+# tree's HEAD exist under $(git rev-parse --git-common-dir)/thoven/: pre-enqueue-<sha>, written by
+# the frontend's scripts/ci/pre-enqueue.sh, and review-<sha>, written by review-change. A repo with
+# no scripts/ci/pre-enqueue.sh (the backend) needs only the review record.
+set -uo pipefail
+
+GUARD="$(cd "$(dirname "$0")/.." && pwd)/hooks/thoven-guard-bash"
+TMP="$(cd "$(mktemp -d)" && pwd -P)"
+SESSION="merge-gate-test-$$"
+trap 'rm -rf "$TMP" "/tmp/claude-thoven/$SESSION"' EXIT
+export HOME="$TMP"
+unset DEVIN_PROJECT_DIR
+
+ok() { printf 'ok %s\n' "$1"; }
+fail() { printf 'FAIL %s: got %s\n' "$1" "$2"; failed=1; }
+failed=0
+expect() { if [ "$2" = "$3" ]; then ok "$1"; else fail "$1" "'$2' (want '$3')"; fi; }
+
+# verdict <command> <dir>: "deny: <reason>" or "allow"
+verdict() {
+  local out
+  out=$(jq -nc --arg c "$1" --arg d "$2" --arg s "$SESSION" '{session_id:$s,cwd:$d,tool_input:{command:$c}}' |
+    (cd "$2" && "$GUARD" --dialect claude 2>/dev/null))
+  if [ -n "$out" ]; then printf 'deny: %s' "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$out")"; else echo allow; fi
+}
+is_deny() { case "$1" in deny:*) echo deny ;; *) echo "$1" ;; esac; }
+names() { case "$1" in *"$2"*) echo yes ;; *) echo "no: $1" ;; esac; }
+
+g() { git -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
+FE="$TMP/thoven/frontend"
+BE="$TMP/thoven/backend"
+for r in "$FE" "$BE"; do g init -q -b main "$r"; done
+mkdir -p "$FE/scripts/ci" && printf '#!/bin/sh\n' >"$FE/scripts/ci/pre-enqueue.sh"
+g -C "$FE" add -A && g -C "$FE" commit -q -m init
+g -C "$BE" commit -q --allow-empty -m init
+FE_WT="$TMP/thoven/frontend-thv-9"
+g -C "$FE" worktree add -q "$FE_WT" -b thv-9
+fe_head="$(git -C "$FE_WT" rev-parse HEAD)"
+be_head="$(git -C "$BE" rev-parse HEAD)"
+fe_records="$FE/.git/thoven"
+be_records="$BE/.git/thoven"
+NOREPO="$TMP/thoven/not-a-repo"
+mkdir -p "$NOREPO"
+
+g -C "$FE" remote add origin git@github.com:Thoven-CORP/frontend-remote.git
+M="--match-head-commit"
+
+# Empty input: no git repo, so no HEAD and no records to read.
+expect "no repo: gh pr merge --auto is refused" "$(is_deny "$(verdict "gh pr merge 5 --auto $M $fe_head" "$NOREPO")")" "deny"
+
+# The gate needs the head it checks, and says how to name it.
+v="$(verdict "gh pr merge 5 --auto" "$FE_WT")"
+expect "no --match-head-commit: refused" "$(is_deny "$v")" "deny"
+expect "no --match-head-commit: shows the command" "$(names "$v" 'gh pr merge <n> --auto --match-head-commit $(git rev-parse HEAD)')" "yes"
+expect "a bare gh pr merge 5 is gated" "$(is_deny "$(verdict "gh pr merge 5" "$FE_WT")")" "deny"
+expect "--admin is refused" "$(is_deny "$(verdict "gh pr merge 5 --admin --squash" "$FE_WT")")" "deny"
+
+# A frontend tree with no records names both, with the command that makes each.
+v="$(verdict "gh pr merge 5 --auto $M $fe_head" "$FE_WT")"
+expect "frontend, no records: refused" "$(is_deny "$v")" "deny"
+expect "frontend, no records: names the pre-enqueue record" "$(names "$v" "pre-enqueue-$fe_head")" "yes"
+expect "frontend, no records: names scripts/ci/pre-enqueue.sh" "$(names "$v" "scripts/ci/pre-enqueue.sh")" "yes"
+expect "frontend, no records: names the review record" "$(names "$v" "review-$fe_head")" "yes"
+expect "frontend, no records: names review-change" "$(names "$v" "review-change")" "yes"
+
+# One record missing is still refused, and only the missing one is named.
+mkdir -p "$fe_records" && : >"$fe_records/pre-enqueue-$fe_head"
+v="$(verdict "gh pr merge --auto $M=$fe_head" "$FE_WT")"
+expect "frontend, review missing: refused" "$(is_deny "$v")" "deny"
+expect "frontend, review missing: names the review record" "$(names "$v" "review-$fe_head")" "yes"
+expect "frontend, review missing: does not name the present record" "$(names "$v" "pre-enqueue-$fe_head")" "no: $v"
+
+rm -f "$fe_records/pre-enqueue-$fe_head" && : >"$fe_records/review-$fe_head"
+v="$(verdict "gh pr merge 5 --auto $M $fe_head" "$FE_WT")"
+expect "frontend, pre-enqueue missing: refused" "$(is_deny "$v")" "deny"
+expect "frontend, pre-enqueue missing: names it" "$(names "$v" "pre-enqueue-$fe_head")" "yes"
+
+# Records for another commit do not count.
+: >"$fe_records/pre-enqueue-0000000000000000000000000000000000000000"
+expect "frontend, a record for another SHA: refused" "$(is_deny "$(verdict "gh pr merge 5 --auto $M $fe_head" "$FE_WT")")" "deny"
+
+# Both records for the named head: the merge goes through, in every spelling of the flags.
+: >"$fe_records/pre-enqueue-$fe_head"
+# The gate reads the records of the SHA it is told to match, not the tree's HEAD.
+other="$(g -C "$FE_WT" commit-tree "HEAD^{tree}" -p HEAD -m other)"
+expect "a match-head SHA with no records, while HEAD has both: refused" \
+  "$(is_deny "$(verdict "gh pr merge 5 --auto $M $other" "$FE_WT")")" "deny"
+expect "frontend, both records: allowed" "$(verdict "gh pr merge 5 --auto $M $fe_head" "$FE_WT")" "allow"
+expect "frontend, both records, = forms: allowed" "$(verdict "gh pr merge 5 --auto=true $M=$fe_head" "$FE_WT")" "allow"
+expect "frontend, both records, \$(git rev-parse HEAD): allowed" \
+  "$(verdict 'gh pr merge 5 --auto --match-head-commit $(git rev-parse HEAD)' "$FE_WT")" "allow"
+expect "frontend, both records, reached by cd: allowed" "$(verdict "cd $FE_WT && gh pr merge 5 --auto $M $fe_head" "$NOREPO")" "allow"
+expect "frontend, --repo naming its origin: allowed" \
+  "$(verdict "gh pr merge 5 --auto -R Thoven-CORP/frontend-remote $M $fe_head" "$FE_WT")" "allow"
+expect "frontend, --repo= naming another repo: refused" \
+  "$(is_deny "$(verdict "gh pr merge 5 --auto --repo=Thoven-CORP/backend-remote $M $fe_head" "$FE_WT")")" "deny"
+expect "frontend, -R naming another repo: refused" \
+  "$(is_deny "$(verdict "gh pr merge 5 --auto -R Thoven-CORP/backend-remote $M $fe_head" "$FE_WT")")" "deny"
+expect "frontend, records, then a new commit: refused" \
+  "$(g -C "$FE_WT" commit -q --allow-empty -m next && is_deny "$(verdict 'gh pr merge 5 --auto --match-head-commit $(git rev-parse HEAD)' "$FE_WT")")" "deny"
+expect "the gate reads inside bash -c" "$(is_deny "$(verdict "bash -c 'gh pr merge 5 --auto'" "$FE_WT")")" "deny"
+
+# The backend has no scripts/ci/pre-enqueue.sh, so only the review record is required.
+v="$(verdict "gh pr merge 7 --auto $M $be_head" "$BE")"
+expect "backend, no records: refused" "$(is_deny "$v")" "deny"
+expect "backend, no records: names only the review record" "$(names "$v" "pre-enqueue")" "no: $v"
+mkdir -p "$be_records" && (cd "$BE" && "$(dirname "$GUARD")/../bin/review-record" "$be_head" >/dev/null)
+expect "backend, review-record wrote the record: allowed" "$(verdict "gh pr merge 7 --auto $M $be_head" "$BE")" "allow"
+
+# A merge with its own method, or turning auto-merge off, is not the queue's and is not gated.
+expect "gh pr merge --squash is not gated" "$(verdict "gh pr merge 5 --squash" "$NOREPO")" "allow"
+expect "gh pr merge --disable-auto is not gated" "$(verdict "gh pr merge 5 --disable-auto" "$NOREPO")" "allow"
+expect "gh pr view is not gated" "$(verdict "gh pr view 5" "$NOREPO")" "allow"
+
+# Only review-record and pre-enqueue write the records: a command naming their path is refused.
+expect "a hand-written review record is refused" \
+  "$(is_deny "$(verdict 'touch "$(git rev-parse --git-common-dir)/thoven/review-abc"' "$FE_WT")")" "deny"
+expect "a hand-written pre-enqueue record is refused" \
+  "$(is_deny "$(verdict "printf ok > $fe_records/pre-enqueue-$fe_head" "$FE_WT")")" "deny"
+expect "review-record is allowed" "$(verdict "~/thoven/agent-skills/enforcement/bin/review-record $fe_head" "$FE_WT")" "allow"
+
+[ "$failed" -eq 0 ] || exit 1
+echo "all passed"

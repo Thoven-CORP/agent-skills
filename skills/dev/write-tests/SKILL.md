@@ -14,6 +14,7 @@ A test exists to catch a credible regression in a core mechanism or a repeated f
 - Keep e2e to what jsdom cannot express, and run it on a production build's real route, never `next dev` or a `/dev` route. (LEARNINGS 2026-08-28)
 - Wait for a mocked call with `callSignal` from the frontend's `test-utils/call-signal.ts` (`await signal.call(n)` or `signal.first(match)`), never a sleep or a polled spy. (THV-2231)
 - Test a promise about an HTTP status, header or redirect against a built server's response (`next build && next start`, then `curl -I`), because a streamed Next page has sent its status before the body throws. (LEARNINGS 2026-11-30)
+- Point a privacy class test at every write path that reaches its audience (jobs, services, controllers, serializers, mailers, views), never only the path where the first leak was found. (LEARNINGS 2026-12-03)
 
 ## Pick the mode
 

@@ -27,6 +27,6 @@ mini-run -- thoven/bin/remote-check --verify <run dir>
 
 Run it in the background and wait as SKILL.md, "Wait for a mini run", says. `--verify` prints STABLE when no laptop edit arrived mid-capture; CHANGED (exit 90) means rerun on a stable capture. Exit 91 is a missing mirror, 92 a failed dependency install. The run uses mini-local env, an isolated test database and unique ports, never production data.
 
-For a browser check, the browser runs headless on the mini with a test profile. A laptop Chrome or Computer Use connector controls the laptop, not the mini.
+For a browser check, the browser runs headless on the mini with a test profile. A laptop Chrome or Computer Use connector controls the laptop, not the mini. Before the browser launches, curl the target and stop on anything but 200: an expired preview token serves a sign-in wall that reads as a slow page. Mint a fresh preview token for each run, give each page load a timeout, and close the browser in a `finally`.
 
 **Done when:** the run folder, exit code and `--verify` verdict are in hand, and every service the run started is stopped.

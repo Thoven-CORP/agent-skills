@@ -20,7 +20,7 @@ the ticket. The thread is the build's one log (THV-2217): no brief, state, repor
 - Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
 - Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-22)
 - Put a batch of findings Andres reports through [review.md](references/review.md) "Handling findings", grouped by cause, before any fix dispatches. A cause that is a module's shape gets an architecture pass over that flow first. (LEARNINGS 2026-11-30)
-- Send every follow-up and fix unit through [brief.md](references/brief.md), pointed at the ticket's exit criteria and the blocks they touch. (LEARNINGS 2026-11-30)
+- Send every follow-up and fix unit through [brief.md](references/brief.md), one fix per builder, opening with its STANDING line and pointed at the ticket's exit criteria and the blocks they touch. (LEARNINGS 2026-11-30, 2026-12-03)
 
 ## 1. Ready, then pick the model
 

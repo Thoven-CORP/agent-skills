@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — "Find your teacher" is retired; the sign-up call is Start their journey
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** The Create account headline "Find your kid's teacher" cited BRANDING.md §6 "Call. Find your teacher.", the Say-this row, and `retired_words.json`, which offered "find your teacher" as the replacement for browse and book-a-teacher. Andres rejected that framing three times: 05:53 "too marketplace heavy", 06:09 "no i dont lie free intro calls to find the rigth teaher", and 18:05 "not doing the marketplace again we have said this a couple of times".
+**Why.** The lint taught the marketplace phrase as the fix for marketplace words, so every review reintroduced it.
+**What changed.** Andres ruled 2026-12-03: drop "find your teacher" everywhere; the sign-up and conversion call is "Start their journey". `retired_words.json`: browse now says explore, book-a-teacher says start their journey, and a new find-your-teacher entry flags the phrase. Eval 5 checks sign-up copy that says it is flagged; eval 2 drops it as a replacement. BRANDING.md §6 and its Say-this row change in the frontend.
+
 ## 2026-12-02 — absorbs the interface-copy skill
 
 > THV-2338 · skill directory · merge · applied
