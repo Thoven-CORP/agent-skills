@@ -11,7 +11,10 @@ and signals as lists ("build · component, motion · wide · settled · state").
     workflow-blocks.py check [--schema S.json]... [WORKFLOW.md]...
         every When answer is a table answer, every block holds for some classification, every
         kind matches a block, each schema asks the class questions with the table's answers, and
-        each Workflow's Blocks line is what its Class line matches, with its modifiers' steps
+        each Workflow's Blocks line is what its Class line matches, with its modifiers' steps.
+        A WORKFLOW.md may be a whole ticket as read back from Linear: only its ## Workflow section
+        is read, and a Checks, Main steps or Moments line that Linear folded into the list above
+        it (indented, or with no blank line before it) is a finding
 
 BLOCKS overrides the blocks file. Exit 1 on a finding, 2 on unreadable input.
 """
@@ -139,14 +142,39 @@ def check(answers, blocks, schemas, workflows):
     return problems
 
 
+def workflow_section(text):
+    head = re.search(r"^## Workflow\s*$", text, re.M)
+    if not head:
+        return text
+    rest = text[head.end():]
+    end = re.search(r"^## ", rest, re.M)
+    return rest[:end.start()] if end else rest
+
+
+def folded(path, text):
+    """Linear reflows a label written right under a list into that list's last item (THV-2385)."""
+    problems, lines = [], text.splitlines()
+    for i, line in enumerate(lines):
+        label = re.match(r"^(\s*)(Checks|Main steps|Moments:)", line)
+        if not label:
+            continue
+        above = lines[i - 1] if i else ""
+        if label.group(1) or re.match(r"^\s*(\d+[.)]|[-*])\s", above):
+            problems.append(f"{path.name}: {label.group(2).rstrip(':')} is folded into the list above it; "
+                            "start it at column 0 after a blank line")
+    if re.search(r"^Steps\s*$", text, re.M) and not re.search(r"^Checks\s*$", text, re.M):
+        problems.append(f"{path.name}: no Checks line at column 0")
+    return problems
+
+
 def check_workflow(answers, blocks, path):
-    text = path.read_text(encoding="utf-8")
+    text = workflow_section(path.read_text(encoding="utf-8"))
     class_line = re.search(r"^Class:.*$", text, re.M)
     blocks_line = re.search(r"^Blocks:\s*(.*)$", text, re.M)
     if not class_line or not blocks_line:
         return [f"{path.name}: no Class or Blocks line"]
     cls = parse_class(class_line.group(0))
-    problems = []
+    problems = folded(path, text)
     for q in QUESTIONS:
         for answer in (cls[q] if q in LISTS else [cls[q]]):
             if answer not in answers[q]:

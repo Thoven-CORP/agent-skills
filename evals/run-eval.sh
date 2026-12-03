@@ -7,7 +7,8 @@
 #   run-eval.sh --workflow   score orchestrate's cut step against the gold in
 #                            evals/cases/orchestrate-workflow.json, live: a case
 #                            passes when the binding kind is the gold kind and
-#                            the gold block holds on binding answers alone
+#                            the gold block holds on binding answers alone,
+#                            and the binding size is the gold size when a case names one
 #                            (scripts/workflow-blocks.py holds). WORKFLOW_STUB=low
 #                            or echo runs it against the local stub instead.
 #
@@ -44,11 +45,13 @@ if [ "$mode" = "--workflow" ]; then
     kind="$(jq -r 'if .answers.kind.binding then .answers.kind.value else "-" end' <<<"$record")"
     want_kind="$(jq -r ".cases[$i].gold.kind" "$wcases")"
     want_block="$(jq -r ".cases[$i].gold.workflow" "$wcases")"
+    want_size="$(jq -r ".cases[$i].gold.size // \"-\"" "$wcases")"
+    size="$(jq -r 'if .answers.size.binding then .answers.size.value else "-" end' <<<"$record")"
     verdict=FAIL
-    if block="$(python3 "$repo/scripts/workflow-blocks.py" holds "$want_block" <<<"$record")" && [ "$kind" = "$want_kind" ]; then
+    if block="$(python3 "$repo/scripts/workflow-blocks.py" holds "$want_block" <<<"$record")" && [ "$kind" = "$want_kind" ] && { [ "$want_size" = - ] || [ "$size" = "$want_size" ]; }; then
       verdict=ok; passed=$((passed + 1))
     fi
-    printf '%-4s %-24s kind %s (want %s)  %s\n' "$verdict" "$id" "$kind" "$want_kind" "$block"
+    printf '%-4s %-24s kind %s (want %s) size %s (want %s)  %s\n' "$verdict" "$id" "$kind" "$want_kind" "$size" "$want_size" "$block"
   done
   echo "workflow: $passed of $n"
   [ "$passed" -eq "$n" ]

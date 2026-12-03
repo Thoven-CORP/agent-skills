@@ -223,6 +223,7 @@ Class: build · component, motion · wide · settled
 Blocks: component-end-to-end + motion-pass + ship
 Principles: experience-first, subtract-before-you-add
 Steps
+
 1. /architect: why the card's props and slots are fixed before code, done when the types are in the report.
 2. /thoven-designer: why, match the Paper frame "Lesson card". Done when the frame and tokens are named in the report.
 3. /building-components: why, one composable card with slots. Done when the lab shows all 4 states.
@@ -230,11 +231,16 @@ Steps
 5. /better-accessibility: why the start button works from a keyboard, done when the keyboard path starts a lesson.
 6. /review-animations: why the entrance meets the craft bar, done when the motion file has a verdict.
 7. /interface-review: why one whole-surface pass catches what the parts missed, done when no P1 is open.
+
 Moments: copy changes → /thoven-branding
+
 Checks
+
 - Exit 1 (states): /lab/lesson-card shows 4 states, one screenshot each
 - Exit 2 (motion): the enter duration is 240ms or less, read from the computed style
+
 Main steps
+
 1. /check-build: why the diff is checked before review, done when its checks pass at the head SHA.
 2. /review-change: why one review runs on the final diff, done when every finding is fixed or answered.
 3. /babysit-pr: why the PR is watched to merge, done when it is merged.
@@ -243,7 +249,7 @@ Main steps
 - **Class** answers the five questions (kind, surface, size, decision, signal). **Blocks** is what `scripts/workflow-blocks.py match` prints for the Class line. **Steps** name each skill with its leading slash; the **Principles** do not, because a slash names a skill the builder loads, but each names an installed `principle-<name>` skill.
 - **Steps** are the builder's, merged from every block that holds (workflow-blocks.md, "Composing steps"). **Main steps** come from the blocks that run in main (ship, path-choice, research); the brief leaves them out, and main runs them after the REPORT. Here ship's staging, QA and publish steps take their skip lines, since a lab card does not deploy alone.
 - **Checks** hold one line per exit criterion, made from its Measured line: a command or route, and the value it must return. A Check is how its criterion is read.
-- `scripts/check-skill-routes.sh --workflow` and `scripts/workflow-blocks.py check` pass on the section before the ticket is ready: every skill it names exists, is not retired and is model-invocable, every step ends on a done line, and the Blocks and modifiers match the Class line.
+- Write a blank line before and after each of Steps, Moments, Checks and Main steps: Linear folds a line written right under a list into that list's last item (THV-2385). `scripts/check-skill-routes.sh --workflow` and `scripts/workflow-blocks.py check` pass on the ticket as read back from Linear after it is saved (its description from the Linear MCP `get_issue`, in a file), before the ticket is ready: every skill it names exists, is not retired and is model-invocable, every step ends on a done line, and the Blocks and modifiers match the Class line.
 
 ### Exit criteria
 

@@ -55,6 +55,20 @@ class WorkflowBlocksTest(unittest.TestCase):
                         "--schema", str(REPO / "evals/schemas/orchestrate-backend.json"), str(example))
         self.assertEqual(0, code, out)
 
+    def test_a_ticket_read_back_from_linear_passes_and_a_folded_copy_fails(self):
+        readback = (HERE / "fixtures/thv-2385-readback.md").read_text()
+        self.assertEqual(0, run("check", str(self.workflow(readback)))[0])
+        folds = {
+            "indented": readback.replace("\n\nChecks\n\n* ", "\n   Checks\n   * "),
+            "no blank line": readback.replace("\n\nChecks\n\n", "\nChecks\n"),
+        }
+        for name, text in folds.items():
+            with self.subTest(name):
+                self.assertNotEqual(readback, text)
+                code, out = run("check", str(self.workflow(text)))
+                self.assertEqual(1, code, out)
+                self.assertIn("Checks is folded into the list above it", out)
+
     def test_a_composed_component_and_motion_ticket_matches_both_blocks_and_ship(self):
         code, out = run("match", "build · component, motion · wide · settled")
         self.assertEqual((0, ["component-end-to-end", "motion-pass", "ship"]), (code, out.split()))

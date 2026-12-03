@@ -120,8 +120,8 @@
       "type": "choice",
       "instructions": "Name how far the work reaches.",
       "criteria": {
-        "narrow": "One file or one function, a small well-understood change.",
-        "wide": "Several files or modules, or a change that crosses a function boundary.",
+        "narrow": "A small, well-understood change at one cause or one function. A fix plus its tests in a few files is narrow.",
+        "wide": "A change that reaches several modules or moves a boundary between them, so the design is settled before code.",
         "large": "Several surfaces or units of work, too much for one builder at once."
       }
     },
