@@ -573,7 +573,12 @@ create() {
         push=1
         log "first ticket for $project: cutting integration branch $branch from $base and pushing it" ;;
       stale)
-        git -C "$main" show-ref --verify --quiet "refs/heads/$branch" && die 1 "$TREE_WHY. Nothing was cut."
+        # GitHub deletes a merged Project branch and the local copy stays: thoven-branch-prune deletes it when
+        # its PR merged (a dry run deletes nothing), and only a branch it keeps is refused (THV-2392).
+        if git -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
+          [ "$dry" = 1 ] || prune_merged "$main"
+          git -C "$main" show-ref --verify --quiet "refs/heads/$branch" && die 1 "$TREE_WHY. Nothing was cut."
+        fi
         push=1
         log "$TREE_WHY. Cutting it afresh from $base and pushing it" ;;
     esac

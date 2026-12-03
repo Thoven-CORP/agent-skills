@@ -197,6 +197,19 @@ check "i: create refuses a local-only derived branch" 1 "delete it if it landed"
 [ ! -e "$TMP/backend-local-only" ] && [ ! -e "$TMP/backend-thv-23" ] && pass "i: the refusal cut no tree" ||
   flunk "i: refusal tree" "$(ls "$TMP")"
 
+# THV-2392: the Project's PR merged, GitHub deleted its branch, and the landed local copy stayed. The prune stub
+# deletes it as thoven-branch-prune does for a merged PR; the fixture has no package.json, so bootstrap stops create.
+git -C "$TMP/backend" branch landed/integration origin/main
+# shellcheck disable=SC2016 # expands in the stub
+printf '#!/bin/sh\necho "prune $*" >> "$TMP/prunes"\ngit -C "$2" branch -q -D landed/integration\n' > "$TMP/prune-merged"
+chmod +x "$TMP/prune-merged"
+run env THOVEN_BRANCH_PRUNE="$TMP/prune-merged" "$TOOL" create be tooling 26 --project Landed --kind build
+check "i: a landed local branch is pruned, then the Project tree is cut afresh" 1 "Cutting it afresh from origin/main"
+[ "$(git -C "$TMP/backend-landed" branch --show-current 2>/dev/null)" = landed/integration ] &&
+  pass "i: the fresh tree is on the Project branch" || flunk "i: fresh tree" "$ERR"
+[ -n "$(git -C "$TMP/origin.git" ls-remote . refs/heads/landed/integration)" ] &&
+  pass "i: the fresh Project branch is pushed" || flunk "i: fresh push" "origin lacks landed/integration"
+
 # Empty input is refused, never read as a live branch.
 run "$TOOL" where "" be
 check "i: where with an empty project exits 2" 2 ""
