@@ -31,7 +31,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-12-03 — A preview deploy names its project by ID, never by `vercel link`
 
-> reflect · 2026-12-03 · 34b5a095 · tooling · applied · seen 2
+> reflect · 2026-12-03 · 34b5a095 · memory:project_vercel_cli_preview_for_visual_qa · tooling · applied · seen 2
 
 **What happened.** Between 01:15 and 01:44, five `vercel link --yes` calls for arena previews dirtied `.gitignore`, `.env.local` and `.vercel` in a shared tree, and the Bash guard refused the undo. The memory note `project_vercel_cli_preview_for_visual_qa` (2026-10-02) had already recorded the same side effects.
 **Why.** The memory note taught `vercel link` as the route to a preview, and publish named no other.

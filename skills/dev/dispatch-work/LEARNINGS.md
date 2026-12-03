@@ -7,7 +7,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-12-03 — Builders use main's server and prove work with light checks
 
-> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 2
+> reflect · 2026-12-03 · 34b5a095 · ef2a1ea6 · broken-rule · applied · seen 2
 
 **What happened.** At 20:31 Andres wrote "why is my computer so slow… check using cheaper tests". Five audits, a builder's `next dev -p 5000` and agent-browser Chrome were running on the laptop beside main's :3217 server. andres-mode LEARNINGS 2026-11-08 (ef2a1ea6) records the same load.
 **Why.** standing.md told each builder to start a dev server on its own port, so every builder added a server and a browser on the laptop.

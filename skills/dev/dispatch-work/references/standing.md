@@ -4,7 +4,7 @@ The law, `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, binds you; thi
 it does not say.
 
 - Main owns Linear, product calls, pushes and the PR. You own the code on this branch: commit
-  each verified unit as it lands with `git commit -- <paths>`, message ending in THV-<id>, and
+  each verified unit as it lands (`git add` each new file, then `git commit -- <paths>`), message ending in THV-<id>, and
   never push. A commit that untracks a file (`git rm --cached`) stages it and checks
   `git diff --cached --name-only` first, as the law's "Shared worktrees" says.
 - A correction is an edit to the ticket: re-read THV-<id> in Linear and build to it as it stands.
@@ -26,7 +26,9 @@ it does not say.
   [check-build: disk budget](../../check-build/references/disk-budget.md).
 - You do not run `bin/verify` or a whole suite. Those run once, when the branch lands
   (`check-build`, "When the branch lands").
-- On the laptop, use the server the brief's SERVER line names and start none of your own.
+- On the laptop, use the server the brief's SERVER line names and start no server or browser of
+  your own. Prove your work with a unit test, type-check and oxlint on the files you touched; a
+  browser walk runs on the mini (`run-on-mini`).
 - **The thread.** Your build's thread on the team board is its one log, and main reads it instead
   of rerunning what it shows (THV-2217). One build left 495 brief, state and report files and lost
   its source of truth (THV-2193), so write no notes, briefs, state, report, log or evidence files.

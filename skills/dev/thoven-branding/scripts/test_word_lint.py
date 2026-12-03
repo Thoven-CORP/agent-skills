@@ -107,6 +107,13 @@ class Findings(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("following the student six months", result.stdout)
 
+    def test_find_the_teacher_is_flagged(self):
+        for line in ("Find the right teacher for your child.", "We help you find the teacher who fits."):
+            with self.subTest(line=line):
+                result = lint("-", stdin=line)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("-> say: start their journey", result.stdout)
+
     def test_file_findings_name_the_path(self):
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as handle:
             handle.write("Line one.\nThe Airbnb of music lessons.\n")

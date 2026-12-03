@@ -67,10 +67,15 @@ code_of() { python3 "$script" "$1" "$2" HEAD >"$lab/out" 2>&1 && echo 0 || echo 
 frontend fe '{ "test:e2e": "e2e run" }'
 skill stale test:ghost
 skill current test:e2e
+skill silent "--silent test:e2e"
+skill silentstale "--silent test:ghost"
 
 check "fails a reference naming a deleted script" test "$(code_of "$lab/stale" "$lab/fe")" = 1
 check "names the deleted script" grep -q 'test:ghost' "$lab/out"
 check "passes a reference naming a script that exists" test "$(code_of "$lab/current" "$lab/fe")" = 0
+check "reads the script name after pnpm run --silent" test "$(code_of "$lab/silent" "$lab/fe")" = 0
+check "fails a deleted script after pnpm run --silent" test "$(code_of "$lab/silentstale" "$lab/fe")" = 1
+check "names the deleted script after --silent" grep -q 'test:ghost' "$lab/out"
 
 mkdir -p "$lab/empty/references"
 : > "$lab/empty/references/staging.md"

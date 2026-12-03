@@ -76,18 +76,21 @@ worst finding in each axis.
 
 ## 5. Record a pass
 
-The review passes when no axis reports a User bug or a Broken ruling. On a pass, write the record
-for the head SHA from step 1, in the PR's tree:
+The review passes when every exit-criterion row is met (or Spec reports no spec) and no axis reports
+a User bug or a Broken ruling. On a pass, write the record for the head SHA from step 1, in the
+PR's tree:
 
 ```bash
-d="$(git rev-parse --path-format=absolute --git-common-dir)/thoven"
-mkdir -p "$d" && printf '%s\n' "<the count line from step 4>" > "$d/review-<head sha>"
+~/thoven/agent-skills/enforcement/bin/review-record <head sha> "<the count line from step 4>"
 ```
 
-The Bash guard holds `gh pr merge --auto` until this record exists for HEAD
-(`enforcement/rules/branches-and-prs.md`, "Merge gate"). A fix committed after the review gets a
-review of the fix commits, based on the reviewed head, and its pass writes the record for the new
-head.
+`review-record` is the record's only writer; the Bash guard refuses any other command that names
+the record's path, and holds `gh pr merge --auto` until the record exists for the SHA it names with
+`--match-head-commit` (`enforcement/rules/branches-and-prs.md`, "Merge gate"). A fix committed
+after the review gets a review of the fix commits, based on the reviewed head, and its pass writes
+the record for the new head. After a merge of the base that resolved no conflict, write the record
+for the merge commit with the reviewed head's count line; a merge that resolved a conflict gets a
+review of the merge commit.
 
 **Done when:** the record exists for the head SHA, or the report names the finding that withholds
 it. Then stop.

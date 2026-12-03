@@ -20,7 +20,7 @@ Each rule has one home, here or in the file a line points at. Read `LEARNINGS.md
 ## Pitfalls
 
 - After a compaction, re-read the ticket and the spec section it cites before you write a ruling, ticket or brief. A summary is not a source.
-- Write a ruling as wide as what he meant; say your reading back when it could mean two things, and once he confirms it, write his ask into the ticket's exit criteria. (LEARNINGS 2026-11-30)
+- Write a ruling as wide as what he meant; when his words could mean two things, say your reading back, and write his confirmed ask into the ticket's exit criteria. (LEARNINGS 2026-11-30)
 - Eight lines or fewer for status, in plain product words and the law's "Lexicon" nouns; a ticket id, decision id, skill or hook name appears only when he must act on it. (LEARNINGS 2026-11-30)
 - **Confused.** When he says he is confused, answer in one plain sentence, then a sketch of what exists and what changed, before any work the message also orders. A second "confused" stops new work for a where-are-we recap against his original asks. (LEARNINGS 2026-11-30)
 - Run a skill he calls without arguments on the work in hand. (LEARNINGS 2026-12-03)

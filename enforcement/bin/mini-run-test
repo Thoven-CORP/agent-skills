@@ -114,21 +114,53 @@ expect_rc "a label with a space is refused" "$rc" 2
 label_run --stop nothing > "$T/out" 2>&1; rc=$?
 expect_rc "--stop of an unknown label exits 3" "$rc" 3
 
+recdir="$T/minihome/.cache/mini-run"
+lstart_of() { ps -o lstart= -p "$1" 2>/dev/null | xargs; }
+
 label_run --label t -- sh -c 'sleep 317; echo never' > "$T/labelled.out" 2>&1 &
 waiter=$!
-pidfile="$T/minihome/.cache/mini-run/t.pid"
-for _ in $(seq 50); do [ -s "$pidfile" ] && break; sleep 0.1; done
-root="$(cat "$pidfile" 2>/dev/null)"
-tree="$root $(pgrep -P "$root" 2>/dev/null | tr '\n' ' ')"
+pidfile="$recdir/t.pid"
+root=""
+for _ in $(seq 100); do
+  [ -s "$pidfile" ] && root="$(cut -d' ' -f1 "$pidfile")"
+  [ -n "$root" ] && [ -n "$(pgrep -P "$root" 2>/dev/null)" ] && break
+  sleep 0.1
+done
+if [ -n "$root" ] && [ -n "$(pgrep -P "$root" 2>/dev/null)" ]; then pass "the labelled run is up with children"; else fail "the labelled run is up with children" "root='$root'"; fi
+has "the record holds the pid's start time" "$pidfile" "$(lstart_of "$root")"
+
+label_run --label t -- true > "$T/out" 2>&1; rc=$?
+expect_rc "a second --label t while t is live is refused" "$rc" 2
+has "the refusal names the live run" "$T/out" "is live"
+
 label_run --stop t > "$T/out" 2>&1; rc=$?
 expect_rc "--stop of a running label exits 0" "$rc" 0
 wait "$waiter" 2>/dev/null
-alive=""
-for p in $tree; do kill -0 "$p" 2>/dev/null && alive="$alive $p"; done
-if [ -n "$root" ] && [ -z "$alive" ]; then pass "--stop leaves no process of the labelled run"; else fail "--stop leaves no process of the labelled run" "root='$root' alive='$alive'"; fi
+left="$(pgrep -f 'sleep 317' 2>/dev/null | tr '\n' ' ')"
+if [ -z "$left" ]; then pass "--stop leaves no sleep 317 running"; else fail "--stop leaves no sleep 317 running" "alive: $left"; fi
 absent "$pidfile" "--stop removes the label's record"
 if grep -q never "$T/labelled.out"; then fail "the labelled command was cut short" "it ran to the end"; else pass "the labelled command was cut short"; fi
-for p in $alive; do kill "$p" 2>/dev/null; done
+for p in $left; do kill "$p" 2>/dev/null; done
+
+label_run --label done -- true > "$T/out" 2>&1; rc=$?
+expect_rc "a labelled run that ends exits with its code" "$rc" 0
+absent "$recdir/done.pid" "a labelled run that ends drops its record"
+
+# A stale record: a dead pid, or a live pid that is another process (its start time differs).
+# --stop kills nothing, removes the record and exits 3.
+printf '99999999 Mon Jan  1 00:00:00 2001\n' > "$recdir/gone.pid"
+label_run --stop gone > "$T/out" 2>&1; rc=$?
+expect_rc "--stop of a dead pid's record exits 3" "$rc" 3
+has "--stop names a stale record" "$T/out" "stale"
+absent "$recdir/gone.pid" "--stop removes a stale record"
+
+sleep 300 & decoy=$!
+printf '%s Mon Jan  1 00:00:00 2001\n' "$decoy" > "$recdir/reused.pid"
+label_run --stop reused > "$T/out" 2>&1; rc=$?
+expect_rc "--stop of a reused pid exits 3" "$rc" 3
+if ps -o stat= -p "$decoy" 2>/dev/null | grep -qv Z; then pass "--stop never kills a reused pid"; else fail "--stop never kills a reused pid" "pid $decoy was killed"; fi
+absent "$recdir/reused.pid" "--stop removes the reused pid's record"
+kill "$decoy" 2>/dev/null; wait "$decoy" 2>/dev/null
 
 if [ "$failures" -gt 0 ]; then printf '%s failed\n' "$failures"; exit 1; fi
 printf 'all passed\n'

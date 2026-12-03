@@ -15,7 +15,7 @@ Thoven's users, by the shape production holds: a platform built for under-13 lea
 
 ## Cheap-phone profile
 
-The prospective family's device, and the profile `qa-product`'s walk.md applies to landing, conversion and dashboard journeys: viewport 390×844, DevTools' Slow 3G (`Network.emulateNetworkConditions`), a 4x CPU slowdown (`Emulation.setCPUThrottlingRate`), and an in-app browser's user agent (`--user-agent` with Instagram's iOS string). Send the two throttles over the page's CDP endpoint (`agent-browser get cdp-url`) before the entry URL loads.
+The prospective family's device, and the profile `qa-product`'s walk.md applies to a phone persona's landing, conversion and dashboard journeys. Its viewport, Slow 3G network, CPU slowdown and in-app user agent are the `phone` and `slow3g` profile in the frontend's `scripts/perf/lib.mjs`, and its budgets are `scripts/perf/budget.json`; take the values from there. Send the throttles over the page's CDP endpoint (`agent-browser get cdp-url`) before the entry URL loads.
 
 Names are real length: the snapshot scrubber cuts every name to 17 characters, which hides layout bugs, so a seed gives some people long names.
 

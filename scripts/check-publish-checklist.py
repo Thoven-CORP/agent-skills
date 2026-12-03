@@ -47,7 +47,7 @@ SOURCE_NAMES = {
 STEP_LABEL = re.compile(r"^(?:\d+[a-z]?\.\s+|-\s+)?\*\*([^*]+?)\*\*")
 EVENT = re.compile(r"\*\*(Stop(?::[^*]*)?)\*\*|Done when")
 ITEM = re.compile(r"^- \[ \] \*\*([^*]+?)\*\*")
-PNPM_RUN = re.compile(r"pnpm run ([A-Za-z0-9:_.-]+)")
+PNPM_RUN = re.compile(r"pnpm run (?:--?\S+\s+)*([A-Za-z0-9:_.][A-Za-z0-9:_.-]*)")
 
 
 def clean(label):

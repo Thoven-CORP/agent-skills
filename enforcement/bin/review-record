@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Writes the merge gate's review record for one commit of the tree it runs in, after a passing
+# review-change (enforcement/rules/branches-and-prs.md, "Merge gate"). It is the record's only
+# writer: the Bash guard refuses any other command that names the record's path.
+#
+#   review-record <sha> [<count line>]
+#
+# The record is $(git rev-parse --git-common-dir)/thoven/review-<full sha>, holding the count line.
+# Exit 0 written, 2 refused (no sha, not a commit here, or not in a git work tree).
+set -uo pipefail
+
+say() { printf 'review-record: %s\n' "$*" >&2; }
+
+[ $# -ge 1 ] && [ -n "$1" ] || { say "usage: review-record <sha> [<count line>]"; exit 2; }
+git rev-parse --show-toplevel >/dev/null 2>&1 || { say "$PWD is not in a git work tree; run it from the PR's tree"; exit 2; }
+sha="$(git rev-parse --verify --quiet "$1^{commit}")" || { say "$1 is not a commit in this tree"; exit 2; }
+dir="$(git rev-parse --path-format=absolute --git-common-dir)/thoven"
+mkdir -p "$dir" || exit 2
+printf '%s\n' "${2:-review passed}" >"$dir/review-$sha"
+printf 'review record written for %s\n' "${sha:0:9}"
