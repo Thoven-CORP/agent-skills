@@ -44,7 +44,8 @@ with a one-line report.
 
 Launch every axis in one message, each a fresh `general-purpose` subagent on `opus` at `high`
 (`~/.claude/pstack-models.md`, "substantive reviews"). Each prompt carries the diff command, the
-commit list and its axis's sources by path.
+commit list, its axis's sources by path, and the builder's `kind=report` reply, which main pastes
+into the prompt whole: an axis subagent is refused the board CLI.
 
 | Axis | Runs | Reports |
 |---|---|---|

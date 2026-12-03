@@ -350,10 +350,11 @@ PATCHES = [
         "What to build links each row. Build from links the Spec rules, screens and existing modules. Outcome links the Spec's \"Done for the product\" line the ticket serves.\n\n"
         "**Exit criteria** is the ticket's whole definition of done: three to ten exit lines, each one outcome a person can see or a caller can observe, "
         "then \"Measured:\" and the one check that cannot pass while the outcome is false. Start from each row's Smallest proof. "
-        "(\"A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.\")\n\n"
+        "(\"A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.\") "
+        "An exit line names any runtime check the work adds, and asks for a test of it only where the law's \"Tests come from decisions\" does.\n\n"
         "**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps, Moments and Main steps from its workflow blocks. "
         "Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. "
-        "Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and run `~/thoven/agent-skills/scripts/check-skill-routes.sh --workflow` on it before publishing.\n"
+        "Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and after publishing read each ticket back from Linear and run the Workflow gates on it (`prompt-generator`, step 5).\n"
         "\n<issue-template>\n",
     ),
     # Reflect 2026-11-18 (session d515ee1a). blast-radius never fired when a kill switch was

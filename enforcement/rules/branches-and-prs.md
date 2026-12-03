@@ -32,7 +32,9 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   where it asks for `GLOSSARY.md`: a Summary picture (ASCII, or an uploaded image), Evidence before
   and after (the board-thread captures and the staging screenshot, uploaded so they render, never a
   local path), Merge Danger, and the ticket link line (workspace `WORKFLOW.md` §7: the id in the
-  branch or title, or `Part of` / `Closes`). Linear Diffs and Guided Reviews are on, and Andres
+  branch or title, or `Part of` / `Closes`). A parent ticket is named with no Linear magic word in
+  front of its id (`Parent: THV-2233`), since `Part of`, `Refs` or `Related to` links the PR and moves
+  the parent to In Review (2026-12-03: "Part of THV-2233" did it twice). Linear Diffs and Guided Reviews are on, and Andres
   reviews from the Linear ticket, where the guided review shows this body: evidence that is not in
   the body does not reach him (Andres, 2026-12-02; #848 and #650 carried none).
 - Open a PR into `main` and push to it while the session still has known work for that ticket; arm
