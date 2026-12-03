@@ -391,7 +391,7 @@ PATCHES = [
     (
         "poteto-mode",
         "- Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.",
-        "- Put evidence, run histories and long tables in your board thread as replies (`kind=check`, captures attached), and link the thread from the PR body; write no evidence file.",
+        "- Put evidence, run histories and long tables in your board thread as replies (`kind=check`, captures attached); write no evidence file. The PR body carries the summary picture and the before and after captures, as `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md` \"PR body\" says, and links the thread for the rest.",
     ),
     (
         "poteto-mode",

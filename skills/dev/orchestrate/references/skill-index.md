@@ -133,7 +133,7 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
 | `/unslop` | Cut AI tells from prose | Any prose: replies, docs, PR text, briefs. | Code (`/deslop`). |  |
-| `/technical-writing` | Write docs to a layered standard | Docs, RFCs, readmes, PR descriptions, commit messages. | Documents agents read (`/writing-for-agents`); customer copy (`/thoven-branding`). |  |
+| `/technical-writing` | Write docs to a layered standard | Docs, RFCs, readmes, commit messages. | Documents agents read (`/writing-for-agents`); customer copy (`/thoven-branding`); a PR body (`mattpocock-skills:pr`, `branches-and-prs.md` "PR body"). |  |
 | `/visual-artifacts` | Build an HTML page for Andres to read | Walkthroughs, explainers, architecture and flow pages, decisions, workbooks, dashboards. | Customer-facing pages (`/thoven-branding`). |  |
 
 ## Chains
