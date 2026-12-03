@@ -71,6 +71,15 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   The queue has one method, and it is the merge commit, so an integration branch is never squashed.
   (#256 and #318 squashed 282 and 403 commits into one each, and later Private Lessons conflicts
   traced to a 470-file commit with no ticket id.)
+- **Merge gate.** `thoven-guard-bash` refuses `gh pr merge --auto` until the PR's tree holds two
+  records for its HEAD under `$(git rev-parse --git-common-dir)/thoven/`: `pre-enqueue-<sha>`,
+  which the frontend's `scripts/ci/pre-enqueue.sh` writes on success, and `review-<sha>`, which
+  `review-change` step 5 writes on a pass. A repo with no `scripts/ci/pre-enqueue.sh` (the backend)
+  needs only the review record. The order is: merge `origin/main` into the branch, run pre-enqueue,
+  run `review-change`, arm auto-merge, then `pr-queue-wait`; a new commit needs new records. The
+  refusal names each missing record and the command that writes it. (2026-12-02: #819 and the
+  backend PR left the queue seven times in 1.5 h with neither run; the gate's test is
+  `enforcement/bin/thoven-guard-merge-gate-test`.)
 - **Landing line.** The pull request that lands an integration branch in `main` lists every ticket
   the branch carries in its description, each with a closing word: `Closes THV-1, THV-2`. Take the
   list from the Project's tickets in Merged. Linear links a ticket by its id in the branch name, the

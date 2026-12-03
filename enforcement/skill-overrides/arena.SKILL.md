@@ -7,6 +7,10 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
+## Pitfalls
+
+- Cite a reproduction for every known cause the Phase A brief names; have the Phase C judge trace each claimed mechanism to where it mounts; and in Phase F observe every rubric criterion on the real route (a pre-tap fetch shows in the HAR), never from the code. (enforcement LEARNINGS 2026-12-03)
+
 ## Phase A: Frame
 
 Every candidate gets the same prompt, so the prompt is the contract.

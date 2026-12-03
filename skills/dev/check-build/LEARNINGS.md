@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — check-build fires when a branch lands, not only while building
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** From 21:39 to 00:27, #819 and the backend PR bounced out of the merge queue seven times, about 1.5 h with production waiting. check-build, pre-enqueue and `pr-queue-wait` never ran, and main blamed the do-not-merge label for skipped CI. In fact a push to a PR into main runs no checks (TESTING.md:84).
+**Why.** The description fired on building and on "done", never on landing or arming auto-merge, so the skill that holds "When the branch lands" never loaded. A Pitfalls line cannot help a skill that never loads.
+**What changed.** The description adds "when landing a branch or arming `gh pr merge --auto`". branch-lands.md gains "Into the queue": merge `origin/main`, pre-enqueue, the review-change pass, `gh pr merge --auto`, then `pr-queue-wait`, and its done line waits for `pr-queue-wait` to exit 0. The Bash guard now holds `gh pr merge --auto` until the pre-enqueue and review records exist for HEAD (new check (a) in this run).
+
 ## 2026-11-12 — verify is the one home of the cadence
 
 > session · 2026-11-12 · meta-analysis instructions rewrite · broken-rule · applied · seen 2+

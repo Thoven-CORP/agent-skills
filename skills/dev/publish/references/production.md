@@ -70,26 +70,9 @@ Its progress and done lines start with `== ` and show SHAs as their first 9 char
 
    It promotes Vercel's staged production build of `<fe-sha>`. When `plan` started that build, it waits for it; if that build fails, it stops without promoting, and running `frontend` again builds a fresh one. It builds one first (about 5 minutes) when none is newer than the last production env change. Done when it prints `thoven.co serves <sha9>` or `thoven.co already serves <sha9>`. A `canceled` build means `vercel-ignore-build.sh` skipped a commit that changes no app files (docs, tests or agent tooling): tell Andres, and plan again with the last code commit.
 
-9. **Production harness.** From a detached frontend checkout of `<fe-sha>` (`git -C ~/thoven/frontend worktree add --detach ~/thoven/frontend-publish-<fe-sha7> <fe-sha>`, then `pnpm install --frozen-lockfile` in it), with `thoven-prod.env` loaded as in step 7. Use the read-only `production` target (`e2e/ghost/target.ts`: thoven.co and api.thoven.co, `writes: false`, which no env var can change). The retired `ghost` target refuses to run.
+9. **Production harness.** The live checks, after the frontend promote. The protected e2e tests (`pnpm run test:e2e`) run on a local production build in the merge queue, so step 3's green run already carries them; the frontend has no suite that drives thoven.co itself.
 
-   ```bash
-   GHOST_TARGET=production pnpm run test:ghost
-   ```
-
-   Done when `.stats.unexpected` is `0`, the skip diff below prints nothing, and the database check after it exits 0. The expected skips are the staging browser path's two tests, the two retired record-write tests and the admin job probe (`production is read-only`):
-
-   ```bash
-   jq -r '.stats.unexpected' test-results/ghost.json
-   diff <(jq -r '[.. | objects | select(has("specs")) | .specs[] | select(any(.tests[]; .status == "skipped")) | .title] | sort | .[]' test-results/ghost.json) - <<'SKIPS'
-GCS round-trip: mint, PUT, download byte-identical, purge
-a teacher signs in and the schedule loads upcoming lessons with zero CORS errors
-intro call booking is created, then reversed
-job: an admin probe is enqueued, then thoven-worker performs it
-the frontend serves without a Vercel login wall
-SKIPS
-   ```
-
-   Then check the production database, read-only, with `<deploy-utc>` the UTC time step 6 printed its done line:
+   Check the production database, read-only, with `<deploy-utc>` the UTC time step 6 printed its done line:
 
    ```bash
    ~/thoven/agent-skills/skills/dev/publish/scripts/prod-db-check.sh <deploy-utc>
@@ -97,7 +80,9 @@ SKIPS
 
    It confirms every migration at the live backend SHA is applied, the email ledger has a row for each mail sent since the deploy, no job failed since the deploy, and the 15-minute `LessonReminderJob` ran. Exit 3 means the deploy is under 16 minutes old: rerun it after the time its `WAIT` line names. It fetches the connection string from `neonctl` on every run, as `promote.sh` does, so it needs no stored password. Exit 2 with `cannot fetch the production connection string` means `neonctl` is signed out: run `neonctl auth`, then rerun. When it still cannot connect, run the same four queries read-only through the Neon plugin (`run_sql` on project `dry-sound-31987419`), report them as the plugin's results rather than the script's, and wait for Andres before treating the check as green.
 
-   **Stop: harness failed or skipped.** Only when a test failed, the skip diff printed a line, or the database check exited 1. Tell Andres, with each failure and each unexpected skip's reason. Production already runs the SHA, so this is a rollback decision for Andres (section "Roll back").
+   Then start `qa-product`'s production run (its `references/production.md`) for the personas the range reaches, and wait for its report. Done when the database check exits 0 and the production run has reported.
+
+   **Stop: harness failed or skipped.** Only when the database check exited 1, or the production run reported a group that blocks a journey or gives a wrong result, or stopped a journey at a one-way door. Tell Andres, with each finding. Production already runs the SHA, so this is a rollback decision for Andres (section "Roll back").
 
 10. **Stop: tag the release.** After Andres's go:
 
@@ -125,7 +110,7 @@ Andres declares a rollback. An agent proposes one when production went live on a
 
 3. **Stop: roll back the backend.** After Andres's go: `~/thoven/agent-skills/skills/dev/publish/scripts/promote.sh backend <id>`. Done when it prints `backend on <sha9> (api healthy, worker live)`.
 
-4. **Checks after the rollback.** Run the backend smoke of step 7 and the harness and database check of step 9 again, each on a checkout of the SHA it now serves. Done when all three pass.
+4. **Checks after the rollback.** Run the backend smoke of step 7 and the checks of step 9 again, against the SHAs production now serves. Done when each passes.
 
 5. **Stop: tag the rollback.** After Andres's go: `~/thoven/agent-skills/skills/dev/publish/scripts/promote.sh tag <id>`. Done when it prints `tagged prod/<date>-<n>; release <id> closed`.
 
@@ -148,6 +133,6 @@ A hotfix, or any release Andres asks for with "skip the ceremony", "straight thr
 4. **Stop only for these.** Show Andres the output and wait:
    - a `REFUSED:` or `FAILED at line` line, including a refusal whose named fix writes outside this release (a Neon branch, a webhook, an env var);
    - a smoke or harness failure that repeats on one rerun (a single network timeout gets that one rerun);
-   - an unexpected skip in the harness diff;
+   - a gate Andres ordered in this session (a review, a QA pass) that has not run. Straight through covers publish's own commands only, so an ordered gate still unrun blocks the tag;
    - a Stop the release reached that the read in step 1 did not foresee.
 5. **Report.** Do step 11 once, at the end, and list the bullets step 4 would have named as gaps. They never stop this path.

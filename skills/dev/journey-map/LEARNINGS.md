@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — The prospective family walks on a cheap phone over a slow connection
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** The Create account popup's art drew 37.3 s after the tap on Andres's phone, after a desktop production walk passed it.
+**Why.** The roster gave the prospective family a 390 viewport and nothing else: no network, CPU or in-app browser conditions.
+**What changed.** roster.md has a "Cheap-phone profile" section (390×844, Slow 3G, 4x CPU, Instagram's in-app user agent, sent over CDP), and the prospective family's device names it. qa-product's walk.md applies it.
+
 ## 2026-11-30 — Expected screens come from the spec, the frames and main, not the branch
 
 > reflect · 2026-11-30 · 1c87b338 · skill-gap · applied · seen 1

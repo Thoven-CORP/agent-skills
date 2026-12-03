@@ -105,7 +105,7 @@ Use for: an explicitly needed comparison of a change in copy, behaviour or shape
 <div class="ba">
   <div class="before"><span class="label">Before</span>“Book a teacher near you”</div>
   <div class="arrow">→</div>
-  <div class="after"><span class="label">After</span>“Find your teacher”</div>
+  <div class="after"><span class="label">After</span>“Start their journey”</div>
 </div>
 ```
 

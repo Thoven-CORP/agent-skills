@@ -7,6 +7,10 @@ description: Pictures in Thoven's art family, from the art library in design/art
 
 Every picture a family sees belongs to one **family**: the six homepage instruments, the Music Passport marks and the genre stickers. Flat vector, no outlines, bold flat colour, a highlight and a shadow side. The **library** is `design/art/` in the frontend repo, and its `INDEX.md` has one row per asset. Reuse comes first; generation fills a real gap only, and every new piece goes back into the library. `thoven-branding` owns words; this skill owns pictures.
 
+## Pitfalls
+
+- Ship each placed raster as WebP or AVIF at 2x its drawn size, loaded when its surface opens, never on page mount. (LEARNINGS 2026-12-03)
+
 **Branches.**
 - **Use** (a design needs art) runs steps 1, 2, then 5 for anything placed.
 - **Make** (step 2 found a gap) runs steps 1, 2, 3, 4, 5.
@@ -53,6 +57,7 @@ Generation spends Andres's Paper usage. It runs only when he has asked for new a
 - A batch opens with a three-piece trial. The rest waits until the trial passes step 4.
 - Run Quiver calls one at a time: 4 of 9 parallel calls errored.
 - Illustration colour comes from `design/art/palette/art-palette.json`. Rerun `design/art/palette/art_palette.py` after the instruments or stickers change. Existing art keeps its own colours and is never recoloured.
+- Scene and scatter art behind text takes the light design-system tints in `design/art/INDEX.md`'s colour rule; objects keep the art palette (Andres ruled 2026-12-02).
 - A frame is a small accent on a box, never the object itself: a full-width tuner band was "way too much of an object".
 - Export every icon, mark and sticker tight to its glyph. Alignment is judged on the visible edge ([thoven-designer check](../thoven-designer/references/check.md)), so transparent padding becomes a misalignment the size of the padding. No check measures padding yet (gap, ticket THV-2134).
 

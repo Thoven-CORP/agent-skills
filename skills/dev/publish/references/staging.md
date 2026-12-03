@@ -73,27 +73,15 @@ Run each step in the repo it names. Steps 1 to 4 check each repo that changed. S
    SMOKE_HOST=https://thoven-api-staging.onrender.com bundle exec rake deploy:smoke
    ```
 
-   From a frontend checkout of `origin/main`, in the same shell so `staging.env` stays loaded. The harness tests the remote sites, so the local commit only supplies the tests:
+   Then read staging as a visitor's browser does, with the frontend SHA from step 1:
 
    ```bash
-   GHOST_TARGET=staging pnpm run test:ghost
+   ~/thoven/agent-skills/skills/dev/publish/scripts/staging-health.sh <frontend sha>
    ```
 
-   Done when `bin/dogfood-staging` exits 0, `deploy:smoke` exits 0, `.stats.unexpected` is `0`, and the skip diff below prints nothing. Staging has no `GHOST_*` dogfood accounts (they live only in `thoven-prod.env`, THV-707), so the six dogfood flows are the expected staging skips. Two of them are also the retired record-write tests:
+   The protected e2e tests (`pnpm run test:e2e`) run on a local production build in the merge queue, so step 2's green run already carries them. Done when `bin/dogfood-staging` exits 0, `deploy:smoke` exits 0, and the health check exits 0.
 
-   ```bash
-   jq -r '.stats.unexpected' test-results/ghost.json
-   diff <(jq -r '[.. | objects | select(has("specs")) | .specs[] | select(any(.tests[]; .status == "skipped")) | .title] | sort | .[]' test-results/ghost.json) - <<'SKIPS'
-GCS round-trip: mint, PUT, download byte-identical, purge
-intro call booking is created, then reversed
-parent login returns a JWT and a parent profile
-parent socket is welcomed and subscribed to their student's HomeworkChannel
-student login returns a JWT
-teacher login returns a JWT and a teacher profile
-SKIPS
-   ```
-
-   **Stop: harness skipped a test.** Only when the diff prints a line, such as a skipped job round trip (missing `GHOST_ADMIN_*`) or any skip not in the list. Report each skip with its reason. A skipped test is not a pass.
+   **Stop: harness skipped a test.** Only when `bin/dogfood-staging` skipped a flow or the health check exited 1 or 2. Report each with its reason. A skipped check is not a pass.
 
 6. **Report.** One line per repo: SHA, CI run URL, and the proof from steps 3 and 4, then the Checks table (SKILL.md, "Rules on every path"), with the tick list's items ticked. Say "staging-green" only when every step passed. Done when Andres has the report.
 
@@ -107,7 +95,7 @@ SKIPS
 ~/thoven/agent-skills/skills/dev/publish/scripts/staging-health.sh [frontend sha]   # default: tip of origin/main
 ```
 
-It reads staging from outside, the way a visitor's browser does, and prints a Checks table: the commit staging serves, noindex on the page and in robots.txt, the five public routes, two config redirects, the staging API named in the page (never `api.thoven.co`), and the staging API's health and CORS for the staging origin. It sits beside the step 5 harness and `deploy:smoke`, which exercise the backend and not what the browser gets.
+It reads staging from outside, the way a visitor's browser does, and prints a Checks table: the commit staging serves, noindex on the page and in robots.txt, the five public routes, two config redirects, the staging API named in the page (never `api.thoven.co`), and the staging API's health and CORS for the staging origin. Step 5 runs it beside `bin/dogfood-staging` and `deploy:smoke`, which exercise the backend and not what the browser gets.
 
 Exit 0 means every check passed. Exit 1 is a failed check. Exit 2 means nothing failed but the staging backend was asleep, so its check was skipped, because a skipped check is not a pass: wake it with `start-staging` and run it again. Its own test is `scripts/staging-health-test.sh`.
 

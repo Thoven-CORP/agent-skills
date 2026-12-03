@@ -19,6 +19,7 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 |---|---|
 | `bin/verify` | `remote-verify`, below |
 | Any other test, build or browser check of saved changes | [references/mirror-run.md](references/mirror-run.md) |
+| A page-speed or layout-shift measurement (frontend `pnpm run perf:popup`, `pnpm run perf:cls`) | [references/mirror-run.md](references/mirror-run.md), as a browser check |
 | Mini disk under 15 GiB, or asked to free space | [references/free-space.md](references/free-space.md) |
 
 ## remote-verify
@@ -29,7 +30,7 @@ From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/en
 
 ## Run a command on the mini
 
-`~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. `--help` has the rest.
+`~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. Start a run you may need to end early with `--label <name>`, and end it with `mini-run --stop <name>`, which kills only that run's process tree. `--help` has the rest.
 
 **Done when:** the exit code and the `route=` line are in your `kind=check` reply (in a build) or your reply.
 

@@ -8,8 +8,8 @@
   {
     "id": "browse",
     "pattern": "\\bbrows(?:e|es|ed|ing)\\b",
-    "say": "explore, find your teacher",
-    "why": "BRANDING.md 2 Say this, Finding a teacher: explore and find your teacher"
+    "say": "explore",
+    "why": "BRANDING.md 2 Say this, Finding a teacher: explore"
   },
   {
     "id": "near-me",
@@ -26,8 +26,14 @@
   {
     "id": "book-a-teacher",
     "pattern": "\\bbook(?:s|ed|ing)?\\s+(?:a|an|your|the)\\s+(?:\\w+\\s+)?(?:teachers?|tutors?|instructors?)\\b",
-    "say": "find your teacher",
-    "why": "BRANDING.md 6 Call and 9 Header CTA: the call is Find your teacher"
+    "say": "start their journey",
+    "why": "BRANDING.md 6 Call: the sign-up and conversion call is Start their journey (Andres ruled 2026-12-03)"
+  },
+  {
+    "id": "find-your-teacher",
+    "pattern": "\\bfind(?:s|ing)?\\s+(?:your|their|a)\\s+(?:(?:kid|child)(?:'s|\u2019s)\\s+)?(?:right\\s+)?(?:teachers?|tutors?)\\b",
+    "say": "start their journey",
+    "why": "Andres ruled 2026-12-03: finding a teacher is marketplace framing; the sign-up and conversion call is Start their journey (BRANDING.md 6 Call)"
   },
   {
     "id": "studio",

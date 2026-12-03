@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — A privacy class test covers every write path to its audience
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1
+
+**What happened.** At 00:47 review found teacher-facing writes naming the kid: `JointLessons.names_sentence` unmasked in a booking service, two jobs and a controller. `teacher_mail_kid_names_spec.rb` globs only mailers and views, so it stayed green.
+**Why.** The class test was drawn around the first leak it was written for, not around every path that reaches a teacher.
+**What changed.** A Pitfalls line: a privacy class test covers every write path that reaches its audience (jobs, services, controllers, serializers, mailers, views).
+
 ## 2026-11-30 — A status, header or redirect promise is tested against a built server
 
 > reflect · 2026-11-30 · THV-2255 · skill-gap · applied · seen 1

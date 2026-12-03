@@ -5,6 +5,38 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — The release was tagged with no production walk
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** The qa-prod walker started while #819 was still in the merge queue, so it walked nothing. No one resumed it after the 00:37 promote, and the release was tagged without a verdict. The only production user check was main opening the popup once, signed out.
+**Why.** Polling with a fixed timeout separated the walk from the promote, and publish had no step that started qa-product after the frontend went live.
+**What changed.** Step 9 starts qa-product's production run after step 8 and waits for its report, and its Stop fires on a blocking group. A Pitfalls line holds the tag until it reports.
+
+## 2026-12-03 — The deleted `test:ghost` harness left step 9 and the staging gates unrunnable
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1
+
+**What happened.** At 00:37 the release stalled: production.md step 9 and staging.md step 5 still ran `pnpm run test:ghost`, which frontend 447750cf5 deleted on 11-27. It moved again only when Andres said "Yes, tag it". `check-publish-checklist.py` printed "checklist matches sources" throughout.
+**Why.** The frontend's `test:e2e` has one target, `production`, which is a local production build that the merge queue already runs. No frontend suite drives thoven.co or staging.thoven.co, so the step had no successor, and the checker compared names only.
+**What changed.** Step 9 is the read-only database check, then qa-product's production run, with the same step and Stop names so the tick list still matches. Staging step 5 runs `staging-health.sh` in the harness's place. `check-publish-checklist.py` now resolves each `pnpm run <x>` against the frontend `package.json` at the ref (fix row in this run). The tick list's item text still describes the ghost harness and needs a frontend edit.
+
+## 2026-12-03 — Straight through covers publish's commands, not the gates Andres ordered
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1
+
+**What happened.** At 21:12 Andres asked for a code review "before we publish". Main read "Straight through" as covering it, and the reviewers ran at 00:38, after the prod tag. They found a kid-name leak in teacher-facing writes and a 2.36 MB preload.
+**Why.** The Straight through section lists its own stop conditions and says Andres's request is the go for every Stop. Nothing separated publish's Stops from a gate Andres had ordered earlier in the session.
+**What changed.** Straight through's stop list: a gate Andres ordered in the session (a review, a QA pass) that has not run blocks the tag.
+
+## 2026-12-03 — A preview deploy names its project by ID, never by `vercel link`
+
+> reflect · 2026-12-03 · 34b5a095 · tooling · applied · seen 2
+
+**What happened.** Between 01:15 and 01:44, five `vercel link --yes` calls for arena previews dirtied `.gitignore`, `.env.local` and `.vercel` in a shared tree, and the Bash guard refused the undo. The memory note `project_vercel_cli_preview_for_visual_qa` (2026-10-02) had already recorded the same side effects.
+**Why.** The memory note taught `vercel link` as the route to a preview, and publish named no other.
+**What changed.** SKILL.md's Vercel rule: a preview deploy sets `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID` in its environment, as `promote.sh` pins the project. The memory note now says the same.
+
 ## 2026-11-30 — Step 11 resolves the Sentry issues the release fixes
 
 > reflect · 2026-11-30 · d1fe6a9e · skill-gap · applied · seen 7

@@ -40,3 +40,4 @@ A user-facing parent is walked once, before it lands; its exit criteria choose w
 
 - Treat a Neon branch of production as a copy of production's PII: it carries production's role password, so reset the branch role's password before any agent sees its connection string. (LEARNINGS 2026-11-09)
 - Run a journey that locks, drains or spends an account on a seeded throwaway account, never on the accounts publish's smoke logs in with. (LEARNINGS 2026-11-09)
+- Reproduce a slow or phone-only finding on `journey-map`'s cheap-phone profile before you call it a tool fault; when it repeats only there, it is a product bug (performance). (LEARNINGS 2026-12-03)

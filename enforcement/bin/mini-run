@@ -7,10 +7,14 @@ set -uo pipefail
 
 usage() {
   cat <<'USAGE'
-usage: mini-run [--ssh] -- COMMAND [ARG...]
+usage: mini-run [--ssh] [--label NAME] -- COMMAND [ARG...]
+       mini-run [--ssh] --stop NAME
 
   Runs COMMAND from the mini's home directory and exits with its exit code.
-  --ssh   skip Rex and use ssh to heavyHost.
+  --ssh          skip Rex and use ssh to heavyHost.
+  --label NAME   record the run's process on the mini as NAME (letters, digits, . _ -), so
+                 --stop NAME can end it from another call.
+  --stop NAME    kill only the process tree recorded as NAME, then drop the record.
 
   The laptop profile (~/.config/thoven/host.json, env MINI_RUN_PROFILE) names two hosts:
     heavyHost   the ssh alias of the mini (required)
@@ -19,22 +23,46 @@ usage: mini-run [--ssh] -- COMMAND [ARG...]
   returns the command's exit code. The screen and scrollback come back with `rex capture`, and the
   session is killed on exit. A command that writes a long log keeps it on the mini. Falls back to
   ssh when rex is absent, the rexHost does not answer, or Rex fails before the command starts.
-  Exit codes: the command's own, 2 usage or profile problem.
+  Exit codes: the command's own, 2 usage or profile problem, 3 no run recorded under the --stop NAME.
 USAGE
 }
 
 say() { printf 'mini-run: %s\n' "$*" >&2; }
 
 force_ssh=0
+label=""
+stop=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --ssh) force_ssh=1; shift ;;
+    --label) [ $# -ge 2 ] || { say "--label needs a name"; exit 2; }; label="$2"; shift 2 ;;
+    --stop) [ $# -ge 2 ] || { say "--stop needs the label of a run"; exit 2; }; stop="$2"; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     --) shift; break ;;
     *) usage >&2; exit 2 ;;
   esac
 done
-[ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
+for name in "$label" "$stop"; do
+  case "$name" in *[!A-Za-z0-9._-]*) say "label '$name' may hold only letters, digits, . _ -"; exit 2 ;; esac
+done
+
+# Each record is ~/.cache/mini-run/<label>.pid on the mini, holding the pid of the shell that runs
+# the command. --stop kills that shell's children first, depth first, then the shell.
+if [ -n "$stop" ]; then
+  [ $# -eq 0 ] || { say "--stop takes no command"; exit 2; }
+  # shellcheck disable=SC2016 # expands on the mini
+  set -- sh -c 'f="$HOME/.cache/mini-run/$0.pid"
+[ -s "$f" ] || { echo "mini-run: no run recorded as $0" >&2; exit 3; }
+kt() { for c in $(pgrep -P "$1"); do kt "$c"; done; kill -TERM "$1" 2>/dev/null; }
+kt "$(cat "$f")"; rm -f "$f"; echo "stopped $0"' "$stop"
+else
+  [ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
+  if [ -n "$label" ]; then
+    # shellcheck disable=SC2016 # expands on the mini
+    set -- sh -c 'd="$HOME/.cache/mini-run"; mkdir -p "$d" && echo $$ > "$d/$0.pid" || exit 2
+"$@"; rc=$?; rm -f "$d/$0.pid"; exit "$rc"' "$label" "$@"
+  fi
+fi
 
 profile="${MINI_RUN_PROFILE:-$HOME/.config/thoven/host.json}"
 [ -f "$profile" ] || { say "$profile is missing"; exit 2; }

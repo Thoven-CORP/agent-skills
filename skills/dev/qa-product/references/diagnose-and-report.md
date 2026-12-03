@@ -9,6 +9,7 @@ Reproduce it once more, then name its cause from this table. A product bug's cau
 | Cause | How you tell | Where it goes |
 |---|---|---|
 | Product bug | It repeats on a fresh seed at the SHA under test, and the code at `file:line` explains it | A group below |
+| Product bug (performance) | It repeats only on `journey-map`'s cheap-phone profile: slow art, a late control, a layout shift | A group below, with walk.md's Network and performance numbers |
 | Bad seed | The state is one no real user could reach: a learner with no date of birth, a consent band that does not match the age, credits reserved by a request that no longer exists | Fix the seed, walk the journey again |
 | Stale build or import | The server or bundle is older than the SHA: a 404 on a `page.js` chunk, a module imported from its old path | Restart or rebuild, walk again |
 | Code awaiting deletion | The route or component is off the live path, or a ticket already removes it | A note naming the ticket |

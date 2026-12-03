@@ -583,6 +583,27 @@ for entry in "${subcommands[@]}"; do
     if [ "$pm_auto" = 1 ] && [ "$pm_strategy" = 1 ]; then
       deny "main's merge queue sets the merge method, so gh pr merge --auto takes no --squash, --merge or --rebase. Run bare gh pr merge <n> --auto. The queue is the first CI run: run the specs it runs first (backend: bin/verify --print-merge-specs), then watch it with the babysit-pr skill (pr-queue-wait)."
     fi
+    # The merge gate (branches-and-prs.md, "Merge gate"): --auto waits for the records of this
+    # tree's HEAD. #819 and the backend PR left the queue seven times on 2026-12-02 with no
+    # pre-enqueue run and no review before the queue.
+    if [ "$pm_auto" = 1 ]; then
+      gate_head="$(git -C "$work_cwd" rev-parse HEAD 2>/dev/null)"
+      gate_dir="$(git -C "$work_cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/thoven"
+      gate_top="$(git -C "$work_cwd" rev-parse --show-toplevel 2>/dev/null)"
+      if [ -z "$gate_head" ] || [ -z "$gate_top" ]; then
+        deny "gh pr merge --auto runs from the PR's tree, so the merge gate can read the records for its HEAD. $work_cwd is not in a git work tree: cd into the PR's tree first."
+      fi
+      gate_missing=""
+      if [ -f "$gate_top/scripts/ci/pre-enqueue.sh" ] && [ ! -e "$gate_dir/pre-enqueue-$gate_head" ]; then
+        gate_missing="$gate_missing $gate_dir/pre-enqueue-$gate_head is missing: run scripts/ci/pre-enqueue.sh in this tree at HEAD, which writes it on success."
+      fi
+      if [ ! -e "$gate_dir/review-$gate_head" ]; then
+        gate_missing="$gate_missing $gate_dir/review-$gate_head is missing: run the review-change skill on this branch, whose last step writes it when the review passes."
+      fi
+      if [ -n "$gate_missing" ]; then
+        deny "gh pr merge --auto waits for the merge gate's records for HEAD ${gate_head:0:9} (branches-and-prs.md, \"Merge gate\").$gate_missing A new commit needs new records."
+      fi
+    fi
   fi
 
   # Matched at command position, so a doc or script that merely names these stays allowed.

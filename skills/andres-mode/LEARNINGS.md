@@ -5,6 +5,38 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — A bare skill call reviews the work in hand
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** At 14:45 Andres typed `/review-animations` with no arguments, and the skill answered with its canned "I'm ready to review…" line. He had to ask "Any update?" 29 minutes later.
+**Why.** The third-party skill opens by asking for a target, and nothing told main that a bare call from him means the work on the table.
+**What changed.** A Pitfalls line: a skill he calls without arguments runs on the work in hand. To stay within the 2,300-word budget, the two ruling lines in Pitfalls merged into one, the status line lost its repeated "product words", and the work-session page bullet points at visual-artifacts' `references/delivery.md` instead of quoting it.
+
+## 2026-12-03 — The performance hill-climb that worked
+
+> reflect · 2026-12-03 · 34b5a095 · success · applied · seen 1
+
+**What happened.** From 01:16 to 02:20 the arena on the Create account popup worked. The brief set a numeric bar and the look to keep. Main timed every candidate preview-to-preview on one harness on the mini, median of 3. Phase F dropped a graft that did nothing. Art drawn went from 37.1 s to 1.96 s, and the phone art to 84 KB.
+**Why.** Each candidate was judged by one measured number on one harness, against a fixed look, so a graft with no effect showed up as no change.
+**What changed.** Nothing; keep the pattern for a speed problem: a numeric bar plus the look to keep, one harness, median of 3, and every graft's effect measured or the graft dropped.
+
+## 2026-12-03 — A speed claim names only what the measured run exercised
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** At 03:02 a /teach answer said the popup fix raises the art's priority and warms it after load. The review found the priority boost does nothing and the warm-up never runs on public pages, and the 2 s figure was measured without either.
+**Why.** The explanation listed every mechanism in the diff, and the measurement proved only one of them.
+**What changed.** Hard rules, "Look before you claim or ask": a mechanism no measured run exercised is called unverified in the same sentence, as an unchecked fact is. It sits there rather than in Pitfalls because the file is at its 2,300-word budget.
+
+## 2026-12-03 — A lab workaround for a loading symptom is a question, never a spec
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** At 14:41 a lab fix preloaded every piece of art on page mount, and it became "the real popup will need to do the same". The landing page then paid 2.3 MB before any tap.
+**Why.** A workaround that hid a slow load in the lab was carried into the production plan as a requirement, with nobody measuring its cost on a real phone.
+**What changed.** Nothing in SKILL.md. Treat a lab workaround for a loading symptom as a performance question to measure on qa-product's cheap-phone profile, never as a production spec.
+
 ## 2026-11-30 — a co-owner, not a stenographer: literal rules out, brakes back
 
 > reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23

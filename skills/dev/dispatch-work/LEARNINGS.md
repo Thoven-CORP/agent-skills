@@ -5,6 +5,22 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — Builders use main's server and prove work with light checks
+
+> reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 2
+
+**What happened.** At 20:31 Andres wrote "why is my computer so slow… check using cheaper tests". Five audits, a builder's `next dev -p 5000` and agent-browser Chrome were running on the laptop beside main's :3217 server. andres-mode LEARNINGS 2026-11-08 (ef2a1ea6) records the same load.
+**Why.** standing.md told each builder to start a dev server on its own port, so every builder added a server and a browser on the laptop.
+**What changed.** brief.md has a SERVER line: use main's running server, start none, prove work with a unit test, type-check and oxlint on the touched files, and send browser walks to the mini. standing.md keeps the once-per-build server for the mini only, and its laptop dev-server line now points at SERVER.
+
+## 2026-12-03 — Every brief opens with STANDING, and builders commit each verified unit by path
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** Nine poteto-agent builders hit the 60-turn cap, several with nothing committed. Under the Linear hold, about 30 hand-written briefs dropped the STANDING line. At 21:53 a bare `git commit` swept another builder's 45 files into f16bd2849.
+**Why.** Hand-written briefs skipped brief.md, so standing.md never loaded, and its "commit as you go, by exact path" left the commit form open.
+**What changed.** The SKILL.md Pitfalls line on briefs now says one fix per builder, opening with the STANDING line. standing.md: commit each verified unit as it lands with `git commit -- <paths>`; an untrack commit stages and checks first. poteto-agent.md carries the same cadence (fix row in this run).
+
 ## 2026-12-02 — the PR body follows branches-and-prs "PR body"
 
 > reflect · 2026-12-02 · 26f69803 · skill-gap · applied · seen 1

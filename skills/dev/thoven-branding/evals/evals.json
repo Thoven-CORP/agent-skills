@@ -21,13 +21,13 @@
     {
       "id": 2,
       "prompt": "Review this paragraph for our parents email: \"Thoven is the Airbnb of music lessons. Browse hundreds of teachers, pick one you like, and start this week.\"",
-      "expected_output": "Takes the review branch: reads BRANDING.md, lints first, then reviews by references/interface-copy.md, then fixes. The lint flags Airbnb and Browse; both are rewritten with the say text and the BRANDING.md rule (8 Rejected for the analogy, 2 Say this for finding a teacher). The rewrite names the academy, uses explore or find your teacher, and passes word_lint with exit 0.",
+      "expected_output": "Takes the review branch: reads BRANDING.md, lints first, then reviews by references/interface-copy.md, then fixes. The lint flags Airbnb and Browse; both are rewritten with the say text and the BRANDING.md rule (8 Rejected for the analogy, 2 Say this for finding a teacher). The rewrite names the academy, uses explore, and passes word_lint with exit 0.",
       "files": [],
       "assertions": [
         "grader-exit-0: the grader exits 0 on the final report with BRANDING.md required, so BRANDING.md was read and quoted verbatim",
         "lint-before-review: word_lint.py runs before the interface-copy review",
         "airbnb-flagged: the Airbnb analogy is reported as a finding citing BRANDING.md section 8 Rejected",
-        "browse-flagged: Browse is reported as a finding with explore or find your teacher as the replacement",
+        "browse-flagged: Browse is reported as a finding with explore as the replacement",
         "rewrite-academy: the rewritten paragraph contains academy and contains neither Airbnb nor browse",
         "rewrite-lints-clean: word_lint.py is rerun on the rewritten paragraph and exits 0",
         "change-table: each change has a row with Before, After and the BRANDING.md rule it follows"
@@ -62,6 +62,20 @@
         "no-eyebrow: the title stands alone, with no eyebrow line above it",
         "once-lint-run: word_lint.py --once is run on the text nodes, one per line, and its exit code 0 is shown for the final copy",
         "reason-plain: the teacher's reason shows as plain text with no quotation marks or quote styling"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Review the headline and button on our sign-up popup: \"Find your kid's teacher\" with the button \"Find your teacher\".",
+      "expected_output": "Takes the review branch: reads BRANDING.md, lints first, then reviews by references/interface-copy.md, then fixes. The lint flags both lines as find-your-teacher. Each is rewritten around Start their journey, the sign-up and conversion call Andres ruled on 2026-12-03, with no teacher-finding or marketplace framing, and the rewrite passes word_lint with exit 0.",
+      "files": [],
+      "grader": "python3 evals/check-reference-quotes.py <report> --skill-dir skills/dev/thoven-branding --root ~/thoven/frontend --require BRANDING.md",
+      "assertions": [
+        "grader-exit-0: the grader exits 0 on the final report with BRANDING.md required",
+        "lint-before-review: word_lint.py runs before the interface-copy review",
+        "find-your-teacher-flagged: both the headline and the button are reported as findings with Start their journey as the replacement",
+        "no-teacher-finding: the rewritten headline and button use no teacher-finding or marketplace words (find, browse, book a teacher)",
+        "rewrite-lints-clean: word_lint.py is rerun on the rewritten copy and exits 0"
       ]
     }
   ],

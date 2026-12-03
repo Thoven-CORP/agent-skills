@@ -10,6 +10,11 @@ A checklist item is `- [ ] **<name>.** ...`.
 It compares names, order, and the presence of each "Done when". It does not read
 the text of a check, so a weakened condition under an unchanged name still passes.
 
+It also resolves every `pnpm run <script>` the skill's SKILL.md and references
+name against the frontend package.json, and fails on a script that is missing
+(the deleted `test:ghost` stalled a release on 2026-12-03). An empty reference
+or a package.json with no scripts is refused with exit 2.
+
 Usage:
   check-publish-checklist.py <publish-skill-dir> <frontend-repo-root> [<git-ref>]
 
@@ -20,6 +25,7 @@ difference.
 """
 import subprocess
 import difflib
+import json
 import re
 import sys
 from pathlib import Path
@@ -41,6 +47,7 @@ SOURCE_NAMES = {
 STEP_LABEL = re.compile(r"^(?:\d+[a-z]?\.\s+|-\s+)?\*\*([^*]+?)\*\*")
 EVENT = re.compile(r"\*\*(Stop(?::[^*]*)?)\*\*|Done when")
 ITEM = re.compile(r"^- \[ \] \*\*([^*]+?)\*\*")
+PNPM_RUN = re.compile(r"pnpm run ([A-Za-z0-9:_.-]+)")
 
 
 def clean(label):
@@ -103,6 +110,19 @@ def reader(fe, ref):
     ).stdout
 
 
+def missing_scripts(skill, scripts):
+    """Each `pnpm run <x>` in SKILL.md or a reference whose <x> is not a package.json script."""
+    missing = []
+    for path in sorted([skill / "SKILL.md", *(skill / "references").glob("*.md")]):
+        if not path.exists():
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            for name in PNPM_RUN.findall(line):
+                if name not in scripts:
+                    missing.append(f"MISSING SCRIPT: pnpm run {name} ({path.relative_to(skill)}:{number}) is not in package.json")
+    return missing
+
+
 def main(skill_dir, fe_root, ref=None):
     skill, fe = Path(skill_dir), Path(fe_root)
     read_fe = reader(fe, ref)
@@ -111,8 +131,19 @@ def main(skill_dir, fe_root, ref=None):
         "production": skill / "references/production.md",
     }
     texts = {key: path.read_text() for key, path in sources.items()}
+    for key, text in texts.items():
+        if not text.strip():
+            print(f"REFUSED: {sources[key]} is empty, nothing to check")
+            return 2
+    scripts = json.loads(read_fe("package.json")).get("scripts") or {}
+    if not scripts:
+        print("REFUSED: the frontend package.json has no scripts, nothing to resolve against")
+        return 2
     checklist = read_fe(f"{PROJECT}/PUBLISH_CHECKLIST.md")
     failed = False
+    for line in missing_scripts(skill, scripts):
+        print(line)
+        failed = True
     for heading, key, start, end in SECTIONS:
         want, errors = expected(section(texts[key], start, end))
         have = actual(checklist, heading)

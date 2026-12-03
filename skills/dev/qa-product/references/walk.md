@@ -17,7 +17,7 @@ For a branch, a local build or staging. The walk runs on the mini (`run-on-mini`
    agent-browser record start <run>/<journey>.webm <entry-url>
    ```
 
-2. **Act as the persona.** Set the viewport to its device (390 wide for a parent or teen on a phone, 1280×720 for a teacher at a desk). Read only what the screen shows; a literal user takes the UI at its word and never reads the code. Move at human speed (`agent-browser type`, a second between actions) so the video plays at 1x. Weave in what people do: go back, refresh, cancel and reopen, switch child, leave a form half-filled and return.
+2. **Act as the persona.** Set the viewport to its device (390 wide for a parent or teen on a phone, 1280×720 for a teacher at a desk). A landing, conversion or dashboard journey, and any journey through a change that adds images, animation or pixels, runs on `journey-map`'s cheap-phone profile (roster.md) and records the numbers in Network and performance below. Read only what the screen shows; a literal user takes the UI at its word and never reads the code. Move at human speed (`agent-browser type`, a second between actions) so the video plays at 1x. Weave in what people do: go back, refresh, cancel and reopen, switch child, leave a form half-filled and return.
 3. **Ask what else this user would do here**, and do it when the door is two-way: change a date, open the other child, try the action twice.
 4. **Post each finding the moment it repeats** as one reply in the build's thread (main's own notes when main walks): journey, step, route, what you saw, what the persona expected, the recording timestamp, and one `agent-browser screenshot --annotate` capture attached. Retry once first; a finding that does not repeat is a note, not a finding. Then keep walking.
 5. Stop and save: `agent-browser record stop`, `agent-browser network har stop`. Read `network requests --status 400-599`, `network requests --method POST` (one per user intent), `console` and `errors`. Each unexplained 4xx, 5xx, duplicate POST or console error is a finding.
@@ -26,5 +26,8 @@ Done when the persona reached the journey's end state, or a one-way door, and th
 
 ## Off-screen effects
 
-Where the journey implies an effect the screen cannot show (an email, an SMS, a Stripe object, a job, a credit moved), confirm it once at the end: a read-only query on staging's database or the provider's test dashboard, quoted with its id or count.
+Where the journey implies an effect the screen cannot show (an email, an SMS, a Stripe object, a job, a credit moved), confirm it once at the end: a read-only query on staging's database or the provider's test dashboard, quoted with its id or count. Staging has no Mixpanel token and sends no analytics, so an analytics event is proven by a unit test on its track call and, after publish, by production Live View.
 
+## Network and performance
+
+Every journey on the cheap-phone profile quotes four numbers in its reply, read from the HAR and the page: tap-to-usable (the tap to the first control that answers), tap-to-art-drawn (the tap to the surface's last image decoded), bytes transferred, and cumulative layout shift from a `layout-shift` `PerformanceObserver`, with shifts flagged `hadRecentInput` reported beside the total. A form slower than 300 ms, art slower than 3 s, or a shift total above 0.1 is a finding.

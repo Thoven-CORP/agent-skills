@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — Reproduce a slow symptom under the reporter's conditions
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** A phone tap on the Create account popup "did nothing" in a video tool, and that was blamed on the tool after one fast tap. The /debug red loop ran at full speed, named a cause, and its own report said "Not verified: a trace on a slowed-down phone". The art was taking 37 s to draw on Andres's phone.
+**Why.** Step 2's red loop says to drive the user's exact symptom, but nothing says the user's network and CPU are part of the symptom.
+**What changed.** A Pitfalls line: reproduce a slow or phone-only symptom on journey-map's cheap-phone profile before clearing it or naming a cause.
+
 ## 2026-11-30 — A vendor-side cause still gets a workaround at our boundary
 
 > reflect · 2026-11-30 · THV-1782 · broken-rule · applied · seen 1

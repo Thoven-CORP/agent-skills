@@ -5,6 +5,22 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — Shipped art is WebP or AVIF and loads with its surface
+
+> reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
+
+**What happened.** The Create account popup shipped 1024px PNGs through CSS `url()`, cached `max-age=0` and loaded on every page: 2.35 MB, and 37.3 s to draw on Andres's phone. The hero image had needed a hand converter before (`scripts/convert-hero-to-webp.mjs`).
+**Why.** Step 5 copies the library file into place and says nothing about the shipped copy's format, size or loading.
+**What changed.** A new Pitfalls section: each placed raster ships as WebP or AVIF at 2x its drawn size and loads when its surface opens.
+
+## 2026-12-03 — Scene art behind text uses light design-system tints
+
+> reflect · 2026-12-03 · 34b5a095 · correction · applied · seen 1
+
+**What happened.** On 12-02 at 04:20 Andres said "default to no color for amber to be more than 500 and use mostly light sky light amber… our warm grays instead of the browns". The held write was lost at a compaction, so the rule never reached the library.
+**Why.** INDEX.md's line "illustration keeps the art palette" covered every picture, including scatter art behind text, where the browns and fall oranges read heavy.
+**What changed.** Andres ruled 2026-12-02: scene and scatter art behind text uses light design-system tints (amber 500 or lighter, sky, emerald 50 to 200, lavender, rose, warm greys), with no browns, fall oranges or navy; objects keep the art palette, and frames stay as AL3 says. The rule lives in `design/art/INDEX.md` (frontend change); step 3 points at it.
+
 ## 2026-11-30 — The budget, three-piece trial and check_index held
 
 > reflect · 2026-11-30 · 8b889f9b · success · applied · seen 1

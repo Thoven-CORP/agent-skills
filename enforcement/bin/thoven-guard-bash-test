@@ -367,9 +367,13 @@ for c in "gh pr merge 556 --auto --squash" "gh pr merge --auto --merge 556" "gh 
   "cd ../backend && gh pr merge 556 --squash --auto" "bash -c 'gh pr merge 9 --auto --rebase'"; do
   expect "merge queue: $c is denied" "$(decision claude "$c" "$WT")" "deny"
 done
-for c in "gh pr merge 556 --auto" "gh pr merge --auto" "gh pr view 556 --json state" "echo gh pr merge --auto --squash" \
-  "gh pr merge 556 --squash"; do
+for c in "gh pr view 556 --json state" "echo gh pr merge --auto --squash" "gh pr merge 556 --squash"; do
   expect "merge queue: $c is allowed" "$(decision claude "$c" "$WT")" "allow"
+done
+# A bare --auto passes the method check and reaches the merge gate, which needs a git tree
+# (thoven-guard-merge-gate-test covers the records).
+for c in "gh pr merge 556 --auto" "gh pr merge --auto"; do
+  expect "merge gate: $c outside a git tree is denied" "$(decision claude "$c" "$WT")" "deny"
 done
 # An empty command is allowed: the rule reads words, and an empty list has none to judge.
 expect "merge queue: an empty command is allowed" "$(decision claude "" "$WT")" "allow"

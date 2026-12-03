@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks that staging.thoven.co is a sound staging environment, from outside. It goes beyond the
-# harness and deploy:smoke, which exercise the backend: this reads what the visitor's browser gets.
+# Checks that staging.thoven.co is a sound staging environment, from outside. It goes beyond
+# bin/dogfood-staging and deploy:smoke, which exercise the backend: this reads what the visitor's browser gets.
 #
 #   staging-health.sh [FRONTEND_SHA]    default: the tip of origin/main
 #
