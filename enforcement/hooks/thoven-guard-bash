@@ -641,7 +641,7 @@ for entry in "${subcommands[@]}"; do
       [ -n "$gate_head" ] || gate_head="$pm_match"
       gate_missing=""
       if [ ! -e "$gate_dir/review-$gate_head" ]; then
-        gate_missing="$gate_missing $gate_dir/review-$gate_head is missing: run the review-change skill on this branch, whose last step writes it with enforcement/bin/review-record when the review passes."
+        gate_missing="$gate_missing $gate_dir/review-$gate_head is missing: run the review-change skill on this branch, whose last step writes it with enforcement/bin/review-record when the review passes. A diff of only docs, skills and .goosehints takes enforcement/bin/review-record --docs-only <sha> instead."
       fi
       if [ -n "$gate_missing" ]; then
         deny "gh pr merge waits for the merge gate's review record for ${gate_head:0:9} (branches-and-prs.md, \"Merge gate\").$gate_missing A new commit needs a new record. $gate_how"

@@ -1,20 +1,47 @@
 #!/usr/bin/env bash
-# Writes the merge gate's review record for one commit of the tree it runs in, after a passing
-# review-change (enforcement/rules/branches-and-prs.md, "Merge gate"). It is the record's only
-# writer: the Bash guard refuses any other command that names the record's path.
+# Writes the merge gate's review record for one commit of the tree it runs in
+# (enforcement/rules/branches-and-prs.md, "Merge gate"). It is the record's only writer: the Bash guard
+# refuses any other command that names the record's path.
 #
-#   review-record <sha> [<count line>]
+#   review-record <sha> [<count line>]     after a passing review-change
+#   review-record --docs-only <sha>        no review: the diff is only docs, skills and hint files
 #
 # The record is $(git rev-parse --git-common-dir)/thoven/review-<full sha>, holding the count line.
-# Exit 0 written, 2 refused (no sha, not a commit here, or not in a git work tree).
+# --docs-only reads the diff from the merge base with $REVIEW_BASE (default origin/main) to <sha>, and
+# writes the record when it names at least one path and every path is a doc (*.md, docs/), a skill
+# (skills/, .cursor/skills/, .claude/skills/, .agents/skills/) or .goosehints. An empty diff, a path
+# outside those, or a base that does not resolve is refused, so a record never stands for code unseen.
+# Exit 0 written, 2 refused (no sha, not a commit here, not in a git work tree, or a diff --docs-only refuses).
 set -uo pipefail
 
 say() { printf 'review-record: %s\n' "$*" >&2; }
 
-[ $# -ge 1 ] && [ -n "$1" ] || { say "usage: review-record <sha> [<count line>]"; exit 2; }
+docs_only=0
+if [ "${1:-}" = "--docs-only" ]; then docs_only=1; shift; fi
+
+[ $# -ge 1 ] && [ -n "$1" ] || { say "usage: review-record [--docs-only] <sha> [<count line>]"; exit 2; }
 git rev-parse --show-toplevel >/dev/null 2>&1 || { say "$PWD is not in a git work tree; run it from the PR's tree"; exit 2; }
 sha="$(git rev-parse --verify --quiet "$1^{commit}")" || { say "$1 is not a commit in this tree"; exit 2; }
+
+line="${2:-review passed}"
+if [ "$docs_only" = 1 ]; then
+  base_ref="${REVIEW_BASE:-origin/main}"
+  base="$(git merge-base "$base_ref" "$sha" 2>/dev/null)" || { say "--docs-only: $base_ref has no merge base with ${sha:0:9}; fetch it first"; exit 2; }
+  paths="$(git diff --name-only --no-renames "$base" "$sha")" || exit 2
+  [ -n "$paths" ] || { say "--docs-only: ${sha:0:9} changes nothing against $base_ref, so there is no diff to vouch for"; exit 2; }
+  outside=""
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    case "$p" in
+      *.md|.goosehints|docs/*|skills/*|.cursor/skills/*|.claude/skills/*|.agents/skills/*) ;;
+      *) outside="$outside $p" ;;
+    esac
+  done <<<"$paths"
+  [ -z "$outside" ] || { say "--docs-only: not docs, skills or hint files:$outside. Run review-change for this diff."; exit 2; }
+  line="docs-only diff, $(printf '%s\n' "$paths" | wc -l | tr -d ' ') paths, no review"
+fi
+
 dir="$(git rev-parse --path-format=absolute --git-common-dir)/thoven"
 mkdir -p "$dir" || exit 2
-printf '%s\n' "${2:-review passed}" >"$dir/review-$sha"
+printf '%s\n' "$line" >"$dir/review-$sha"
 printf 'review record written for %s\n' "${sha:0:9}"

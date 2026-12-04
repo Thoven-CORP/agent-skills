@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # review-record refuses empty input and a ref that is not a commit, and writes the record for the
-# full SHA under the git common dir, so a linked worktree and its main checkout share it.
+# full SHA under the git common dir, so a linked worktree and its main checkout share it. With --docs-only
+# it writes only for a diff that names at least one path, every one a doc, a skill or a hint file.
 set -uo pipefail
 
 TOOL="$(cd "$(dirname "$0")" && pwd)/review-record"
@@ -28,6 +29,35 @@ expect "nothing is written on a refusal" "$(ls "$T/repo/.git/thoven" 2>/dev/null
 
 expect "a short sha is written" "$(cd "$T/wt" && rc "$TOOL" "${sha:0:9}" "Standards 0, Spec 0")" 0
 expect "the record sits under the common dir at the full sha" "$(cat "$T/repo/.git/thoven/review-$sha" 2>/dev/null)" "Standards 0, Spec 0"
+
+# --docs-only: the base is the repo's main; each case is its own branch cut from it.
+export REVIEW_BASE=main
+rec() { ls "$T/repo/.git/thoven" 2>/dev/null | grep -c "^review-$1\$" | tr -d ' '; }
+branch() { g -C "$T/repo" worktree add -q "$T/$1" -b "$1" main; }
+commit_files() { # <worktree> <path>...
+  local w="$1"; shift
+  for p in "$@"; do mkdir -p "$T/$w/$(dirname "$p")"; echo "$p" >"$T/$w/$p"; done
+  g -C "$T/$w" add -A && g -C "$T/$w" commit -q -m c
+}
+
+branch empty; g -C "$T/empty" commit -q --allow-empty -m empty; esha="$(git -C "$T/empty" rev-parse HEAD)"
+expect "--docs-only on an empty diff is refused" "$(cd "$T/empty" && rc "$TOOL" --docs-only "$esha")" 2
+expect "an empty diff writes no record" "$(rec "$esha")" 0
+
+branch docs; commit_files docs README.md docs/a.d2 skills/x/SKILL.md .cursor/skills/y/LEARNINGS.md .goosehints
+dsha="$(git -C "$T/docs" rev-parse HEAD)"
+expect "--docs-only on docs, skills and a hint file is written" "$(cd "$T/docs" && rc "$TOOL" --docs-only "$dsha")" 0
+expect "the docs-only record exists at the full sha" "$(rec "$dsha")" 1
+
+branch mixed; commit_files mixed README.md app/models/x.rb
+msha="$(git -C "$T/mixed" rev-parse HEAD)"
+expect "--docs-only with one code file is refused" "$(cd "$T/mixed" && rc "$TOOL" --docs-only "$msha")" 2
+expect "a mixed diff writes no record" "$(rec "$msha")" 0
+branch cfg; commit_files cfg .claude/settings.json
+csha="$(git -C "$T/cfg" rev-parse HEAD)"
+expect "--docs-only on a settings file is refused" "$(cd "$T/cfg" && rc "$TOOL" --docs-only "$csha")" 2
+expect "--docs-only with no sha is refused" "$(cd "$T/docs" && rc "$TOOL" --docs-only)" 2
+expect "--docs-only with a base that does not resolve is refused" "$(cd "$T/docs" && REVIEW_BASE=nope rc "$TOOL" --docs-only "$dsha")" 2
 
 [ "$failed" -eq 0 ] || exit 1
 echo "all passed"

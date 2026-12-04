@@ -68,7 +68,7 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   |---|---|
   | A ticket into `main` | `gh pr merge --auto`; the queue lands it as a merge commit |
   | A ticket into an integration branch | `gh pr merge --squash` on its targeted test lines and its `review-change` pass; no CI run |
-  | Docs only (no code, config or tests) | squash in the same pass |
+  | Docs only into `main` (every path a doc, a skill or `.goosehints`) | `review-record --docs-only <sha>`, then `gh pr merge --auto`; no `review-change` |
   | A catch-up of `main` into an integration branch | `--merge`, so `main` stays an ancestor |
   | An integration branch landing in `main` | `gh pr merge --auto`; the queue's merge commit keeps each ticket's commit and THV id for later conflict resolution |
 
@@ -79,7 +79,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
 - **Merge gate.** `thoven-guard-bash` holds a `gh pr merge` that names no `--squash`, `--merge` or
   `--rebase` and no `--disable-auto` until the PR's tree holds `review-<sha>` for the SHA it names with
   `--match-head-commit`, under `$(git rev-parse --git-common-dir)/thoven/`. `enforcement/bin/review-record`
-  writes it after a `review-change` pass. Nothing else writes it; the guard refuses a command that names the
+  writes it after a `review-change` pass, or with `--docs-only` for a diff of only docs, skills and `.goosehints`
+  (it reads the diff and refuses an empty one or any other path). Nothing else writes it; the guard refuses a command that names the
   path. No pre-enqueue record is required (Andres, 2026-12-04), and the frontend's `scripts/ci/pre-enqueue.sh`
   no longer writes one: it ran the reached tests on the laptop and refused or timed out on shared trees, and
   it now takes seconds and runs no tests (THV-2412). The order is:

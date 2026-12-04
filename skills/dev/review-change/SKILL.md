@@ -2,8 +2,9 @@
 name: review-change
 description: >-
   Review a branch or PR diff once before it merges, on parallel Standards, Spec and optional Code
-  axes. Use for the one review of a dispatched ticket's final diff, for any PR before auto-merge is
-  armed, or when Andres asks for a review.
+  axes. Use for the one review of a dispatched ticket's final diff, for a PR with code or config
+  before auto-merge is armed, or when Andres asks for a review. A diff of only docs, skills and
+  `.goosehints` skips it: `review-record --docs-only`.
 ---
 
 # Review change
