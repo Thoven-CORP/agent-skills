@@ -71,7 +71,7 @@ expect "frontend, a record for another SHA: refused" "$(is_deny "$(verdict "gh p
 : >"$fe_records/review-$fe_head"
 # The gate reads the records of the SHA it is told to match, not the tree's HEAD.
 other="$(g -C "$FE_WT" commit-tree "HEAD^{tree}" -p HEAD -m other)"
-expect "a match-head SHA with no records, while HEAD has both: refused" \
+expect "a match-head SHA with no records, while HEAD has its record: refused" \
   "$(is_deny "$(verdict "gh pr merge 5 --auto $M $other" "$FE_WT")")" "deny"
 expect "frontend, review record: allowed" "$(verdict "gh pr merge 5 --auto $M $fe_head" "$FE_WT")" "allow"
 expect "frontend, review record, = forms: allowed" "$(verdict "gh pr merge 5 --auto=true $M=$fe_head" "$FE_WT")" "allow"

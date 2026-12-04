@@ -112,7 +112,7 @@ user, and ask before closing the PR unless closure was explicitly authorized.
 
 Before you arm auto-merge on a Thoven repo, get the review record the Bash guard checks for the PR's
 head (`enforcement/rules/branches-and-prs.md`, "Merge gate"): run `review-change`. The tree's
-pre-enqueue is optional and no record of it is needed (Andres, 2026-12-04). Arm only after the
+pre-enqueue is optional and needs no record. Arm only after the
 review has passed, with `--match-head-commit`.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop

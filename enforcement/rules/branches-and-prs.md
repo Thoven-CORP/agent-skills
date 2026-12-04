@@ -45,8 +45,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   (Oxlint, the one frontend linter since THV-2213) and type-check locally: the queue is the first CI run, and
   a failure there re-runs every PR behind it (#707 passed ESLint and failed oxlint in the queue).
   The lint and type-check part is one command in each repo, run from the PR's tree on its committed
-  HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). It is optional:
-  nothing holds a merge for it (Andres, 2026-12-04; "Merge gate").
+  HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). Run it, or a
+  narrower check of your own, before arming; nothing holds the merge for it ("Merge gate").
   On the backend the changed tests are the set the queue will run, `bin/verify --print-merge-specs`
   (mapped specs plus the protected list), not only the PR's own spec files: a change that adds a job
   or broadcast at a lifecycle point moves the delivery-oracle goldens in the protected list (#556
@@ -84,7 +84,7 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   $(git rev-parse HEAD)` and `pr-queue-wait`; a new commit needs a new record. The guard also refuses
   `--admin`, and a `-R`/`--repo` that is not the tree's `origin`. A refusal names the missing record
   and the command that writes it. (2026-12-02: #819 and the backend PR left the queue seven times in
-  1.5 h with neither run; the gate's test is `enforcement/bin/thoven-guard-merge-gate-test`.)
+  1.5 h with no pre-enqueue run and no review; only the review half still gates (2026-12-04, above); the gate's test is `enforcement/bin/thoven-guard-merge-gate-test`.)
 - **Landing line.** The pull request that lands an integration branch in `main` lists every ticket
   the branch carries in its description, each with a closing word: `Closes THV-1, THV-2`. Take the
   list from the Project's tickets in Merged. Linear links a ticket by its id in the branch name, the
