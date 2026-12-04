@@ -56,11 +56,11 @@ deny() {
   exit 0
 }
 
-# The review record is written by enforcement/bin/review-record only, and the frontend's
-# scripts/ci/pre-enqueue.sh writes its own record, so a command that names either path by hand is refused.
+# The review record is written by enforcement/bin/review-record only, so a command that names its path
+# by hand is refused.
 case "$command" in
-  */thoven/review-*|*/thoven/pre-enqueue-*)
-    deny "Only enforcement/bin/review-record <sha> (after a passing review-change) writes the merge gate's review record, and scripts/ci/pre-enqueue.sh (on success) writes its own; a command naming /thoven/review- or /thoven/pre-enqueue- is refused (branches-and-prs.md, \"Merge gate\")." ;;
+  */thoven/review-*)
+    deny "Only enforcement/bin/review-record <sha> (after a passing review-change) writes the merge gate's review record; a command naming /thoven/review- is refused (branches-and-prs.md, \"Merge gate\")." ;;
 esac
 
 # The host rule: heavy work runs on the host whose profile says mini. Read once per call. A missing

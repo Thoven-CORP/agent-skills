@@ -44,9 +44,11 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   queue can take the PR (THV-1751). Before `gh pr merge --auto`, run the changed tests, lint
   (Oxlint, the one frontend linter since THV-2213) and type-check locally: the queue is the first CI run, and
   a failure there re-runs every PR behind it (#707 passed ESLint and failed oxlint in the queue).
-  The lint and type-check part is one command in each repo, run from the PR's tree on its committed
-  HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). Run it, or a
-  narrower check of your own, before arming; nothing holds the merge for it ("Merge gate").
+  Those are the builder's check (`check-build`). The PR enqueue check is one more command in each repo, run from
+  the PR's tree on its committed HEAD, and it takes seconds: frontend `scripts/ci/pre-enqueue.sh` compares the
+  frontend's copies of backend contracts with backend `main` and runs three small scans; backend
+  `bin/pre-enqueue` runs `bin/ci fast`. Neither runs a test, and the frontend one runs no lint or type-check
+  (THV-2412). Run it before arming; nothing holds the merge for it ("Merge gate").
   On the backend the changed tests are the set the queue will run, `bin/verify --print-merge-specs`
   (mapped specs plus the protected list), not only the PR's own spec files: a change that adds a job
   or broadcast at a lifecycle point moves the delivery-oracle goldens in the protected list (#556
@@ -77,9 +79,9 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   `--rebase` and no `--disable-auto` until the PR's tree holds `review-<sha>` for the SHA it names with
   `--match-head-commit`, under `$(git rev-parse --git-common-dir)/thoven/`. `enforcement/bin/review-record`
   writes it after a `review-change` pass. Nothing else writes it; the guard refuses a command that names the
-  path. The pre-enqueue record (`pre-enqueue-<sha>`, written by the frontend's `scripts/ci/pre-enqueue.sh`)
-  is no longer required: the testing infrastructure is under review for redundancy, runtime and load across
-  parallel sessions, and the script refused or timed out on shared trees (Andres, 2026-12-04). The order is:
+  path. No pre-enqueue record is required (Andres, 2026-12-04), and the frontend's `scripts/ci/pre-enqueue.sh`
+  no longer writes one: it ran the reached tests on the laptop and refused or timed out on shared trees, and
+  it now takes seconds and runs no tests (THV-2412). The order is:
   merge `origin/main` into the branch, run `review-change`, then `gh pr merge <n> --auto --match-head-commit
   $(git rev-parse HEAD)` and `pr-queue-wait`; a new commit needs a new record. The guard also refuses
   `--admin`, and a `-R`/`--repo` that is not the tree's `origin`. A refusal names the missing record

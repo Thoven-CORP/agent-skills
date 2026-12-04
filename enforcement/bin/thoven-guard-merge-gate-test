@@ -100,11 +100,9 @@ expect "gh pr merge --squash is not gated" "$(verdict "gh pr merge 5 --squash" "
 expect "gh pr merge --disable-auto is not gated" "$(verdict "gh pr merge 5 --disable-auto" "$NOREPO")" "allow"
 expect "gh pr view is not gated" "$(verdict "gh pr view 5" "$NOREPO")" "allow"
 
-# Only review-record and pre-enqueue write the records: a command naming their path is refused.
+# Only review-record writes the record: a command naming its path is refused.
 expect "a hand-written review record is refused" \
   "$(is_deny "$(verdict 'touch "$(git rev-parse --git-common-dir)/thoven/review-abc"' "$FE_WT")")" "deny"
-expect "a hand-written pre-enqueue record is refused" \
-  "$(is_deny "$(verdict "printf ok > $fe_records/pre-enqueue-$fe_head" "$FE_WT")")" "deny"
 expect "review-record is allowed" "$(verdict "~/thoven/agent-skills/enforcement/bin/review-record $fe_head" "$FE_WT")" "allow"
 
 [ "$failed" -eq 0 ] || exit 1

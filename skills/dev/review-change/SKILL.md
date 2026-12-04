@@ -36,7 +36,10 @@ with a one-line report.
   report that supersedes a test or rule is not a breach; a test that pins the old structure beside
   the new design, a new suppression, or a workaround that exists to satisfy a rule is.
 - **Checks already run:** the thread's `kind=check` replies and the REPORT's Checks rows, each with its SHA and reply id. A check that passed
-  at the head SHA is cited, never rerun.
+  at the head SHA is cited, never rerun. The Spec axis ends with one line on whether that evidence fits this
+  diff's risk. No fixed amount is owed: a docs change needs none, and a diff that touches money, sign-in,
+  student privacy or a payload field names the one check that would fail if it were wrong. This judgement
+  replaces the test run the PR enqueue check made on every PR (THV-2412).
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 
@@ -50,7 +53,7 @@ into the prompt whole: an axis subagent is refused the board CLI.
 | Axis | Runs | Reports |
 |---|---|---|
 | Standards | Always | Each breach of a written rule, with the rule quoted and its file and heading; each smell as a judgement call. Skips what lint or types already enforce |
-| Spec | Always; with no spec it reports "no spec" | One row per exit criterion: met or not, with its evidence. Then what is missing or narrower, and what no rule asked for, each quoting the spec line. A diff that changes a design decision (a `D#` comment, a token expectation) names the dated Andres ruling that allows it |
+| Spec | Always; with no spec it reports "no spec" | One row per exit criterion: met or not, with its evidence. Then what is missing or narrower, and what no rule asked for, each quoting the spec line. A diff that changes a design decision (a `D#` comment, a token expectation) names the dated Andres ruling that allows it. Last, the evidence line from step 2 |
 | Code | When Andres or main asks, or the diff touches money, sign-in, student data or a migration | `/thermo-nuclear-code-quality-review` over the diff; for money, sign-in, student data or a migration, `/thermo-nuclear-review` too |
 
 Every axis prompt ends with: "Under 400 words. Each finding gives file:line, what is wrong, the
