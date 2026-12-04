@@ -9,7 +9,7 @@ Migration Goal: [What schema change and why]
 
 Current State:
 - Table(s) affected: [table names]
-- Current schema: [relevant columns from db/schema.rb or .claude/docs/ARCHITECTURE.md]
+- Current schema: [relevant columns from db/structure.sql]
 - Row count estimate: [small (<1K), medium (1K-100K), large (100K+)]
 
 Schema Change:
@@ -39,7 +39,7 @@ Deployment:
 
 Pattern Files:
 - Recent migration: db/migrate/20260310152511_create_esa_leads.rb
-- Schema reference: .claude/docs/ARCHITECTURE.md
+- Schema reference: db/structure.sql
 ```
 
 ## Example: Add Practice Sessions Table

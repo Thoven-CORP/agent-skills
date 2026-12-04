@@ -9,7 +9,7 @@ Goal: [System/feature to design — one sentence]
 
 Context:
 - Existing stack: Rails 7.2 API-only, PostgreSQL (UUIDs), Redis caching, Solid Queue
-- Current schema: [relevant existing tables from .claude/docs/ARCHITECTURE.md]
+- Current schema: [relevant existing tables from db/structure.sql]
 - Related code: [existing services/models that interact with this]
 
 Constraints:

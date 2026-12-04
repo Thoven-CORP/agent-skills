@@ -65,7 +65,7 @@ Output Format:
 - Risk assessment for each option
 
 Sources to Check:
-- Codebase: app/jobs/, config/solid_queue.yml, .claude/docs/BACKGROUND_JOBS.md
+- Codebase: app/jobs/, config/solid_queue.yml
 - Gem docs (Context7 lookup for latest API)
 - Rails guides on Active Job backends
 ```

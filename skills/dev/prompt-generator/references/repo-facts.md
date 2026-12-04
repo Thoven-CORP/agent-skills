@@ -33,10 +33,10 @@ Context files, read when the ticket reaches their domain:
 | Domain | Read first |
 |---|---|
 | Any feature | `CLAUDE.md` |
-| Database and models | `.claude/docs/ARCHITECTURE.md` |
-| API endpoints | `.claude/docs/API_ROUTES.md` |
+| Database and models | `db/structure.sql` |
+| API endpoints | `contract/openapi.yaml` |
 | Errors | `.claude/docs/COMMON_ERRORS.md` |
-| Jobs and email | `.claude/docs/BACKGROUND_JOBS.md` |
+| Jobs and email | `app/jobs/`, `app/mailers/` |
 | Deploy and migrations | `.claude/docs/DEPLOYMENT.md` |
 
 What a backend Check can measure, by kind of work:

@@ -36,7 +36,7 @@ Exclusions:
 
 Context Files to Reference:
 - .claude/docs/COMMON_ERRORS.md (known pitfalls)
-- .claude/docs/ARCHITECTURE.md (schema constraints)
+- db/structure.sql (schema constraints)
 - TECH_DEBT.md (already-tracked issues)
 ```
 
