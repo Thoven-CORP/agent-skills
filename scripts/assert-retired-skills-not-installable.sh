@@ -83,6 +83,8 @@ must_not_exist=(
   "skills/dev/verification-before-completion/SKILL.md"
   "skills/dev/wireframe/SKILL.md"
   "skills/dev/wizard/SKILL.md"
+  # THV-2339: its only job was the flag step the law no longer allows without a product purpose
+  "skills/dev/feature-flag-creator/SKILL.md"
 )
 
 echo "assert-retired-skills-not-installable"

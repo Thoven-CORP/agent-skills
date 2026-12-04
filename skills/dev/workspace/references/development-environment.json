@@ -93,10 +93,6 @@
         "skillPath": "skills/dev/esa-receipt/SKILL.md"
       },
       {
-        "name": "feature-flag-creator",
-        "skillPath": "skills/dev/feature-flag-creator/SKILL.md"
-      },
-      {
         "name": "geo-audit",
         "skillPath": "skills/dev/geo-audit/SKILL.md"
       },
@@ -460,12 +456,6 @@
           "skillPath": "skills/dev/esa-receipt/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "c5acdaa830d5c2ffea52208b9b4cdf4d42f30f4e"
-        },
-        {
-          "name": "feature-flag-creator",
-          "skillPath": "skills/dev/feature-flag-creator/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "4d6f6b89d46a8286a6fe83bacdcf29f4e299fb0e"
         },
         {
           "name": "goal-creator",
