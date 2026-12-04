@@ -41,18 +41,19 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   auto-merge with `gh pr merge --auto` once its PR review passes. No PR waits for a go
   from Andres, UI included: he reviews screens on staging (Andres, 2026-11-05). The gate is the required checks green and the PR not DIRTY, never merge state CLEAN: read the required checks from the ruleset, `gh api repos/<owner>/<repo>/rules/branches/main` (branch protection returns 404 here). UNSTABLE from a pending check that is not required, such as the Cursor GitHub App's "Cursor Approval Agent: Pull Request Router", is not a hold. `main` runs GitHub's
   merge queue (THV-1707): a push to the PR runs no check, and `CI` passes in seconds only so the
-  queue can take the PR (THV-1751). Before `gh pr merge --auto`, run the changed tests, lint
-  (Oxlint, the one frontend linter since THV-2213) and type-check locally: the queue is the first CI run, and
-  a failure there re-runs every PR behind it (#707 passed ESLint and failed oxlint in the queue).
-  Those are the builder's check (`check-build`). The PR enqueue check is one more command in each repo, run from
-  the PR's tree on its committed HEAD, and it takes seconds: frontend `scripts/ci/pre-enqueue.sh` compares the
-  frontend's copies of backend contracts with backend `main` and runs three small scans; backend
-  `bin/pre-enqueue` runs `bin/ci fast`. Neither runs a test, and the frontend one runs no lint or type-check
-  (THV-2412). Run it before arming; nothing holds the merge for it ("Merge gate").
-  On the backend the changed tests are the set the queue will run, `bin/verify --print-merge-specs`
-  (mapped specs plus the protected list), not only the PR's own spec files: a change that adds a job
-  or broadcast at a lifecycle point moves the delivery-oracle goldens in the protected list (#556
-  passed its own seven spec files and failed `stream_names_oracle_spec` in the queue).
+  queue can take the PR (THV-1751). Before `gh pr merge --auto`, run the builder's check
+  (`check-build`): the tests the diff reaches, and lint (Oxlint, the one frontend linter since THV-2213)
+  and type-check as it runs them. The queue is the first CI run, and a failure there re-runs every PR
+  behind it (#707 passed ESLint and failed oxlint in the queue). Then the PR enqueue check, one command
+  in each repo, run from the PR's tree on its committed HEAD, in seconds: frontend
+  `scripts/ci/pre-enqueue.sh` runs contract parity, every frontend copy of a backend contract and four
+  small scans; backend `bin/pre-enqueue` runs `bin/ci fast`. Neither runs a test, and the frontend one
+  runs no lint or type-check, so neither is the measurement of an exit criterion (THV-2412). Run it
+  before arming; nothing holds the merge for it ("Merge gate"). The protected list
+  (`config/merge-check-protected.txt`, about 240 backend spec files) runs in the queue, never on the
+  laptop. A backend change that adds a job or broadcast at a lifecycle point also runs the
+  delivery-oracle goldens it moves, by path (#556 passed its own seven spec files and failed
+  `stream_names_oracle_spec` in the queue).
   The queue's own `CI` run, on the commit that will land, runs the change's tests plus
   `config/merge-check-protected.txt` and merges it with a merge commit; the nightly runs the
   whole suite. Green PR checks are not a merge: a

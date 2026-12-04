@@ -524,8 +524,7 @@ for entry in "${subcommands[@]}"; do
     bare=" ${hw[*]} "
     with_runner=" ${runner:+$runner }${hw[*]} "
     [ -n "$suite" ] && [ -z "$has_path" ] && bare=" whole suite "
-    # A bin/verify or playwright test that only lists or explains runs here; the gh pr merge
-    # message below sends agents to bin/verify --print-merge-specs first.
+    # A bin/verify or playwright test that only lists or explains runs here.
     listing=""
     case "${hw[0]:-} ${hw[1]:-}" in
       "bin/verify "*|"playwright test")
@@ -619,7 +618,7 @@ for entry in "${subcommands[@]}"; do
       deny "gh pr merge --admin skips the required checks and the merge queue. Run gh pr merge <n> --auto --match-head-commit \$(git rev-parse HEAD) from the PR's tree, or ask Andres."
     fi
     if [ "$pm_auto" = 1 ] && [ "$pm_strategy" = 1 ]; then
-      deny "main's merge queue sets the merge method, so gh pr merge --auto takes no --squash, --merge or --rebase. Run gh pr merge <n> --auto --match-head-commit \$(git rev-parse HEAD) from the PR's tree. The queue is the first CI run: run the specs it runs first (backend: bin/verify --print-merge-specs), then watch it with the babysit-pr skill (pr-queue-wait)."
+      deny "main's merge queue sets the merge method, so gh pr merge --auto takes no --squash, --merge or --rebase. Run gh pr merge <n> --auto --match-head-commit \$(git rev-parse HEAD) from the PR's tree. The queue is the first CI run: run the builder's check (check-build) first, then watch it with the babysit-pr skill (pr-queue-wait)."
     fi
     # The merge gate (branches-and-prs.md, "Merge gate"): a merge with no method of its own is the
     # queue's, and waits for the review record of the head it names. The pre-enqueue record is not required (the rule says why).

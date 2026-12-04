@@ -261,7 +261,9 @@ source (qualitative), or both; the Workflow's Checks are made from these lines. 
 
 Never write a step as a criterion ("run lint", "record a video", "open a PR"): the law's "Check
 once" and the PR review already run those, and a step list says nothing about whether the work is
-right.
+right. A measurement names the command that fails when the outcome is false (`CI=true pnpm run
+lint:oxlint`, a spec by path), never a wrapper script whose contents change: when THV-2412 took
+lint and tests out of `pre-enqueue.sh`, seven tickets measured by it would have passed unchecked.
 
 | Kind of task | Done is | Quantitative | Qualitative |
 |---|---|---|---|
