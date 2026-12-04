@@ -45,8 +45,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   (Oxlint, the one frontend linter since THV-2213) and type-check locally: the queue is the first CI run, and
   a failure there re-runs every PR behind it (#707 passed ESLint and failed oxlint in the queue).
   The lint and type-check part is one command in each repo, run from the PR's tree on its committed
-  HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). When it runs and what its exit
-  codes mean: "Merge gate".
+  HEAD: frontend `scripts/ci/pre-enqueue.sh`, backend `bin/pre-enqueue` (THV-2192). Run it, or a
+  narrower check of your own, before arming; nothing holds the merge for it ("Merge gate").
   On the backend the changed tests are the set the queue will run, `bin/verify --print-merge-specs`
   (mapped specs plus the protected list), not only the PR's own spec files: a change that adds a job
   or broadcast at a lifecycle point moves the delivery-oracle goldens in the protected list (#556
@@ -74,19 +74,17 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   (#256 and #318 squashed 282 and 403 commits into one each, and later Private Lessons conflicts
   traced to a 470-file commit with no ticket id.)
 - **Merge gate.** `thoven-guard-bash` holds a `gh pr merge` that names no `--squash`, `--merge` or
-  `--rebase` and no `--disable-auto` until the PR's tree holds two records for the SHA it names with
-  `--match-head-commit`, under `$(git rev-parse --git-common-dir)/thoven/`: `pre-enqueue-<sha>`,
-  which the frontend's `scripts/ci/pre-enqueue.sh` writes on success, and `review-<sha>`, which
-  `enforcement/bin/review-record` writes after a `review-change` pass. Nothing else writes either
-  record; the guard refuses a command that names their path. The backend's `bin/pre-enqueue` writes
-  no record yet, so a backend PR needs only the review record. Pre-enqueue runs from the PR's tree
-  on its committed HEAD: exit 0 is the go, 1 a failed step, 2 a refusal (no diff against
-  `origin/main`, or uncommitted tracked files). The order is: merge `origin/main` into the branch,
-  run pre-enqueue, run `review-change`, then `gh pr merge <n> --auto --match-head-commit $(git
-  rev-parse HEAD)` and `pr-queue-wait`; a new commit needs new records. The guard also refuses
-  `--admin`, and a `-R`/`--repo` that is not the tree's `origin`. A refusal names each missing record
+  `--rebase` and no `--disable-auto` until the PR's tree holds `review-<sha>` for the SHA it names with
+  `--match-head-commit`, under `$(git rev-parse --git-common-dir)/thoven/`. `enforcement/bin/review-record`
+  writes it after a `review-change` pass. Nothing else writes it; the guard refuses a command that names the
+  path. The pre-enqueue record (`pre-enqueue-<sha>`, written by the frontend's `scripts/ci/pre-enqueue.sh`)
+  is no longer required: the testing infrastructure is under review for redundancy, runtime and load across
+  parallel sessions, and the script refused or timed out on shared trees (Andres, 2026-12-04). The order is:
+  merge `origin/main` into the branch, run `review-change`, then `gh pr merge <n> --auto --match-head-commit
+  $(git rev-parse HEAD)` and `pr-queue-wait`; a new commit needs a new record. The guard also refuses
+  `--admin`, and a `-R`/`--repo` that is not the tree's `origin`. A refusal names the missing record
   and the command that writes it. (2026-12-02: #819 and the backend PR left the queue seven times in
-  1.5 h with neither run; the gate's test is `enforcement/bin/thoven-guard-merge-gate-test`.)
+  1.5 h with no pre-enqueue run and no review; only the review half still gates (2026-12-04, above); the gate's test is `enforcement/bin/thoven-guard-merge-gate-test`.)
 - **Landing line.** The pull request that lands an integration branch in `main` lists every ticket
   the branch carries in its description, each with a closing word: `Closes THV-1, THV-2`. Take the
   list from the Project's tickets in Merged. Linear links a ticket by its id in the branch name, the
