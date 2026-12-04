@@ -156,7 +156,7 @@ boilerplate every week.
 If Andres asks something broad — "what should I be worried about", "how are we
 doing" — the report is *one* input, not the boundary of the answer. A stranded
 parent matters; so does a framework going end-of-life this week, a red CI job, or
-an open P1. Check `TECH_DEBT.md` and recent `docs/audits/` alongside the report,
+an open P1. Check the Tech debt Project in Linear and recent `docs/audits/` alongside the report,
 and lead with whatever is genuinely most urgent even when it has nothing to do
 with lessons.
 

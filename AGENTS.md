@@ -4,7 +4,7 @@
 - `skills/exec/`: executive assistant, outreach, CFO, fundraising.
 - `archive/`: retired skills (`SKILL.md.archived` only), never installable. See `archive/README.md`.
 
-Nested BE/FE skills (one name, two workflows): `publish`, `orchestrate`, `prompt-generator`, `doc-freshness`. Detect Rails or Next.js and load only the matching `references/` file.
+Nested BE/FE skills (one name, two workflows): `publish`, `orchestrate`, `prompt-generator`. Detect Rails or Next.js and load only the matching `references/` file.
 
 This repo takes no PRs and runs no CI: commit exact paths in a worktree cut from `origin/main`, `git push origin HEAD:main`, then reinstall (README). Never copy third-party npx or plugin skills into this repo.
 

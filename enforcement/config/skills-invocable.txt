@@ -94,12 +94,11 @@ write-tests
 writing-for-agents
 writing-plans
 
-# Kept skills (K) stay blocked unless a routed skill loads them. These five are
+# Kept skills (K) stay blocked unless a routed skill loads them. These four are
 # loaded by name: control-ui by agent-browser, control-cli by poteto-mode and
-# prove-claim, doc-freshness by dispatch-work, modernize and takeover by workspace.
+# prove-claim, modernize and takeover by workspace.
 control-cli
 control-ui
-doc-freshness
 modernize
 takeover
 

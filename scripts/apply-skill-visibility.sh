@@ -48,7 +48,7 @@ auto_skills=(
 
   # Product verification and daily Thoven work
   qa-product control-cli control-ui find-skills publish check-build workspace
-  debug doc-freshness dispatch-work andres-mode
+  debug dispatch-work andres-mode
   state-brief state-audit prove-claim
 
   # Official Cursor Team Kit (Cursor plugins, main)

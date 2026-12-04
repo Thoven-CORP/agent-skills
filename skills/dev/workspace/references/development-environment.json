@@ -45,10 +45,6 @@
         "skillPath": "skills/dev/apply-anthropic-skill-best-practices/SKILL.md"
       },
       {
-        "name": "cco-audit",
-        "skillPath": "skills/dev/cco-audit/SKILL.md"
-      },
-      {
         "name": "check-build",
         "skillPath": "skills/dev/check-build/SKILL.md"
       },
@@ -83,10 +79,6 @@
       {
         "name": "dispatch-work",
         "skillPath": "skills/dev/dispatch-work/SKILL.md"
-      },
-      {
-        "name": "doc-freshness",
-        "skillPath": "skills/dev/doc-freshness/SKILL.md"
       },
       {
         "name": "draw",
@@ -398,12 +390,6 @@
           "installedFolderHash": "a66e1cadbd70dd8fed80a6cb0dcba6ca62bedaa3"
         },
         {
-          "name": "cco-audit",
-          "skillPath": "skills/dev/cco-audit/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "70bbcfdbf3e6ebc4598f4e2a704c9ec017f5eb4a"
-        },
-        {
           "name": "class-activity",
           "skillPath": "skills/dev/class-activity/SKILL.md",
           "installedFolderPresent": true,
@@ -450,12 +436,6 @@
           "skillPath": "skills/dev/dispatch-work/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "ddb6289acd37efb4f7a0b1249e66677e6ab5fe8d"
-        },
-        {
-          "name": "doc-freshness",
-          "skillPath": "skills/dev/doc-freshness/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "82ae6314d8b298743506b424f0f9541dc571120e"
         },
         {
           "name": "edtech-learning-science",

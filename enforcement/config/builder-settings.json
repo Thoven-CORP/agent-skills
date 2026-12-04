@@ -34,7 +34,7 @@
     "start-staging": "name-only", "recall": "name-only", "ketchup": "name-only",
     "to-spec": "name-only", "to-tickets": "name-only", "grill-with-docs": "name-only",
     "product-fundamentals": "name-only", "visual-artifacts": "name-only", "andres-mode": "name-only",
-    "orchestrate": "name-only", "prompt-generator": "name-only", "doc-freshness": "name-only",
+    "orchestrate": "name-only", "prompt-generator": "name-only",
     "in-your-own-words": "name-only", "babysit-pr": "name-only", "modernize": "name-only",
     "dataviz": "name-only", "update-config": "name-only",
     "claude-in-chrome": "name-only", "schedule": "name-only", "loop": "name-only",

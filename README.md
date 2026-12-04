@@ -169,7 +169,6 @@ In Claude Code / Cursor, invoke by name:
 /qa-product
 /publish
 /check-build
-/doc-freshness
 ```
 
 Or ask in plain English ("run thorough QA before publish") — the skill descriptions are what the agent matches on.
@@ -183,7 +182,6 @@ These detect which repo you are in and load only that side:
 | `publish` | BE release | FE release |
 | `orchestrate` | BE routing | FE routing |
 | `prompt-generator` | BE prompts | FE prompts |
-| `doc-freshness` | BE docs | FE docs |
 
 If detection is ambiguous, the skill asks once.
 
@@ -194,7 +192,6 @@ If detection is ambiguous, the skill asks once.
 | Old | New |
 |---|---|
 | `/manual-qa` | `/qa-product` |
-| `docs-freshness` | `doc-freshness` |
 | `/to-prd` | `/to-spec` |
 | `/to-issues` | `/to-tickets` |
 | `/brainstorm` | `/grill-with-docs` then `/architect` |

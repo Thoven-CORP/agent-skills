@@ -29,6 +29,8 @@ must_not_exist=(
   "skills/dev/preflight/SKILL.md"
   "skills/dev/no-mistakes/SKILL.md"
   "skills/dev/test-master/SKILL.md"
+  "skills/dev/doc-freshness/SKILL.md"
+  "skills/dev/cco-audit/SKILL.md"
   # THV-2338: cut or merged away by the skill directory (2026-12-02)
   "skills/dev/accessibility-check/SKILL.md"
   "skills/dev/api-endpoint/SKILL.md"
