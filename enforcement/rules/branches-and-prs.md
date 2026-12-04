@@ -49,10 +49,10 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   `scripts/ci/pre-enqueue.sh` runs contract parity, every frontend copy of a backend contract and four
   small scans; backend `bin/pre-enqueue` runs `bin/ci fast`. Neither runs a test, and the frontend one
   runs no lint or type-check, so neither is the measurement of an exit criterion (THV-2412). Run it
-  before arming; nothing holds the merge for it ("Merge gate"). The protected list
-  (`config/merge-check-protected.txt`, about 240 backend spec files) runs in the queue, never on the
-  laptop. A backend change that adds a job or broadcast at a lifecycle point also runs the
-  delivery-oracle goldens it moves, by path (#556 passed its own seven spec files and failed
+  before arming; nothing holds the merge for it ("Merge gate"). The whole protected list
+  (`config/merge-check-protected.txt`, about 240 backend spec files on a code PR) runs in the queue,
+  never on the laptop. A backend change that adds a job or broadcast at a lifecycle point also runs
+  the two delivery-oracle goldens it moves, by path (#556 passed its own seven spec files and failed
   `stream_names_oracle_spec` in the queue).
   The queue's own `CI` run, on the commit that will land, runs the change's tests plus
   `config/merge-check-protected.txt` and merges it with a merge commit; the nightly runs the
