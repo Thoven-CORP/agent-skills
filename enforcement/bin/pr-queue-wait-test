@@ -22,6 +22,8 @@ cat >"$T/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
   *"run list"*) cat "$STUB_DIR/runs" ;;
+  *"/actions/jobs/"*"/logs"*) cat "$STUB_DIR/logs" 2>/dev/null ;;
+  *"/actions/runs/"*"/jobs"*) cat "$STUB_DIR/jobs" 2>/dev/null ;;
   *commits\(last:1\)*) cat "$STUB_DIR/since" ;;
   *graphql*)
     n=$(cat "$STUB_DIR/calls" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" >"$STUB_DIR/calls"
@@ -58,6 +60,16 @@ setup "$OPEN_OUT"
 echo '[{"headBranch":"gh-readonly-queue/main/pr-7-abc","conclusion":"failure","createdAt":"2026-11-08T21:10:00Z"}]' >"$T/runs"
 expect "started after a bounce, it exits 1" "$(rc_within 3 o/r 7 --interval 0)" 1
 expect "and says the PR was already removed" "$(grep -c 'already removed' "$T/out")" 1
+
+# A bounce prints the failing step's line, though the step cancelled the run and every job reads cancelled.
+setup "$QUEUED" "$OPEN_OUT"
+echo '[{"databaseId":9,"headBranch":"gh-readonly-queue/main/pr-7-abc","conclusion":"cancelled","createdAt":"2026-11-08T21:10:00Z"}]' >"$T/runs"
+printf '1\tlint\n' >"$T/jobs"
+printf '2026-12-04T02:58:30.0641164Z ✗ analytics-events.json differs from the render.\n2026-12-04T02:58:30.1192318Z ##[error]Process completed with exit code 1.\n' >"$T/logs"
+expect "a bounce with a failing step exits 1" "$(rc_within 3 o/r 7 --interval 0)" 1
+expect "and prints the step's error line" "$(grep -c '  lint: ✗ analytics-events.json differs from the render.' "$T/out")" 1
+expect "but not the generic exit line" "$(grep -c 'Process completed' "$T/out")" 0
+rm -f "$T/jobs" "$T/logs"
 
 setup "$OPEN_OUT"
 echo '[{"headBranch":"gh-readonly-queue/main/pr-7-abc","conclusion":"failure","createdAt":"2026-11-08T20:00:00Z"}]' >"$T/runs"

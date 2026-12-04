@@ -36,6 +36,20 @@ bounced() {
     jq -e --arg pr "/pr-$pr-" --arg since "$since" \
       'any(.[]; (.headBranch | contains($pr)) and .createdAt > $since and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out"))' >/dev/null
 }
+# why: prints the first error lines of this PR's newest merge_group run, so the reason shows at first look.
+# A failing step there cancels the whole run, which GitHub reports as cancelled jobs (2026-12-03: #892 bounced
+# three times on an analytics list mismatch that read as "cancelled").
+why() {
+  local run job name
+  run=$(gh run list --repo "$repo" --event merge_group --limit 50 --json databaseId,headBranch,createdAt 2>/dev/null |
+    jq -r --arg pr "/pr-$pr-" '[.[] | select(.headBranch | contains($pr))] | sort_by(.createdAt) | last | .databaseId // empty') || return 0
+  [ -n "$run" ] || return 0
+  gh api "repos/$repo/actions/runs/$run/jobs" --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.id)\t\(.name)"' 2>/dev/null |
+    while IFS=$'\t' read -r job name; do
+      gh api "repos/$repo/actions/jobs/$job/logs" 2>/dev/null | sed -E 's/^[0-9T:.-]+Z //' |
+        grep -E '✗|##\[error\]|^ *FAIL ' | grep -v -E 'Process completed with exit code|The operation was canceled' | head -3 | sed "s|^|  $name: |"
+    done | head -5
+}
 report working
 while true; do
   line=$(gh api graphql -f query="$query" -F o="${repo%%/*}" -F r="${repo#*/}" -F n="$pr" --jq '.data.repository.pullRequest |
@@ -49,10 +63,12 @@ while true; do
   [[ "$line" == *inQueue=true* ]] && queued=1
   if [ "$queued" = 0 ] && [[ "$line" == *state=OPEN*inQueue=false*auto=off* ]] && bounced; then
     echo "$repo#$pr was already removed from the merge queue: read its failed merge_group run"
+    why
     report error "left the queue"; exit 1
   fi
   if [ "$queued" = 1 ] && [[ "$line" == *inQueue=false* ]]; then
     echo "$repo#$pr left the merge queue without merging: read its failed merge_group run"
+    why
     report error "left the queue"; exit 1
   fi
   sleep "$interval"
