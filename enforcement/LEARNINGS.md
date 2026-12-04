@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-04 — The pre-enqueue record is no longer required to arm auto-merge
+
+**What happened.** The guard added on 2026-12-03 held every frontend `gh pr merge --auto` until `scripts/ci/pre-enqueue.sh` wrote its record. Andres reported that it is redundant with the commit hooks, slow, verbose, and heavy when several sessions share a machine, and that it made work unmergeable. On 2026-12-03 it refused to run on a shared tree with another session's uncommitted edits (exit 2), and `design-rules` tests timed out at 15 s under load.
+**Why.** The check ran the whole suite again on a tree it could not isolate, so the shared folder, not the change, decided the result.
+**What changed.** Andres said to turn the enforcement off on 2026-12-04. `hooks/thoven-guard-bash` no longer asks for `pre-enqueue-<sha>`; the review record is still required. `rules/branches-and-prs.md` ("Merge gate"), `skill-overrides/babysit-pr.SKILL.md` and `bin/thoven-guard-merge-gate-test` follow. The script and its record writer stay, as an optional command; the guard still refuses a hand-written record path. The testing infrastructure review that decides what replaces it is open.
+
+---
+
 ## 2026-12-03 — The Bash guard holds `gh pr merge --auto` until pre-enqueue and review ran for HEAD
 
 > reflect · 2026-12-03 · 34b5a095 · broken-rule · applied · seen 1

@@ -622,8 +622,8 @@ for entry in "${subcommands[@]}"; do
       deny "main's merge queue sets the merge method, so gh pr merge --auto takes no --squash, --merge or --rebase. Run gh pr merge <n> --auto --match-head-commit \$(git rev-parse HEAD) from the PR's tree. The queue is the first CI run: run the specs it runs first (backend: bin/verify --print-merge-specs), then watch it with the babysit-pr skill (pr-queue-wait)."
     fi
     # The merge gate (branches-and-prs.md, "Merge gate"): a merge with no method of its own is the
-    # queue's, and waits for the records of the head it names. #819 and the backend PR left the
-    # queue seven times on 2026-12-02 with no pre-enqueue run and no review before the queue.
+    # queue's, and waits for the review record of the head it names. The pre-enqueue record stopped
+    # being required on 2026-12-04 (enforcement/LEARNINGS.md): the testing infrastructure is under review.
     if [ "$pm_strategy" = 0 ] && [ "$pm_disable" = 0 ]; then
       gate_how="Run from the PR's tree: gh pr merge <n> --auto --match-head-commit \$(git rev-parse HEAD)."
       gate_top="$(git -C "$work_cwd" rev-parse --show-toplevel 2>/dev/null)"
@@ -642,14 +642,11 @@ for entry in "${subcommands[@]}"; do
       gate_head="$(git -C "$work_cwd" rev-parse --verify --quiet "$pm_match^{commit}" 2>/dev/null)"
       [ -n "$gate_head" ] || gate_head="$pm_match"
       gate_missing=""
-      if [ -f "$gate_top/scripts/ci/pre-enqueue.sh" ] && [ ! -e "$gate_dir/pre-enqueue-$gate_head" ]; then
-        gate_missing="$gate_missing $gate_dir/pre-enqueue-$gate_head is missing: run scripts/ci/pre-enqueue.sh in this tree at that commit, which writes it on success."
-      fi
       if [ ! -e "$gate_dir/review-$gate_head" ]; then
         gate_missing="$gate_missing $gate_dir/review-$gate_head is missing: run the review-change skill on this branch, whose last step writes it with enforcement/bin/review-record when the review passes."
       fi
       if [ -n "$gate_missing" ]; then
-        deny "gh pr merge waits for the merge gate's records for ${gate_head:0:9} (branches-and-prs.md, \"Merge gate\").$gate_missing A new commit needs new records. $gate_how"
+        deny "gh pr merge waits for the merge gate's review record for ${gate_head:0:9} (branches-and-prs.md, \"Merge gate\").$gate_missing A new commit needs a new record. $gate_how"
       fi
     fi
   fi
