@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import time
+from urllib.parse import unquote
 
 DAYS = 30
 ALWAYS_KEEP = {"CLAUDE.md", "AGENTS.md", "README.md"}
@@ -81,8 +82,9 @@ def recent(tree):
     return touched
 
 
-def references(tree, path, keys):
-    """The candidates a file names: a path-like token or one of its trailing parts, or a relative Markdown link."""
+def references(tree, path, keys, spaced):
+    """The candidates a file names: a path-like token or one of its trailing parts, a relative Markdown link,
+    or, for a name a token cannot hold (a space in it), the name itself anywhere in the text."""
     try:
         with open(os.path.join(tree, path), "rb") as handle:
             raw = handle.read()
@@ -93,15 +95,16 @@ def references(tree, path, keys):
     text = raw.decode("utf-8", "replace")
     found = set()
     for token in set(PATH_TOKEN.findall(text)):
-        if "/" not in token:
-            continue
         parts = token.rstrip(".:,;'`").split("/")
         for start in range(len(parts)):
             found |= keys.get("/".join(parts[start:]).rstrip("/"), set())
     if path.endswith(".md"):
         for target in MD_LINK.findall(text):
             if "://" not in target and not target.startswith("/"):
-                found |= keys.get(posixpath.normpath(posixpath.join(posixpath.dirname(path), target)), set())
+                found |= keys.get(posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(target))), set())
+    for name in spaced:
+        if name in text:
+            found |= keys[name]
     found.discard(path)
     return found
 
@@ -115,7 +118,8 @@ def named(tree, files, candidates):
         parts = path.split("/")
         for depth in range(2, len(parts)):
             keys.setdefault("/".join(parts[:depth]), set()).add(path)
-    edges = {path: references(tree, path, keys) for path in files}
+    spaced = [name for name in keys if not PATH_TOKEN.fullmatch(name)]
+    edges = {path: references(tree, path, keys, spaced) for path in files}
     pending = [path for path in files if path not in stale]
     while pending:
         for path in edges[pending.pop()] & stale:
