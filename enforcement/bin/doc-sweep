@@ -81,8 +81,8 @@ def recent(tree):
     return touched
 
 
-def references(tree, path):
-    """Every repo path a file names: path-like tokens and their trailing parts, and its relative Markdown links."""
+def references(tree, path, keys):
+    """The candidates a file names: a path-like token or one of its trailing parts, or a relative Markdown link."""
     try:
         with open(os.path.join(tree, path), "rb") as handle:
             raw = handle.read()
@@ -92,37 +92,35 @@ def references(tree, path):
         return set()
     text = raw.decode("utf-8", "replace")
     found = set()
-    for token in PATH_TOKEN.findall(text):
+    for token in set(PATH_TOKEN.findall(text)):
         if "/" not in token:
             continue
-        token = token.rstrip(".:,;'`")
-        parts = token.split("/")
+        parts = token.rstrip(".:,;'`").split("/")
         for start in range(len(parts)):
-            found.add("/".join(parts[start:]).rstrip("/"))
+            found |= keys.get("/".join(parts[start:]).rstrip("/"), set())
     if path.endswith(".md"):
         for target in MD_LINK.findall(text):
             if "://" not in target and not target.startswith("/"):
-                found.add(posixpath.normpath(posixpath.join(posixpath.dirname(path), target)))
+                found |= keys.get(posixpath.normpath(posixpath.join(posixpath.dirname(path), target)), set())
+    found.discard(path)
     return found
 
 
 def named(tree, files, candidates):
-    """Candidates a kept file names. A doc named only by stale docs stays when one of them stays."""
+    """Candidates no kept file names. A doc named only by stale docs stays when one of them stays."""
     stale = set(candidates)
-    holders = {}
+    keys = {}
     for path in stale:
+        keys.setdefault(path, set()).add(path)
         parts = path.split("/")
         for depth in range(2, len(parts)):
-            holders.setdefault("/".join(parts[:depth]), set()).add(path)
-    names = {path: references(tree, path) for path in files}
+            keys.setdefault("/".join(parts[:depth]), set()).add(path)
+    edges = {path: references(tree, path, keys) for path in files}
     pending = [path for path in files if path not in stale]
     while pending:
-        referrer = pending.pop()
-        for name in names[referrer]:
-            for path in ({name} | holders.get(name, set())) & stale:
-                if path != referrer:
-                    stale.discard(path)
-                    pending.append(path)
+        for path in edges[pending.pop()] & stale:
+            stale.discard(path)
+            pending.append(path)
     return stale
 
 
