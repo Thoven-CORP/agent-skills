@@ -1,24 +1,39 @@
 #!/usr/bin/env bash
-# Feeds doc-sweep an empty and a missing tree and expects each to be refused (exit 2).
+# Feeds doc-sweep an empty and a missing tree and expects each to be refused (exit 2), then checks what a real
+# tree keeps: money, consent and decisions docs, and a doc a kept file names by a name relative to itself.
 set -u
 TOOL="$(cd "$(dirname "$0")" && pwd)/doc-sweep"
 T=$(mktemp -d "${TMPDIR:-/tmp}/doc-sweep-test.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
+export HOME="$T/home"
 red=0
 expect() { if [ "$2" = "$3" ]; then printf 'PASS  %s\n' "$1"; else printf 'FAIL  %s (exit %s, want %s)\n' "$1" "$2" "$3"; red=1; fi; }
+commit() { git -C "$R" add -A && git -C "$R" -c user.name=t -c user.email=t@t commit -qm "$1"; }
 
 mkdir "$T/empty"
 "$TOOL" "$T/empty" >/dev/null 2>&1; expect "an empty tree is refused" $? 2
 "$TOOL" "$T/missing" >/dev/null 2>&1; expect "a missing tree is refused" $? 2
 git init -q "$T/bare"
 "$TOOL" "$T/bare" >/dev/null 2>&1; expect "a git tree with no files is refused" $? 2
-R="$T/repo"; mkdir -p "$R/scripts/ci" "$R/docs/payments" "$R/decisions"
+
+R="$T/repo"; mkdir -p "$R/scripts/ci" "$R/docs/payments" "$R/docs/Fee_Waiver" "$R/decisions" "$R/docs/proj/plans"
 printf 'const docPattern = /^(docs|decisions)\\//\n' >"$R/scripts/ci/selection-plan.mjs"
-echo old >"$R/docs/old.md"; echo pay >"$R/docs/payments/x.md"; echo ruling >"$R/decisions/y.md"
-git -C "$R" init -q && git -C "$R" add -A
-GIT_AUTHOR_DATE="2020-01-01T00:00:00Z" GIT_COMMITTER_DATE="2020-01-01T00:00:00Z" git -C "$R" -c user.name=t -c user.email=t@t commit -qm old
+for f in docs/old.md docs/feedback.md docs/payments/x.md docs/Fee_Waiver/x.md decisions/y.md docs/proj/linear-map.md docs/proj/plans/p.md; do
+  echo old >"$R/$f"
+done
+git -C "$R" init -q
+GIT_AUTHOR_DATE="2020-01-01T00:00:00Z" GIT_COMMITTER_DATE="2020-01-01T00:00:00Z" commit old
+git -C "$R" update-ref refs/remotes/origin/main HEAD
+printf 'IDs are in \x60linear-map.md\x60; the plan is plans/p.md.\n' >"$R/docs/proj/STATE.md"
+commit new
 out=$("$TOOL" "$R" 2>&1)
-case "$out" in *docs/old.md*) ok=0 ;; *) ok=1 ;; esac
-case "$out" in *payments*|*decisions/*) ok=1 ;; esac
-expect "money and decisions docs stay; a plain stale doc is offered" $ok 0
+
+ok=0
+case "$out" in *docs/old.md*) ;; *) ok=1 ;; esac
+case "$out" in *docs/feedback.md*) ;; *) ok=1 ;; esac
+case "$out" in *payments*|*Fee_Waiver*|*decisions/*) ok=1 ;; esac
+expect "money and decisions docs stay; plain stale docs (feedback too) are offered" $ok 0
+
+case "$out" in *linear-map.md*|*plans/p.md*) ok=1 ;; *) ok=0 ;; esac
+expect "a doc a kept file names relative to its own folder stays" $ok 0
 exit $red

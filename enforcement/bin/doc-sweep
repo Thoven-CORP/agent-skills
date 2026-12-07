@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """Finds docs nobody has touched in 30 days and nothing points to, so they can leave main (THV-2462).
 Git history keeps them; Linear holds the records (Andres, 2026-12-04: reference docs in use stay).
+It replaces moving old docs by hand into docs/archive/ and docs/.dev-archive/: git history is the archive.
 
     doc-sweep <tree>            print each stale doc, then the count
     doc-sweep <tree> --write    also git rm them; the caller commits
 
 A file is offered when all of these hold:
-- the repo's own CI rule calls it a doc: frontend `docPattern` in scripts/ci/selection-plan.mjs,
-  backend `Thoven::CiSelection::NON_CODE` in lib/thoven/ci_selection.rb;
+- the repo's own CI rule on origin/main calls it a doc: frontend `docPattern` in
+  scripts/ci/selection-plan.mjs, backend `Thoven::CiSelection::NON_CODE` in lib/thoven/ci_selection.rb;
 - no commit in the last 30 days touched it and it has no uncommitted change;
 - it is not CLAUDE.md, AGENTS.md or README.md, and no path segment is a product, test or
   agent-config directory (app, components, lib, content, public, spec, __tests__, .cursor,
   .agents, .claude except .claude/docs);
-- it is not under decisions/, and no segment or file name is about money, consent/COPPA or legal
-  (Andres, 2026-12-07: those stay even when nothing names them);
-- no kept file names it: its repo path appears in a kept file, a kept Markdown file links to it
-  relatively, or a kept file names a directory two or more levels deep that holds it. A doc that
-  only another stale doc names stays when that doc stays.
+- it is not under decisions/, and no word of its path is about money, consent/COPPA or legal
+  (Andres, 2026-12-07: those stay even when nothing names them; money includes credits, subsidies,
+  fees, ESA, receipts, refunds, payouts, billing and pricing; consent includes guardian and parental);
+- no kept file names it: a kept file holds its repo path, or a name that resolves to it from the
+  kept file's folder or any folder above, or a Markdown link to it, or a directory two or more
+  levels deep that holds it. The repo's vendored skills (.cursor/skills) and ~/.agents/skills are
+  read as kept files. A doc that only another stale doc names stays when that doc stays.
 
-Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, or no doc rule found.
+Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, or no doc rule on origin/main.
 """
 import os
 import posixpath
@@ -31,11 +34,20 @@ from urllib.parse import unquote
 DAYS = 30
 ALWAYS_KEEP = {"CLAUDE.md", "AGENTS.md", "README.md"}
 PROTECTED_SEGMENTS = {"app", "components", "lib", "content", "public", "spec", "__tests__", ".cursor", ".agents"}
-KEPT_TOPICS = re.compile(r"payment|payments|funding|money|stripe|wallet|coppa|consent|legal|privacy", re.I)
+KEPT_WORDS = {
+    "money", "payment", "payments", "pay", "paid", "payout", "payouts", "funding", "funds", "stripe", "wallet",
+    "wallets", "credit", "credits", "subsidy", "subsidies", "fee", "fees", "esa", "receipt", "receipts",
+    "refund", "refunds", "billing", "invoice", "invoices", "pricing", "price", "prices",
+    "coppa", "consent", "consents", "guardian", "guardians", "guardianship", "guardianships", "parental",
+    "legal", "privacy", "terms",
+}
+WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 FRONTEND_RULE = "scripts/ci/selection-plan.mjs"
 BACKEND_RULE = "lib/thoven/ci_selection.rb"
-MD_LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)")
+RULE_REF = "origin/main"
+MD_LINK = re.compile(r"\]\(\s*(?:<([^>\n]+)>|([^)\s#]+))")
 PATH_TOKEN = re.compile(r"[\w./@~+-]+")
+SKILL_TREES = (".cursor/skills", os.path.expanduser("~/.agents/skills"))
 
 
 def refuse(message):
@@ -50,22 +62,28 @@ def git(tree, *args, stdin=None):
     return result.stdout
 
 
+def rule_source(tree, path):
+    result = subprocess.run(["git", "-C", tree, "show", f"{RULE_REF}:{path}"], capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else None
+
+
 def doc_kind(tree, files):
-    if os.path.isfile(os.path.join(tree, BACKEND_RULE)):
-        script = ('require "./lib/thoven/ci_selection"; '
-                  'STDIN.each_line { |l| p = l.chomp; puts p if p.match?(Thoven::CiSelection::NON_CODE) }')
-        result = subprocess.run(["ruby", "-e", script], cwd=tree, input="\n".join(files), capture_output=True, text=True)
+    source = rule_source(tree, BACKEND_RULE)
+    if source is not None:
+        script = ('eval(ARGV[0], TOPLEVEL_BINDING); '
+                  'STDIN.each_line("\\0", chomp: true) { |p| print p, "\\0" if p.match?(Thoven::CiSelection::NON_CODE) }')
+        result = subprocess.run(["ruby", "-e", script, source], input="\0".join(files), capture_output=True, text=True)
         if result.returncode != 0:
-            refuse(f"could not load NON_CODE from {BACKEND_RULE}: {result.stderr.strip()[:200]}")
-        return set(result.stdout.splitlines())
-    if os.path.isfile(os.path.join(tree, FRONTEND_RULE)):
-        source = open(os.path.join(tree, FRONTEND_RULE), encoding="utf-8").read()
+            refuse(f"could not load NON_CODE from {RULE_REF}:{BACKEND_RULE}: {result.stderr.strip()[:200]}")
+        return {path for path in result.stdout.split("\0") if path}
+    source = rule_source(tree, FRONTEND_RULE)
+    if source is not None:
         found = re.search(r"^const docPattern = /(.+)/\s*$", source, re.M)
         if not found:
             refuse(f"no docPattern in {FRONTEND_RULE}")
         pattern = re.compile(found.group(1))
         return {path for path in files if pattern.search(path)}
-    refuse(f"no doc rule: neither {FRONTEND_RULE} nor {BACKEND_RULE}")
+    refuse(f"no doc rule: neither {FRONTEND_RULE} nor {BACKEND_RULE} on {RULE_REF}")
 
 
 def protected(path):
@@ -74,44 +92,74 @@ def protected(path):
         return True
     if parts[0] == ".claude" and not path.startswith(".claude/docs/"):
         return True
-    if "decisions" in parts[:-1] or KEPT_TOPICS.search(path):
+    if "decisions" in parts[:-1] or any(word.lower() in KEPT_WORDS for word in WORD.findall(path)):
         return True
     return any(part in PROTECTED_SEGMENTS for part in parts[:-1])
 
 
 def recent(tree):
     since = int(time.time()) - DAYS * 86400
-    touched = set(git(tree, "log", f"--since={since}", "--format=", "--name-only", "--no-renames", "HEAD").split("\n"))
-    for line in git(tree, "status", "--porcelain", "--no-renames").splitlines():
-        touched.add(line[3:])
+    touched = set(git(tree, "log", "-z", f"--since={since}", "--format=", "--name-only", "--no-renames", "HEAD")
+                  .replace("\n", "\0").split("\0"))
+    for entry in git(tree, "status", "--porcelain", "-z", "--no-renames").split("\0"):
+        touched.add(entry[3:])
     return touched
 
 
-def references(tree, path, keys, spaced):
-    """The candidates a file names: a path-like token or one of its trailing parts, a relative Markdown link,
-    or, for a name a token cannot hold (a space in it), the name itself anywhere in the text."""
+def read_text(full_path):
     try:
-        with open(os.path.join(tree, path), "rb") as handle:
+        with open(full_path, "rb") as handle:
             raw = handle.read()
     except OSError:
-        return set()
+        return None
     if b"\0" in raw[:8192]:
-        return set()
-    text = raw.decode("utf-8", "replace")
+        return None
+    return raw.decode("utf-8", "replace")
+
+
+def references(text, folder, markdown, keys, spaced):
+    """The candidates a text names. `folder` is the referrer's folder in the tree ("" for root or outside).
+    A path-like token counts as a repo path, any of its trailing parts, or a name resolved from the
+    referrer's folder or any folder above it; a Markdown link resolves from the referrer's folder; a
+    name a token cannot hold (a space in it) counts anywhere in the text."""
     found = set()
+    own = folder
+    bases = [""]
+    while folder:
+        bases.append(folder)
+        folder = posixpath.dirname(folder)
     for token in set(PATH_TOKEN.findall(text)):
-        parts = token.rstrip(".:,;'`").split("/")
+        token = token.rstrip(".:,;'`")
+        parts = token.split("/")
         for start in range(len(parts)):
             found |= keys.get("/".join(parts[start:]).rstrip("/"), set())
-    if path.endswith(".md"):
-        for target in MD_LINK.findall(text):
-            if "://" not in target and not target.startswith("/"):
-                found |= keys.get(posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(target))), set())
+        for base in bases[1:]:
+            found |= keys.get(posixpath.normpath(posixpath.join(base, token)), set())
+    if markdown:
+        for angled, bare in MD_LINK.findall(text):
+            target = (angled or bare).split("#")[0].strip()
+            if target and "://" not in target and not target.startswith("/"):
+                found |= keys.get(posixpath.normpath(posixpath.join(own, unquote(target))), set())
     for name in spaced:
         if name in text:
             found |= keys[name]
-    found.discard(path)
     return found
+
+
+def skill_texts(tree, files):
+    """Skill files that read the tree from outside its tracked files: untracked vendored skills and ~/.agents/skills."""
+    tracked = set(files)
+    for root in SKILL_TREES:
+        top = os.path.join(tree, root)
+        for folder, subdirs, names in os.walk(top, followlinks=True):
+            subdirs[:] = [d for d in subdirs if d != ".git"]
+            for name in names:
+                full = os.path.join(folder, name)
+                if os.path.relpath(full, tree) in tracked:
+                    continue
+                text = read_text(full)
+                if text is not None:
+                    yield text
 
 
 def named(tree, files, candidates):
@@ -124,10 +172,16 @@ def named(tree, files, candidates):
         for depth in range(2, len(parts)):
             keys.setdefault("/".join(parts[:depth]), set()).add(path)
     spaced = [name for name in keys if not PATH_TOKEN.fullmatch(name)]
-    edges = {path: references(tree, path, keys, spaced) for path in files}
+    edges = {}
+    for path in files:
+        text = read_text(os.path.join(tree, path))
+        if text is not None:
+            edges[path] = references(text, posixpath.dirname(path), path.endswith((".md", ".mdx")), keys, spaced) - {path}
+    for text in skill_texts(tree, files):
+        stale -= references(text, "", True, keys, spaced)
     pending = [path for path in files if path not in stale]
     while pending:
-        for path in edges[pending.pop()] & stale:
+        for path in edges.get(pending.pop(), set()) & stale:
             stale.discard(path)
             pending.append(path)
     return stale
