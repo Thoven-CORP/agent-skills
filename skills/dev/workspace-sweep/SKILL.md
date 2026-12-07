@@ -39,6 +39,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
 
    Done when every approved row has its read-back result or its refusal.
 7. **Read back.** Re-run steps 2 and 3. Done when the new table holds only the rows he struck, and the reply gives the row count before and after.
+8. **Old docs, monthly.** On the first sweep of a month, run `~/thoven/agent-skills/enforcement/bin/doc-sweep <tree>` on a frontend and a backend tree cut from `main`; a non-zero count joins the table as one row per repo, applied as a docs-only PR made with `--write`. Done when each repo prints 0 or has its row.
 
 ## Findings
 

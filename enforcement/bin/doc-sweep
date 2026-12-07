@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Finds docs nobody has touched in 30 days and nothing points to, so they can leave main (THV-2462).
+Git history keeps them; Linear holds the records (Andres, 2026-12-04: reference docs in use stay).
+
+    doc-sweep <tree>            print each stale doc, then the count
+    doc-sweep <tree> --write    also git rm them; the caller commits
+
+A file is offered when all of these hold:
+- the repo's own CI rule calls it a doc: frontend `docPattern` in scripts/ci/selection-plan.mjs,
+  backend `Thoven::CiSelection::NON_CODE` in lib/thoven/ci_selection.rb;
+- no commit in the last 30 days touched it and it has no uncommitted change;
+- it is not CLAUDE.md, AGENTS.md or README.md, and no path segment is a product, test or
+  agent-config directory (app, components, lib, content, public, spec, __tests__, .cursor,
+  .agents, .claude except .claude/docs);
+- no kept file names it: its repo path appears in a kept file, a kept Markdown file links to it
+  relatively, or a kept file names a directory two or more levels deep that holds it. A doc that
+  only another stale doc names stays when that doc stays.
+
+Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, or no doc rule found.
+"""
+import os
+import posixpath
+import re
+import subprocess
+import sys
+import time
+
+DAYS = 30
+ALWAYS_KEEP = {"CLAUDE.md", "AGENTS.md", "README.md"}
+PROTECTED_SEGMENTS = {"app", "components", "lib", "content", "public", "spec", "__tests__", ".cursor", ".agents"}
+FRONTEND_RULE = "scripts/ci/selection-plan.mjs"
+BACKEND_RULE = "lib/thoven/ci_selection.rb"
+MD_LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)")
+PATH_TOKEN = re.compile(r"[\w./@~+-]+")
+
+
+def refuse(message):
+    print(f"doc-sweep: refused: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def git(tree, *args, stdin=None):
+    result = subprocess.run(["git", "-C", tree, *args], input=stdin, capture_output=True, text=True)
+    if result.returncode not in (0, 1):
+        refuse(f"git {' '.join(args[:2])} failed: {result.stderr.strip()}")
+    return result.stdout
+
+
+def doc_kind(tree, files):
+    if os.path.isfile(os.path.join(tree, BACKEND_RULE)):
+        script = ('require "./lib/thoven/ci_selection"; '
+                  'STDIN.each_line { |l| p = l.chomp; puts p if p.match?(Thoven::CiSelection::NON_CODE) }')
+        result = subprocess.run(["ruby", "-e", script], cwd=tree, input="\n".join(files), capture_output=True, text=True)
+        if result.returncode != 0:
+            refuse(f"could not load NON_CODE from {BACKEND_RULE}: {result.stderr.strip()[:200]}")
+        return set(result.stdout.splitlines())
+    if os.path.isfile(os.path.join(tree, FRONTEND_RULE)):
+        source = open(os.path.join(tree, FRONTEND_RULE), encoding="utf-8").read()
+        found = re.search(r"^const docPattern = /(.+)/\s*$", source, re.M)
+        if not found:
+            refuse(f"no docPattern in {FRONTEND_RULE}")
+        pattern = re.compile(found.group(1))
+        return {path for path in files if pattern.search(path)}
+    refuse(f"no doc rule: neither {FRONTEND_RULE} nor {BACKEND_RULE}")
+
+
+def protected(path):
+    parts = path.split("/")
+    if parts[-1] in ALWAYS_KEEP:
+        return True
+    if parts[0] == ".claude" and not path.startswith(".claude/docs/"):
+        return True
+    return any(part in PROTECTED_SEGMENTS for part in parts[:-1])
+
+
+def recent(tree):
+    since = int(time.time()) - DAYS * 86400
+    touched = set(git(tree, "log", f"--since={since}", "--format=", "--name-only", "--no-renames", "HEAD").split("\n"))
+    for line in git(tree, "status", "--porcelain", "--no-renames").splitlines():
+        touched.add(line[3:])
+    return touched
+
+
+def references(tree, path):
+    """Every repo path a file names: path-like tokens and their trailing parts, and its relative Markdown links."""
+    try:
+        with open(os.path.join(tree, path), "rb") as handle:
+            raw = handle.read()
+    except OSError:
+        return set()
+    if b"\0" in raw[:8192]:
+        return set()
+    text = raw.decode("utf-8", "replace")
+    found = set()
+    for token in PATH_TOKEN.findall(text):
+        if "/" not in token:
+            continue
+        token = token.rstrip(".:,;'`")
+        parts = token.split("/")
+        for start in range(len(parts)):
+            found.add("/".join(parts[start:]).rstrip("/"))
+    if path.endswith(".md"):
+        for target in MD_LINK.findall(text):
+            if "://" not in target and not target.startswith("/"):
+                found.add(posixpath.normpath(posixpath.join(posixpath.dirname(path), target)))
+    return found
+
+
+def named(tree, files, candidates):
+    """Candidates a kept file names. A doc named only by stale docs stays when one of them stays."""
+    stale = set(candidates)
+    holders = {}
+    for path in stale:
+        parts = path.split("/")
+        for depth in range(2, len(parts)):
+            holders.setdefault("/".join(parts[:depth]), set()).add(path)
+    names = {path: references(tree, path) for path in files}
+    pending = [path for path in files if path not in stale]
+    while pending:
+        referrer = pending.pop()
+        for name in names[referrer]:
+            for path in ({name} | holders.get(name, set())) & stale:
+                if path != referrer:
+                    stale.discard(path)
+                    pending.append(path)
+    return stale
+
+
+def main(argv):
+    args = [arg for arg in argv if arg != "--write"]
+    write = len(args) != len(argv)
+    if len(args) != 1:
+        refuse("usage: doc-sweep <tree> [--write]")
+    tree = os.path.abspath(args[0])
+    if not os.path.isdir(tree):
+        refuse(f"{tree} is missing")
+    if not os.listdir(tree):
+        refuse(f"{tree} is empty")
+    if git(tree, "rev-parse", "--show-toplevel").strip() != os.path.realpath(tree):
+        refuse(f"{tree} is not the top of a git tree")
+    files = [path for path in git(tree, "ls-files", "-z").split("\0") if path]
+    if not files:
+        refuse(f"{tree} tracks no files")
+    docs = doc_kind(tree, files)
+    touched = recent(tree)
+    candidates = {path for path in docs if path not in touched and not protected(path)}
+    stale = sorted(named(tree, files, candidates)) if candidates else []
+    for path in stale:
+        print(path)
+    if write and stale:
+        git(tree, "rm", "-q", "--pathspec-from-file=-", "--pathspec-file-nul", stdin="\0".join(stale))
+    print(len(stale))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

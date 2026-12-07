@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Feeds doc-sweep an empty and a missing tree and expects each to be refused (exit 2).
+set -u
+TOOL="$(cd "$(dirname "$0")" && pwd)/doc-sweep"
+T=$(mktemp -d "${TMPDIR:-/tmp}/doc-sweep-test.XXXXXX") || exit 1
+trap 'rm -rf "$T"' EXIT
+red=0
+expect() { if [ "$2" = "$3" ]; then printf 'PASS  %s\n' "$1"; else printf 'FAIL  %s (exit %s, want %s)\n' "$1" "$2" "$3"; red=1; fi; }
+
+mkdir "$T/empty"
+"$TOOL" "$T/empty" >/dev/null 2>&1; expect "an empty tree is refused" $? 2
+"$TOOL" "$T/missing" >/dev/null 2>&1; expect "a missing tree is refused" $? 2
+git init -q "$T/bare"
+"$TOOL" "$T/bare" >/dev/null 2>&1; expect "a git tree with no files is refused" $? 2
+exit $red
