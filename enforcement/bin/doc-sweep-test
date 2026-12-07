@@ -12,4 +12,13 @@ mkdir "$T/empty"
 "$TOOL" "$T/missing" >/dev/null 2>&1; expect "a missing tree is refused" $? 2
 git init -q "$T/bare"
 "$TOOL" "$T/bare" >/dev/null 2>&1; expect "a git tree with no files is refused" $? 2
+R="$T/repo"; mkdir -p "$R/scripts/ci" "$R/docs/payments" "$R/decisions"
+printf 'const docPattern = /^(docs|decisions)\\//\n' >"$R/scripts/ci/selection-plan.mjs"
+echo old >"$R/docs/old.md"; echo pay >"$R/docs/payments/x.md"; echo ruling >"$R/decisions/y.md"
+git -C "$R" init -q && git -C "$R" add -A
+GIT_AUTHOR_DATE="2020-01-01T00:00:00Z" GIT_COMMITTER_DATE="2020-01-01T00:00:00Z" git -C "$R" -c user.name=t -c user.email=t@t commit -qm old
+out=$("$TOOL" "$R" 2>&1)
+case "$out" in *docs/old.md*) ok=0 ;; *) ok=1 ;; esac
+case "$out" in *payments*|*decisions/*) ok=1 ;; esac
+expect "money and decisions docs stay; a plain stale doc is offered" $ok 0
 exit $red

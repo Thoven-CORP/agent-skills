@@ -12,6 +12,8 @@ A file is offered when all of these hold:
 - it is not CLAUDE.md, AGENTS.md or README.md, and no path segment is a product, test or
   agent-config directory (app, components, lib, content, public, spec, __tests__, .cursor,
   .agents, .claude except .claude/docs);
+- it is not under decisions/, and no segment or file name is about money, consent/COPPA or legal
+  (Andres, 2026-12-07: those stay even when nothing names them);
 - no kept file names it: its repo path appears in a kept file, a kept Markdown file links to it
   relatively, or a kept file names a directory two or more levels deep that holds it. A doc that
   only another stale doc names stays when that doc stays.
@@ -29,6 +31,7 @@ from urllib.parse import unquote
 DAYS = 30
 ALWAYS_KEEP = {"CLAUDE.md", "AGENTS.md", "README.md"}
 PROTECTED_SEGMENTS = {"app", "components", "lib", "content", "public", "spec", "__tests__", ".cursor", ".agents"}
+KEPT_TOPICS = re.compile(r"payment|payments|funding|money|stripe|wallet|coppa|consent|legal|privacy", re.I)
 FRONTEND_RULE = "scripts/ci/selection-plan.mjs"
 BACKEND_RULE = "lib/thoven/ci_selection.rb"
 MD_LINK = re.compile(r"\]\(\s*<?([^)\s>#]+)")
@@ -70,6 +73,8 @@ def protected(path):
     if parts[-1] in ALWAYS_KEEP:
         return True
     if parts[0] == ".claude" and not path.startswith(".claude/docs/"):
+        return True
+    if "decisions" in parts[:-1] or KEPT_TOPICS.search(path):
         return True
     return any(part in PROTECTED_SEGMENTS for part in parts[:-1])
 
