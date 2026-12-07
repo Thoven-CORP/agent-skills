@@ -17,9 +17,9 @@ A file is offered when all of these hold:
   (Andres, 2026-12-07: those stay even when nothing names them; money includes credits, subsidies,
   fees, ESA, receipts, refunds, payouts, billing and pricing; consent includes guardian and parental);
 - no kept file names it: a kept file holds its repo path, or a name that resolves to it from the
-  kept file's folder or any folder above, or a Markdown link to it, or a directory two or more
+  kept file's folder, or a Markdown link to it, or a directory two or more
   levels deep that holds it. The repo's vendored skills (.cursor/skills) and ~/.agents/skills are
-  read as kept files. A doc that only another stale doc names stays when that doc stays.
+  read as kept files that name files only, since they are written for any repo. A doc that only another stale doc names stays when that doc stays.
 
 Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, or no doc rule on origin/main.
 """
@@ -117,32 +117,32 @@ def read_text(full_path):
     return raw.decode("utf-8", "replace")
 
 
-def references(text, folder, markdown, keys, spaced):
+def references(text, folder, markdown, keys, spaced, files_only=False):
     """The candidates a text names. `folder` is the referrer's folder in the tree ("" for root or outside).
-    A path-like token counts as a repo path, any of its trailing parts, or a name resolved from the
-    referrer's folder or any folder above it; a Markdown link resolves from the referrer's folder; a
-    name a token cannot hold (a space in it) counts anywhere in the text."""
+    A path-like token counts as a repo path or any of its trailing parts; it also resolves from the
+    referrer's folder, to a file, or to a folder when the token holds a slash, so a word such as
+    "tasks" never keeps a tasks/ folder. A Markdown link resolves from the referrer's folder; a name a token cannot hold (a space in it) counts anywhere in the text. `files_only` drops
+    folder names, for skills written for any repo."""
+    def hits(key, allow_folder):
+        named = keys.get(key, set())
+        return named if key in named or (allow_folder and not files_only) else set()
+
     found = set()
-    own = folder
-    bases = [""]
-    while folder:
-        bases.append(folder)
-        folder = posixpath.dirname(folder)
     for token in set(PATH_TOKEN.findall(text)):
         token = token.rstrip(".:,;'`")
         parts = token.split("/")
         for start in range(len(parts)):
-            found |= keys.get("/".join(parts[start:]).rstrip("/"), set())
-        for base in bases[1:]:
-            found |= keys.get(posixpath.normpath(posixpath.join(base, token)), set())
+            found |= hits("/".join(parts[start:]).rstrip("/"), True)
+        if folder:
+            found |= hits(posixpath.normpath(posixpath.join(folder, token)), "/" in token)
     if markdown:
         for angled, bare in MD_LINK.findall(text):
             target = (angled or bare).split("#")[0].strip()
             if target and "://" not in target and not target.startswith("/"):
-                found |= keys.get(posixpath.normpath(posixpath.join(own, unquote(target))), set())
+                found |= hits(posixpath.normpath(posixpath.join(folder, unquote(target))), True)
     for name in spaced:
         if name in text:
-            found |= keys[name]
+            found |= hits(name, True)
     return found
 
 
@@ -178,7 +178,7 @@ def named(tree, files, candidates):
         if text is not None:
             edges[path] = references(text, posixpath.dirname(path), path.endswith((".md", ".mdx")), keys, spaced) - {path}
     for text in skill_texts(tree, files):
-        stale -= references(text, "", True, keys, spaced)
+        stale -= references(text, "", True, keys, spaced, files_only=True)
     pending = [path for path in files if path not in stale]
     while pending:
         for path in edges.get(pending.pop(), set()) & stale:
