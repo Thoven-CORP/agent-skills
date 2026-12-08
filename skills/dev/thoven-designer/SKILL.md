@@ -9,7 +9,9 @@ Judge a surface on the rendered page, never on its class list or its token match
 
 ## Pitfalls
 
-- Open a variant with two lists before drawing: what the screen must say, grouped by what belongs together with parallel tables merged into one structure, and its grammar (one navigation pattern, one step marker, the button variants), each used one way. (LEARNINGS 2026-11-30)
+- Open a variant with two lists before drawing. First, what the surface shows and does today, for each role and each way in, grouped by what belongs together with parallel tables merged into one structure; anything new is a question for Andres, not part of the design. Second, its grammar (one navigation pattern, one step marker, the button variants), each used one way. (LEARNINGS 2026-11-30, 2026-12-08)
+- For a small choice inside a design, such as a control row's treatment, order or selection, draw two to four variants in chat as ASCII and build only the one Andres picks. (LEARNINGS 2026-12-08)
+- A lab is a dev route, `app/dev/<topic>-lab/page.dev.tsx`, built from shipped components inside the real page frame. The installed `lab` skill runs the Microschool strategy lab and has no part in design work. (LEARNINGS 2026-12-08)
 
 ## Authority
 
@@ -44,7 +46,7 @@ Open every row the task touches, not the first. A built or changed surface alway
 3. Write each finding as: what is visible, what in the composition causes it, how it affects the task, the concrete change and its tradeoff. Keep observation apart from inferred feeling.
 4. Make the scoped change and keep what works. Then run [check](references/check.md) on the result.
 
-Sources before drawing: atmosphere in `DESIGN.md` "Brand atmosphere" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Calm screens", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards, new hues or type roles, and scope outside the named surface need Andres. A value a frame shows is already decided.
+Sources before drawing: atmosphere in `DESIGN.md` "Brand atmosphere" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Composing a screen", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards, new hues or type roles, and scope outside the named surface need Andres. A value a frame shows is already decided.
 
 ## Report
 
