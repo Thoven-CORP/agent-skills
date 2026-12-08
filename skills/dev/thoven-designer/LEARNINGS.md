@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-08 — compose from the job; a redesign starts from today's inventory
+
+> learn-taste · 2026-12-08 · THV-2341 materials lab · correction · applied · seen 3
+
+**What happened.** The first materials lab assembled existing parts into prescribed sections and Andres called it a Frankenstein. Later rounds drifted: an all-icons action row after he asked for icons only where they are a common primitive, and a builder started before he had seen the action-bar variants. He also had to steer away from the installed `lab` skill.
+**Why.** The skill said to rethink from first principles but never said where to start, so builders started from the parts. The inventory pitfall listed what the screen must say, not what it shows and does today for each role, so features crept in.
+**What changed.** Composition principles, the job and the budgets now live in frontend `DESIGN.md` "Composing a screen" (one home). Here: the inventory pitfall lists today's content by role and way in, a small choice is drawn in chat before building, and "lab" names the dev route. The stale "Calm screens" pointer now reads "Composing a screen".
+
 ## 2026-11-30 — a variant starts from the information groups and one grammar
 
 > reflect · 2026-11-30 · 1c87b338 · broken-rule · applied · seen 1
