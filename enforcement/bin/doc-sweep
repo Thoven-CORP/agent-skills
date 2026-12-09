@@ -151,7 +151,7 @@ def references(text, folder, markdown, index, files_only=False):
     Markdown link resolves from the referrer's folder. A name a token cannot hold (a space in it)
     counts anywhere in the text. A path inside a design lab names the lab. `files_only` drops folder
     names, for skills written for any repo."""
-    file_keys, folder_keys, lab_keys, spaced = index
+    file_keys, folder_keys, lab_keys, spaced, last_names, lab_names = index
 
     def hits(key, allow_folder):
         found = set(file_keys.get(key, ()))
@@ -170,6 +170,8 @@ def references(text, folder, markdown, index, files_only=False):
     for token in set(PATH_TOKEN.findall(text)):
         token = token.rstrip(".:,;'`")
         parts = token.split("/")
+        if token.rstrip("/").rsplit("/", 1)[-1] not in last_names and lab_names.isdisjoint(parts):
+            continue
         for start in range(len(parts)):
             found |= hits("/".join(parts[start:]).rstrip("/"), True)
         for depth, base in enumerate(ancestors):
@@ -232,7 +234,9 @@ def named(tree, files, candidates):
     lab_files = labs(files)
     lab_keys = {root: members & stale for root, members in lab_files.items()}
     spaced = [name for name in (*file_keys, *folder_keys) if not PATH_TOKEN.fullmatch(name)]
-    index = (file_keys, folder_keys, lab_keys, spaced)
+    last_names = {key.rsplit("/", 1)[-1] for key in (*file_keys, *folder_keys)}
+    lab_names = {root.rsplit("/", 1)[-1] for root in lab_keys}
+    index = (file_keys, folder_keys, lab_keys, spaced, last_names, lab_names)
     edges = {}
     for path in files:
         text = read_text(os.path.join(tree, path))
