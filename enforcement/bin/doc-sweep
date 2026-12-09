@@ -13,15 +13,23 @@ A file is offered when all of these hold:
 - it is not CLAUDE.md, AGENTS.md or README.md, and no path segment is a product, test or
   agent-config directory (app, components, lib, content, public, spec, __tests__, .cursor,
   .agents, .claude except .claude/docs);
-- it is not under decisions/, and no word of its path is about money, consent/COPPA or legal
-  (Andres, 2026-12-07: those stay even when nothing names them; money includes credits, subsidies,
-  fees, ESA, receipts, refunds, payouts, billing and pricing; consent includes guardian and parental);
-- no kept file names it: a kept file holds its repo path, or a name that resolves to it from the
-  kept file's folder, or a Markdown link to it, or a directory two or more
-  levels deep that holds it. The repo's vendored skills (.cursor/skills) and ~/.agents/skills are
-  read as kept files that name files only, since they are written for any repo. A doc that only another stale doc names stays when that doc stays.
+- it is not under decisions/ and is not about money, consent/COPPA or legal (Andres, 2026-12-07:
+  those stay even when nothing names them; money includes credits, subsidies, fees, ESA, receipts,
+  refunds, payouts, billing, pricing, discounts, purchases and checkout; consent includes guardian and
+  parental). "About" is the path or the text: a word of its path is a keep word, or its text uses keep
+  words at least CONTENT_MIN times and in at least CONTENT_SHARE of its words, so one passing
+  "credits" does not keep a doc;
+- no kept file names it: a kept file holds its repo path, a directory two or more levels deep that
+  holds it, its file name when no other tracked file shares it, or a Markdown link to it. A relative
+  name resolves from the kept file's folder (to a file, or to a folder when the name holds a slash)
+  and from each folder above it up to the root (to a file only). The repo's vendored skills
+  (.cursor/skills) and ~/.agents/skills are read as kept files that name files only, since they are
+  written for any repo. A doc that only another stale doc names stays when that doc stays;
+- it is not in a design lab (a wireframe/ folder holding VERSIONS.md) that keeps any file: a lab
+  whose file stays, or whose folder or any path inside it a kept file names, stays whole.
 
-Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, or no doc rule on origin/main.
+Exit 0 after a run, 2 refused: a missing or empty tree, not a git tree, `git fetch origin main`
+failed, or no doc rule on origin/main.
 """
 import os
 import posixpath
@@ -39,8 +47,12 @@ KEPT_WORDS = {
     "wallets", "credit", "credits", "subsidy", "subsidies", "fee", "fees", "esa", "receipt", "receipts",
     "refund", "refunds", "billing", "invoice", "invoices", "pricing", "price", "prices",
     "coppa", "consent", "consents", "guardian", "guardians", "guardianship", "guardianships", "parental",
-    "legal", "privacy", "terms",
+    "legal", "privacy", "terms", "discount", "discounts", "purchase", "purchases", "purchased",
+    "checkout", "checkouts",
 }
+CONTENT_MIN = 10
+CONTENT_SHARE = 0.01
+LAB_MARK = "VERSIONS.md"
 WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 FRONTEND_RULE = "scripts/ci/selection-plan.mjs"
 BACKEND_RULE = "lib/thoven/ci_selection.rb"
@@ -65,6 +77,12 @@ def git(tree, *args, stdin=None):
 def rule_source(tree, path):
     result = subprocess.run(["git", "-C", tree, "show", f"{RULE_REF}:{path}"], capture_output=True, text=True)
     return result.stdout if result.returncode == 0 else None
+
+
+def fetch_rule_ref(tree):
+    result = subprocess.run(["git", "-C", tree, "fetch", "-q", "origin", "main"], capture_output=True, text=True)
+    if result.returncode != 0:
+        refuse(f"git fetch origin main failed: {result.stderr.strip()[:200]}")
 
 
 def doc_kind(tree, files):
@@ -97,6 +115,13 @@ def protected(path):
     return any(part in PROTECTED_SEGMENTS for part in parts[:-1])
 
 
+def about_kept(text):
+    """A text that uses money, consent or legal words often: CONTENT_MIN times and CONTENT_SHARE of its words."""
+    words = WORD.findall(text or "")
+    hits = sum(1 for word in words if word.lower() in KEPT_WORDS)
+    return hits >= CONTENT_MIN and hits >= CONTENT_SHARE * len(words)
+
+
 def recent(tree):
     since = int(time.time()) - DAYS * 86400
     touched = set(git(tree, "log", "-z", f"--since={since}", "--format=", "--name-only", "--no-renames", "HEAD")
@@ -117,29 +142,44 @@ def read_text(full_path):
     return raw.decode("utf-8", "replace")
 
 
-def references(text, folder, markdown, keys, spaced, files_only=False):
+def references(text, folder, markdown, index, files_only=False):
     """The candidates a text names. `folder` is the referrer's folder in the tree ("" for root or outside).
-    A path-like token counts as a repo path or any of its trailing parts; it also resolves from the
-    referrer's folder, to a file, or to a folder when the token holds a slash, so a word such as
-    "tasks" never keeps a tasks/ folder. A Markdown link resolves from the referrer's folder; a name a token cannot hold (a space in it) counts anywhere in the text. `files_only` drops
-    folder names, for skills written for any repo."""
-    def hits(key, allow_folder):
-        named = keys.get(key, set())
-        return named if key in named or (allow_folder and not files_only) else set()
+    A path-like token counts as a repo path or any of its trailing parts, which covers a file name no
+    other tracked file shares. It also resolves from the referrer's folder, to a file, or to a folder
+    when the token holds a slash, so a word such as "tasks" never keeps a tasks/ folder; and from each
+    folder above, to a file only, so "archive/" in a layout diagram never keeps a whole archive. A
+    Markdown link resolves from the referrer's folder. A name a token cannot hold (a space in it)
+    counts anywhere in the text. A path inside a design lab names the lab. `files_only` drops folder
+    names, for skills written for any repo."""
+    file_keys, folder_keys, lab_keys, spaced = index
 
+    def hits(key, allow_folder):
+        found = set(file_keys.get(key, ()))
+        if allow_folder and not files_only:
+            found |= folder_keys.get(key, set())
+        parts = key.split("/")
+        for depth in range(2, len(parts) + 1):
+            found |= lab_keys.get("/".join(parts[:depth]), set())
+        return found
+
+    ancestors = []
+    while folder:
+        ancestors.append(folder)
+        folder = posixpath.dirname(folder)
     found = set()
     for token in set(PATH_TOKEN.findall(text)):
         token = token.rstrip(".:,;'`")
         parts = token.split("/")
         for start in range(len(parts)):
             found |= hits("/".join(parts[start:]).rstrip("/"), True)
-        if folder:
-            found |= hits(posixpath.normpath(posixpath.join(folder, token)), "/" in token)
+        for depth, base in enumerate(ancestors):
+            found |= hits(posixpath.normpath(posixpath.join(base, token)), depth == 0 and "/" in token)
     if markdown:
+        base = ancestors[0] if ancestors else ""
         for angled, bare in MD_LINK.findall(text):
             target = (angled or bare).split("#")[0].strip()
             if target and "://" not in target and not target.startswith("/"):
-                found |= hits(posixpath.normpath(posixpath.join(folder, unquote(target))), True)
+                found |= hits(posixpath.normpath(posixpath.join(base, unquote(target))), True)
     for name in spaced:
         if name in text:
             found |= hits(name, True)
@@ -162,28 +202,55 @@ def skill_texts(tree, files):
                     yield text
 
 
+def labs(files):
+    """Each design lab's folder (a wireframe/ folder holding VERSIONS.md) and the tracked files in it."""
+    roots = sorted({posixpath.dirname(path) for path in files
+                    if path.startswith("wireframe/") and posixpath.basename(path) == LAB_MARK}, key=len)
+    found = {}
+    for path in files:
+        root = next((root for root in roots if path.startswith(root + "/")), None)
+        if root:
+            found.setdefault(root, set()).add(path)
+    return found
+
+
 def named(tree, files, candidates):
-    """Candidates no kept file names. A doc named only by stale docs stays when one of them stays."""
+    """Candidates no kept file names. A doc named only by stale docs stays when one of them stays,
+    and a design lab with any kept file stays whole."""
     stale = set(candidates)
-    keys = {}
+    names = {}
+    for path in files:
+        names.setdefault(posixpath.basename(path), []).append(path)
+    file_keys, folder_keys = {}, {}
     for path in stale:
-        keys.setdefault(path, set()).add(path)
+        file_keys.setdefault(path, set()).add(path)
+        if len(names[posixpath.basename(path)]) == 1:
+            file_keys.setdefault(posixpath.basename(path), set()).add(path)
         parts = path.split("/")
         for depth in range(2, len(parts)):
-            keys.setdefault("/".join(parts[:depth]), set()).add(path)
-    spaced = [name for name in keys if not PATH_TOKEN.fullmatch(name)]
+            folder_keys.setdefault("/".join(parts[:depth]), set()).add(path)
+    lab_files = labs(files)
+    lab_keys = {root: members & stale for root, members in lab_files.items()}
+    spaced = [name for name in (*file_keys, *folder_keys) if not PATH_TOKEN.fullmatch(name)]
+    index = (file_keys, folder_keys, lab_keys, spaced)
     edges = {}
     for path in files:
         text = read_text(os.path.join(tree, path))
         if text is not None:
-            edges[path] = references(text, posixpath.dirname(path), path.endswith((".md", ".mdx")), keys, spaced) - {path}
+            edges[path] = references(text, posixpath.dirname(path), path.endswith((".md", ".mdx")), index) - {path}
     for text in skill_texts(tree, files):
-        stale -= references(text, "", True, keys, spaced, files_only=True)
+        stale -= references(text, "", True, index, files_only=True)
+    lab_of = {path: root for root, members in lab_files.items() for path in members}
     pending = [path for path in files if path not in stale]
+    for path in list(pending):
+        if path in lab_of:
+            pending.extend(lab_files[lab_of[path]] & stale)
+            stale -= lab_files[lab_of[path]]
     while pending:
         for path in edges.get(pending.pop(), set()) & stale:
-            stale.discard(path)
-            pending.append(path)
+            group = lab_files[lab_of[path]] & stale if path in lab_of else {path}
+            stale -= group
+            pending.extend(group)
     return stale
 
 
@@ -202,9 +269,11 @@ def main(argv):
     files = [path for path in git(tree, "ls-files", "-z").split("\0") if path]
     if not files:
         refuse(f"{tree} tracks no files")
+    fetch_rule_ref(tree)
     docs = doc_kind(tree, files)
     touched = recent(tree)
-    candidates = {path for path in docs if path not in touched and not protected(path)}
+    candidates = {path for path in docs if path not in touched and not protected(path)
+                  and not about_kept(read_text(os.path.join(tree, path)))}
     stale = sorted(named(tree, files, candidates)) if candidates else []
     for path in stale:
         print(path)
