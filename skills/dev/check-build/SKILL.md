@@ -38,7 +38,7 @@ Commit, then run `scripts/thoven-check` (in this skill's folder) from the repo r
 
 The first failure is a finding: fix its cause or raise it by name (law, "Check once").
 
-**Done when:** `thoven-check` printed `THOVEN_CHECK pass` for HEAD, or each failure is fixed or raised.
+**Done when:** `thoven-check` printed `THOVEN_CHECK pass` for HEAD, or each failure is fixed or raised. A `THOVEN_CHECK_UNRUN` line names changed files no spec ran for: run a spec that covers each by path, or say in the report why none is owed.
 
 ## 5. Report
 

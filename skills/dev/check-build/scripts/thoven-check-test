@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Feeds thoven-check an empty diff, a dirty tree and a saved result; expects refusal, refusal, replay.
+# Feeds thoven-check an empty diff, a dirty tree, a saved result and a backend file no spec maps to;
+# expects refusal, refusal, replay, and the unrun file named in the saved result.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 check="$here/thoven-check"
@@ -20,5 +21,14 @@ git checkout -q package.json
 store="$(git rev-parse --git-common-dir)/thoven-check"; mkdir -p "$store"
 printf 'saved\nTHOVEN_CHECK fail sha=x base=y exit=7 command=z\n' > "$store/$(git rev-parse HEAD).log"
 "$check" >/dev/null 2>&1; expect "saved result replayed, not rerun" 7 $?
+
+be="$tmp/be" && mkdir -p "$be/bin" "$be/stub" && cd "$be" && git init -q . && git config user.email t@t && git config user.name t
+touch Gemfile && git add Gemfile && git commit -qm base
+printf '#!/bin/sh\necho spec/a_spec.rb\necho "draft: no mapped spec runs for app/x.rb" >&2\n' > bin/verify
+printf '#!/bin/sh\nexit 0\n' > stub/bundle && chmod +x bin/verify stub/bundle
+mkdir app && echo 1 > app/x.rb && git add -A && git commit -qm change
+PATH="$be/stub:$PATH" "$check" --base HEAD~1 >/dev/null 2>&1; expect "backend pass exits 0" 0 $?
+grep -q '^THOVEN_CHECK_UNRUN no spec ran for: app/x.rb' "$(git rev-parse --git-common-dir)/thoven-check/$(git rev-parse HEAD).log"
+expect "unrun file named in the saved result" 0 $?
 
 exit $fail
