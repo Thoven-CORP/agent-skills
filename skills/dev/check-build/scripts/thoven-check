@@ -45,7 +45,11 @@ changed=$(git diff --name-only --diff-filter=d "$base" HEAD 2>/dev/null) || refu
 [ -n "$changed" ] || refuse "no changed files between $base and HEAD; nothing to check"
 
 if [ -f Gemfile ]; then
-  specs=$(bin/verify --print-draft-specs --base "$base") || refuse "bin/verify refused to map the diff to specs"
+  # bin/verify names the changed files no spec maps to on stderr; keep that line in the saved
+  # result, since a pass with a file left unrun proves nothing about that file (THV-2551).
+  maperr=$(mktemp)
+  specs=$(bin/verify --print-draft-specs --base "$base" 2>"$maperr") || { cat "$maperr" >&2; rm -f "$maperr"; refuse "bin/verify refused to map the diff to specs"; }
+  unrun=$(sed -n 's/^draft: no mapped spec runs for //p' "$maperr"); rm -f "$maperr"
   [ -n "$specs" ] || refuse "no spec maps to the diff; name one and run it with rspec"
   # shellcheck disable=SC2206
   cmd=(bundle exec rspec $specs)
@@ -63,6 +67,7 @@ out=$(mktemp "$store/.run.XXXXXX")
 "${cmd[@]}" >"$out" 2>&1
 rc=$?
 verdict=pass; [ "$rc" -eq 0 ] || verdict=fail
+[ -z "${unrun:-}" ] || printf 'THOVEN_CHECK_UNRUN no spec ran for: %s (name one by path, or say why none is owed)\n' "$unrun" >>"$out"
 printf 'THOVEN_CHECK %s sha=%s base=%s exit=%s command=%s\n' "$verdict" "$sha" "$base" "$rc" "${cmd[*]}" >>"$out"
 mv "$out" "$saved"
 cat "$saved"
