@@ -24,7 +24,7 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 ## remote-verify
 
-From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/enforcement/bin/remote-verify --base <integration branch>`. It ships HEAD, the uncommitted patch and untracked files (never secrets, `node_modules` or build output) to a throwaway worktree on the mini and runs `bin/verify` there. HEAD must be on an origin branch. `--help` lists the flags and exit codes. Paste its `THOVEN_VERIFY` block verbatim, `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END`; `concurrency: 1` in it means the mini was busy. When the mini is unreachable, report verify blocked.
+`remote-verify` is the full verify: it runs when an integration branch lands in `main` or Andres asks (check-build `references/branch-lands.md`). A ticket branch runs `check-build`'s `thoven-check` instead, on the laptop, and its whole suite runs nowhere. From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/enforcement/bin/remote-verify --base <integration branch>`. It ships HEAD, the uncommitted patch and untracked files (never secrets, `node_modules` or build output) to a throwaway worktree on the mini and runs `bin/verify` there. HEAD must be on an origin branch. `--help` lists the flags and exit codes. Paste its `THOVEN_VERIFY` block verbatim, `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END`; `concurrency: 1` in it means the mini was busy. When the mini is unreachable, report verify blocked.
 
 **Done when:** the block is in your report, with each FAIL row fixed or raised by name.
 

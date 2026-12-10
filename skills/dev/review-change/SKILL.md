@@ -37,10 +37,15 @@ with a one-line report.
   report that supersedes a test or rule is not a breach; a test that pins the old structure beside
   the new design, a new suppression, or a workaround that exists to satisfy a rule is.
 - **Checks already run:** the thread's `kind=check` replies and the REPORT's Checks rows, each with its SHA and reply id. A check that passed
-  at the head SHA is cited, never rerun. The Spec axis ends with one line on whether that evidence fits this
-  diff's risk. No fixed amount is owed: a docs change needs none, and a diff that touches money, sign-in,
-  student privacy or a payload field names the one check that would fail if it were wrong. This judgement
-  replaces the test run the PR enqueue check made on every PR (THV-2412).
+  at the head SHA is cited, never rerun. A ticket branch's test proof is `check-build`'s `THOVEN_CHECK pass`
+  at the head SHA, the tests its diff reaches; the PR enqueue check runs no tests and proves none (THV-2412).
+  The Spec axis ends with one line on whether that evidence fits this diff's risk. No fixed amount is owed:
+  a docs change needs none, and a diff that touches money, sign-in, student privacy or a payload field names
+  the one check that would fail if it were wrong, by spec or test path. Thin evidence asks for that path or
+  for `thoven-check` at the head; it never asks a ticket branch for a full suite or a full verify, which run
+  only when an integration branch lands or Andres asks (check-build `references/branch-lands.md`,
+  "Full verify"). On THV-1721 a review asked for the full backend suite, and three full runs followed
+  where `thoven-check` (241 examples) found the 50 failures.
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 
@@ -59,7 +64,8 @@ into the prompt whole: an axis subagent is refused the board CLI.
 
 Every axis prompt ends with: "Under 400 words. Each finding gives file:line, what is wrong, the
 rule or spec line it breaks, and its kind from the table below. One root cause is one finding with
-every location. Change no file and rerun no check the REPORT ran at this SHA."
+every location. Change no file and rerun no check the REPORT ran at this SHA. Missing test evidence
+names a spec or test path, or `thoven-check` at the head, never a full suite."
 
 | Kind | Means |
 |---|---|

@@ -304,8 +304,8 @@ light=(
   "git status"
 )
 printf '{ "role": "laptop", "heavyHost": "thoven-mini-ssh" }\n' >"$PROFILE"
-expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main"
-expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify"
+expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's proof is check-build's thoven-check, which runs here."
+expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's proof is check-build's thoven-check, which runs here."
 for c in "${heavy[@]}"; do
   case "$c" in *bin/verify*) want="remote-verify" ;; *) want="run-on-mini" ;; esac
   case "$(hreason "$c")" in "heavy work runs on the mini: $want"*) ok "laptop denies $c with $want" ;; *) fail "laptop denies $c with $want" "$(hreason "$c")" ;; esac

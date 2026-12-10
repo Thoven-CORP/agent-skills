@@ -14,6 +14,9 @@ Include the execution details:
 - Requested change or exact check, relevant service/port/database needs, and permitted writes.
 - Where the browser, automation server and app run; what access was actually verified.
 - Applicable proof, its revision/input identity, result and artifact paths; skipped or blocked checks.
+  The check still owed is named by the skill that owns it ("`check-build` at the new head"), never by
+  a command: a 12-01 pause comment named `bin/pre-enqueue`, which ran no tests after THV-2412, and its
+  PASS let 50 failing specs through on THV-1721.
 - Next concrete action and unresolved dependencies. Keep secrets out; name env variables and secret
   file paths only. Authenticate separately on the destination.
 

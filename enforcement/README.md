@@ -65,8 +65,9 @@ It also holds the host rule. Each call reads `~/.config/thoven/host.json` once. 
 `role: laptop`, it denies the heavy commands in its `heavy_table` array: `bin/verify`,
 `pnpm build`, `next build`, `playwright test`, `pnpm test:e2e` and any run it treats as
 a whole suite. The denial for `bin/verify` names `remote-verify` with the same arguments,
-`heavy work runs on the mini: remote-verify --base main`, and the rest name the
-`run-on-mini` skill. `THOVEN_LOCAL_HEAVY=1` in front of one command runs it here. A
+`heavy work runs on the mini: remote-verify --base main`, and says that is the full verify, owed only
+by an integration branch landing or on Andres's ask, while a ticket branch runs `check-build`'s
+`thoven-check`. The rest name the `run-on-mini` skill. `THOVEN_LOCAL_HEAVY=1` in front of one command runs it here. A
 missing profile, or any other role, changes nothing. A profile that does not parse
 prints one warning line and changes nothing, so a broken profile never blocks work.
 `remote-verify` and `ssh thoven-mini-ssh ...` stay allowed.

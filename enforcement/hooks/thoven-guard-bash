@@ -539,7 +539,7 @@ for entry in "${subcommands[@]}"; do
       [[ "$bare" == " $pat "* || "$with_runner" == " $pat "* ]] || continue
       if [ "${entry_h#*|}" = remote-verify ]; then
         vargs="${hw[*]:1}"
-        deny "heavy work runs on the mini: remote-verify${vargs:+ $vargs}"
+        deny "heavy work runs on the mini: remote-verify${vargs:+ $vargs}. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's proof is check-build's thoven-check, which runs here."
       fi
       deny "heavy work runs on the mini: run-on-mini \`${fwords[*]}\` (the run-on-mini skill runs it there on your saved changes)"
     done
@@ -547,7 +547,7 @@ for entry in "${subcommands[@]}"; do
 
   if [ -n "$suite" ] && [ "$full_ok" != 1 ]; then
     if [ -z "$has_path" ]; then
-      deny "That runs the whole $suite suite, which pins the machine every pane shares. Run the spec or test files you changed by path. Main or the integration session can run the full suite with THOVEN_FULL_SUITE=1 in front of the command."
+      deny "That runs the whole $suite suite, which pins the machine every pane shares. A ticket branch's proof is check-build's thoven-check, the tests its diff reaches. The full suite runs only for an integration branch landing in main or when Andres asks, with THOVEN_FULL_SUITE=1 in front of the command."
     fi
   fi
 

@@ -9,12 +9,13 @@ it does not say.
   `git diff --cached --name-only` first, as the law's "Shared worktrees" says.
 - A correction is an edit to the ticket: re-read THV-<id> in Linear and build to it as it stands.
   An exit criterion you think is wrong goes to main as a question.
-- Checks: lint and type-check on the files you touched (`check-build`), plus the measurement each
-  exit criterion names, once per commit. Before DONE, a backend change regenerates the contract
+- Checks: lint and type-check on the files you touched, the measurement each exit criterion
+  names, and `check-build`'s `thoven-check` on each commit (its `THOVEN_CHECK pass` line is the
+  branch's test proof), once per commit. Before DONE, a backend change regenerates the contract
   manifest and the frontend OpenAPI types and runs `bin/ci fast --only guards,contract,schema`,
   plus `script/check_openapi_breaking` when the schema changes. A frontend change runs
   `api-types:check` and `contract-check`, and `pnpm run knip` when exports or files change. Heavy
-  runs go to the mini (`run-on-mini`). Wider suites run when the branch lands.
+  runs go to the mini (`run-on-mini`).
 - Tests run one file per run, one process at a time, no watch mode. A load gate exit 75 means the
   wait ran out: wait once more, then ask main.
 - On the mini, set up once per build: one dev server and one seeded database, started when first
@@ -24,8 +25,9 @@ it does not say.
   reads through a subagent and keep its summary.
 - Before any capture, temporary checkout, install or build, read
   [check-build: disk budget](../../check-build/references/disk-budget.md).
-- You do not run `bin/verify` or a whole suite. Those run once, when the branch lands
-  (`check-build`, "When the branch lands").
+- You do not run `bin/verify`, `remote-verify` or a whole suite, and the PR enqueue check is not a
+  test run. A full verify runs only when an integration branch lands in `main` or Andres asks
+  (check-build `references/branch-lands.md`, "Full verify").
 - On the laptop, use the server the brief's SERVER line names and start no server or browser of
   your own. Prove your work with a unit test, type-check and oxlint on the files you touched; a
   browser walk runs on the mini (`run-on-mini`).
