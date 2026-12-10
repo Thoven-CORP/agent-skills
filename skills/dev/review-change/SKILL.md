@@ -91,9 +91,11 @@ PR's tree:
 
 `review-record` is the record's only writer; the Bash guard refuses any other command that names
 the record's path, and holds `gh pr merge --auto` until the record exists for the SHA it names with
-`--match-head-commit` (`enforcement/rules/branches-and-prs.md`, "Merge gate"). A fix committed
-after the review gets a review of the fix commits, based on the reviewed head, and its pass writes
-the record for the new head. After a merge of the base that resolved no conflict, write the record
+`--match-head-commit` (`enforcement/rules/branches-and-prs.md`, "Merge gate"). The fix round
+that answers this review is the review's own last step, on the same PR, and gets no second review
+([dispatch-work review.md](../dispatch-work/references/review.md), "Handling findings", step 4):
+once its checks pass, write the record for the fix head with this review's count line, adding
+`fix round, checks <reply id>`. After a merge of the base that resolved no conflict, write the record
 for the merge commit with the reviewed head's count line; a merge that resolved a conflict gets a
 review of the merge commit.
 
