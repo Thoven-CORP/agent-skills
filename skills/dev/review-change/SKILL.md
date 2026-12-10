@@ -45,7 +45,8 @@ with a one-line report.
   for `thoven-check` at the head; it never asks a ticket branch for a full suite or a full verify, which run
   only when an integration branch lands or Andres asks (check-build `references/branch-lands.md`,
   "Full verify"). On THV-1721 a review asked for the full backend suite, and three full runs followed
-  where `thoven-check` (241 examples) found the 50 failures.
+  where `thoven-check` (241 examples) found the 50 failures; the Bash guard now refuses that full run
+  once `thoven-check` passed at the head.
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 

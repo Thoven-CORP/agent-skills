@@ -67,7 +67,10 @@ It also holds the host rule. Each call reads `~/.config/thoven/host.json` once. 
 a whole suite. The denial for `bin/verify` names `remote-verify` with the same arguments,
 `heavy work runs on the mini: remote-verify --base main`, and says that is the full verify, owed only
 by an integration branch landing or on Andres's ask, while a ticket branch runs `check-build`'s
-`thoven-check`. The rest name the `run-on-mini` skill. `THOVEN_LOCAL_HEAVY=1` in front of one command runs it here. A
+`thoven-check`. The rest name the `run-on-mini` skill. On any host, a ticket branch whose
+`thoven-check` saved a pass for HEAD is refused `remote-verify` and a `THOVEN_FULL_SUITE=1` whole suite;
+an integration branch (`*/integration` or a `worktree-projects.tsv` row) runs them, and
+`THOVEN_ANDRES_ASKED=1` in front runs them when Andres asked (THV-2551). `THOVEN_LOCAL_HEAVY=1` in front of one command runs it here. A
 missing profile, or any other role, changes nothing. A profile that does not parse
 prints one warning line and changes nothing, so a broken profile never blocks work.
 `remote-verify` and `ssh thoven-mini-ssh ...` stay allowed.
