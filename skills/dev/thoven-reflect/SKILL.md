@@ -26,6 +26,8 @@ bash ~/thoven/agent-skills/scripts/mine-transcripts.sh --since "$since" --out "$
 
 The mine takes several minutes, so run it with a 10-minute timeout or in the background. The broad window starts at the last recorded run, or seven days back; a focused run uses its independently resolved range. The digest is `<out>/corrections.md`, where `<out>` is the `--out` folder above. It holds correction candidates after the script's noise filter; validate authorship and context before counting a candidate as evidence. Each row carries the agent's text before it, the speaker's own words, the last skill loaded and every skill the session had loaded. Each session heading names its origin and raw transcript: `main` is Andres in a main session, `subagent` is main writing to a Claude or Codex subagent, `pane` is main or Andres inside a dispatched pane. `<out>/skills.tsv` lists every skill each session loaded, by origin, across Claude, Codex and Cursor; treat it as attribution leads.
 
+Telemetry shows what transcripts cannot: `python3 ~/thoven/agent-skills/scripts/claude-telemetry-report` lists the MCP servers that failed to connect and the failed tool calls in Beacon's local log, which holds about two days. A row is a lead to open that session with, never evidence of a skill gap.
+
 Done when you have counted the digest's rows (`grep -c '^- \*\*' <out>/corrections.md`) and the walk list below. A broad run ends with a one-line report only when both are zero and Linear has no bug ticket created in the window (the query in `references/escaped-defect-reviewer.md`). In focused mode follow the reference to collect other relevant leads before deciding there are no findings.
 
 ## 2. Reviewers in parallel

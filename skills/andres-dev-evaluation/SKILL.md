@@ -29,6 +29,8 @@ DAYS=14 bash ~/thoven/agent-skills/scripts/dev-evaluation-audit.sh
 
 `DAYS` sets the window, `THRESH` the edit count that counts as a heavy session. Raw tables land in `/tmp/dev-evaluation/`.
 
+For what actually ran, `python3 ~/thoven/agent-skills/scripts/claude-telemetry-report` lists the MCP servers that failed to connect and the failed tool calls from Beacon's local telemetry log (about two days kept). Use it for Lever D: a server that never connects is a different gap from one that connects and is never called.
+
 Read all four sections before writing anything. The script reports counts and names. Which gap matters is yours to decide.
 
 ## Step 2. Diagnose
