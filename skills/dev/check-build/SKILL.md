@@ -5,7 +5,7 @@ description: The builder's check loop. Use while building, before saying work is
 
 # Check build
 
-The builder proves its change with the narrowest check that goes red when the change is wrong, plus lint and type-check on the files it touched (law, "Check once"). Wider suites run once, when the branch lands. The repo's `TESTING.md` owns the commands; this file owns the order.
+The builder proves its change with the narrowest check that goes red when the change is wrong, plus lint and type-check on the files it touched (law, "Check once"). On a ticket branch that is the whole proof, ending in step 4's `THOVEN_CHECK pass`; a full suite or full verify runs only when an integration branch lands or Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify"). The repo's `TESTING.md` owns the commands; this file owns the order.
 
 ## Pitfalls
 

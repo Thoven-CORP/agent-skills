@@ -169,6 +169,23 @@ expect "rspec on a spec is allowed" "$(decision claude "bundle exec rspec spec/m
 expect "THOVEN_FULL_SUITE=1 allows the full suite" "$(decision claude "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
 expect "prose naming vitest run stays allowed" "$(decision claude "echo pnpm vitest run")" "allow"
 
+# A ticket branch whose thoven-check passed at HEAD is refused a full run (THV-2551).
+tbdec() { decision claude "$1" "$TB"; }
+TB="$TMP/thoven/tb"
+git -c init.defaultBranch=main init -q "$TB" && git -C "$TB" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m i
+git -C "$TB" checkout -q -b fix/thv-1
+expect "ticket branch, no saved check: THOVEN_FULL_SUITE=1 runs" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+mkdir -p "$TB/.git/thoven-check" && printf 'THOVEN_CHECK pass sha=x\n' > "$TB/.git/thoven-check/$(git -C "$TB" rev-parse HEAD).log"
+expect "ticket branch, check passed: THOVEN_FULL_SUITE=1 is refused" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
+expect "ticket branch, check passed: remote-verify is refused" "$(tbdec "remote-verify --base main")" "deny"
+expect "ticket branch, check passed: remote-verify --help runs" "$(tbdec "remote-verify --help")" "allow"
+expect "ticket branch, check passed: a spec by path runs" "$(tbdec "bundle exec rspec spec/a_spec.rb")" "allow"
+expect "ticket branch, check passed: Andres asked runs" "$(tbdec "THOVEN_ANDRES_ASKED=1 THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+git -C "$TB" checkout -q -b area/integration
+printf 'THOVEN_CHECK pass sha=x\n' > "$TB/.git/thoven-check/$(git -C "$TB" rev-parse HEAD).log"
+expect "integration branch: THOVEN_FULL_SUITE=1 runs" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+expect "integration branch: remote-verify runs" "$(tbdec "remote-verify --base main")" "allow"
+
 # A separator inside quotes, or a line of a heredoc body, is not a command boundary.
 expect "a quoted pipe in a pgrep pattern is not a command" "$(decision claude 'pgrep -fl "vitest|rspec|rails runner"')" "allow"
 expect "a quoted pipe in a grep pattern is not a command" "$(decision claude "grep -E 'x|git stash|y' notes.md")" "allow"
@@ -304,8 +321,8 @@ light=(
   "git status"
 )
 printf '{ "role": "laptop", "heavyHost": "thoven-mini-ssh" }\n' >"$PROFILE"
-expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main"
-expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify"
+expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's proof is check-build's thoven-check, which runs here."
+expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's proof is check-build's thoven-check, which runs here."
 for c in "${heavy[@]}"; do
   case "$c" in *bin/verify*) want="remote-verify" ;; *) want="run-on-mini" ;; esac
   case "$(hreason "$c")" in "heavy work runs on the mini: $want"*) ok "laptop denies $c with $want" ;; *) fail "laptop denies $c with $want" "$(hreason "$c")" ;; esac

@@ -7,10 +7,12 @@ subagent runs by default.
 ## Main's checks
 
 Main runs each single-command check itself: lint and type-check on the touched files, and the
-narrowest test or command that measures an exit criterion. A check runs once per commit: one the
+narrowest test or command that measures an exit criterion, and `check-build`'s `thoven-check`, whose
+`THOVEN_CHECK pass` at the head SHA is a ticket branch's test proof. A check runs once per commit: one the
 build's thread shows passing at the head SHA (a `kind=check` reply) is cited by its reply id and
 pass line, never rerun. A later commit
-reruns only the checks whose files it touched. Wider suites run once, when the branch lands (law,
+reruns only the checks whose files it touched. A full suite or full verify runs only when an
+integration branch lands in `main` or Andres asks (check-build `references/branch-lands.md`; law,
 "Check once; the first failure is a finding"). The first failure is a finding, never a rerun to
 green.
 
