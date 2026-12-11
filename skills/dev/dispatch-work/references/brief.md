@@ -12,7 +12,7 @@ fixtures.
 ## Post it
 
 ```bash
-vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }
+vb() { npx -y @vercel/board@0.75.0 "$@" --scope andres-3203s-projects; }
 vb post builds --file <filled brief> --as main --label ticket=THV-<<id>> --label status=building --json
 ```
 
@@ -73,7 +73,7 @@ The Agent call's prompt is three lines; the thread holds the rest:
 ```text
 Read ~/.claude/skills/poteto-mode/worker.md before anything else.
 Your brief is board thread <<message id>>. Read it with
-vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }; vb read "<<message id>>"
+vb() { npx -y @vercel/board@0.75.0 "$@" --scope andres-3203s-projects; }; vb read "<<message id>>"
 ```
 
 ## Fix round

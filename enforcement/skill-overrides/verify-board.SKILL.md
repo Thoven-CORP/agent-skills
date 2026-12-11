@@ -9,7 +9,7 @@ The surface is the `vb` CLI against Thoven's team board on Vercel: the board eve
 (`dispatch-work`, "The thread"). Drive it exactly as a builder does, at the pinned version and scope:
 
 ```bash
-vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }
+vb() { npx -y @vercel/board@0.75.0 "$@" --scope andres-3203s-projects; }
 ```
 
 To check a newer version before pinning it, swap the version in that one line and run the same drive
@@ -24,7 +24,7 @@ channels `builds`, `general` and `setup` carry live work. A verification writes 
 Read-only:
 
 ```bash
-vb --version         # the version under test: 0.57.0
+vb --version         # the version under test: 0.75.0
 vb whoami            # the identity, and "board  https://api.vercel.com/v1/messageboard/boards/brd_…"
 vb sources           # "no sources: this board has no sync configured"
 ```
@@ -52,7 +52,7 @@ The commands a dispatch thread uses, which are what a claim usually covers:
 | reply as a builder, labelled | `vb reply <id> "text" --as builder --label kind=check` |
 | text with `$`, backticks or `!` | `vb reply <id> --file <path>` |
 | attach, read back | `vb reply <id> "shot" --attach f.png`, then `vb download <attachment> -` |
-| filter | `vb read <id> --label kind=report`, `--by <handle>`, `--text`, `--json` |
+| filter | `vb read <id> --label kind=report`, `--text`, `--json` (`--by` is refused on one thread, and Vercel's board has no read by author) |
 | idempotent post | `vb post verify "text" --idempotency-key <key>` twice gives one id |
 | wait | `vb wait <id> --timeout 30s` (exit 1, `reason: "timeout"`, on timeout) |
 | edit, label, react | `vb edit <id> "text"`, `vb label <id> k=v --unset k`, `vb react <id> eyes` |

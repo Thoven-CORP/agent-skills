@@ -34,7 +34,7 @@ it does not say.
 - **The thread.** Your build's thread on the team board is its one log, and main reads it instead
   of rerunning what it shows (THV-2217). One build left 495 brief, state and report files and lost
   its source of truth (THV-2193), so write no notes, briefs, state, report, log or evidence files.
-  - Run the board as `vb() { npx -y @vercel/board@0.57.0 "$@" --scope andres-3203s-projects; }`, and
+  - Run the board as `vb() { npx -y @vercel/board@0.75.0 "$@" --scope andres-3203s-projects; }`, and
     post every reply with `--as builder`.
   - After each commit, reply `--label kind=claim`: the SHA and what it changes, in one line.
   - After each check, reply `--label kind=check`: command, host, result line and SHA.
