@@ -26,13 +26,15 @@ reads the Skills row for any skill in the Workflow's Steps or Moments left unloa
 The one review is the PR review of the PR that carries the work. A hotfix, follow-up or CI-fix PR
 with no dispatch gets it from main, once, on its final diff. Once it passes, main arms auto-merge
 (`~/thoven/agent-skills/enforcement/rules/branches-and-prs.md`) and says in one line on the
-work-session page what merged. `/deslop` and `/no-comments` run only when Andres asks.
+work-session page what merged. `/simplify`, `/deslop` and `/no-comments` run on demand when Andres
+asks or when the ticket's Workflow names them.
 
 ## Handling findings
 
 Read the builder's concerns and Noticed lines, the review's findings, red CI and Andres's notes as
 one set. Diagnose each before fixing it: a bad seed, a stale import, or code already due for
-deletion is not a product bug.
+deletion is not a product bug. When Andres asks to review a PR in chat, walk him through it with
+`/pr-brief`.
 
 1. **Group by root cause.** Findings with one cause are one item, with every location.
 2. **Sort each item by its kind** (`review-change`, "Kind"):
@@ -40,7 +42,7 @@ deletion is not a product bug.
    | Kind | What happens |
    |---|---|
    | User bug, broken ruling | Fixed in the fix round with a check at the class level: the earliest rung of the law's "A rule carries its check" that catches every instance, never a guard for one test |
-   | Edge case, taste | One line each to Andres, with your default; nothing is built until he answers |
+   | Edge case, taste | Walk Andres through each call via `/decisions` (one per message, with pick + hinge); nothing is built until he answers |
    | Minor | One line in the PR's report; no fix round |
 
 3. **The fix round.** Main makes each easy fix on the spot. What is left goes to one fresh

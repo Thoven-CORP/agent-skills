@@ -14,7 +14,7 @@
         "swarm": "Multi-stage parallel fan-out (scout, cheap breadth, lossless strong synthesis, spikes), codebase audits, races, gauntlets, exploration, checks split across workers or remote checkouts, \"verify both repos\".",
         "catch-up": "\"Catch me up\", \"where are we\", \"what's left\", \"open threads\", multi-worker or multi-PR plain-English status without ledger soup.",
         "decisions": "Walking Andres through open product, architecture, or PR decisions strictly one per message in plain Markdown (voice, phone, or Linear).",
-        "workspace": "A mid-session ruling, the end of a grill, Project docs, status or updates, where work stands, capturing or closing work.",
+        "workspace": "A mid-session ruling, the end of a grill, Project docs, status writes or updates, capturing or closing work.",
         "linear-project": "A new Project, or a change to a Project's brief, approach or sources of truth.",
         "in-your-own-words": "A vague request, and the first step of a dispatch.",
         "writing-for-agents": "Creating or editing a skill, an `AGENTS.md` or a `CLAUDE.md`.",

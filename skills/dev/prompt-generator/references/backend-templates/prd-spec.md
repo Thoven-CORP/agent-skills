@@ -1,6 +1,7 @@
 # PRD/Spec Prompt Template
 
 Use for: "PRD", "spec", "requirements", "API contract"
+Pair with: `/api-design` (ground the API Contract in real call sites and 6 lenses), `/decisions` (walk open product or contract calls one per message).
 
 ## Template Structure
 

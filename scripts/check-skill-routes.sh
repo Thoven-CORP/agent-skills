@@ -51,7 +51,7 @@ ROOTS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.agents/skills-on-de
 
 # Built into the CLI, so they have no directory anywhere. The filesystem cannot
 # report these and a router may legitimately name them.
-BUILTINS="simplify run init loop schedule update-config keybindings-help claude-api
+BUILTINS="run init loop schedule update-config keybindings-help claude-api
 workflow-authoring claude-in-chrome fewer-permission-prompts dataviz"
 
 # Thoven's Next.js route roots. A skill file names these in prose ("`/teacher`

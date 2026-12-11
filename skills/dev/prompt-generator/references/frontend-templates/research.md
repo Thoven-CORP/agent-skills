@@ -11,10 +11,6 @@ frameworks: [react-reasoning-acting, structured-output]
 # Research Prompt Template
 
 ## Quality Checklist
-- [ ] Clear goal statement
-- [ ] Scope boundaries (in/out)
-- [ ] Success criteria
-- [ ] Output format specified
 - [ ] Source qualification criteria (what counts as reliable)
 - [ ] Citation/evidence requirements
 - [ ] Depth boundaries (when to stop digging)
@@ -31,7 +27,7 @@ frameworks: [react-reasoning-acting, structured-output]
 7. **Citation Requirements** — How to reference sources
 
 ## Framework
-**ReAct (Reasoning + Acting).** Research prompts should structure iterative search-reason-search loops. Find information, analyze it, identify gaps, search for more.
+**ReAct + `/swarm`.** Fan out parallel read-only scouts via `/swarm` (primary sources, prior art, codebase mechanism) into one lossless strong synthesis pass. When investigating an apparent tool, API or library limit, use `/first-principles` to trace the mechanism and end with a spike and measurable gate. Walk any open call one per message with `/decisions`.
 
 ## Example
 

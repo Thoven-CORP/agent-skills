@@ -57,6 +57,12 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # (skill, old, new) — `old` is upstream's text, `new` is what we want locally.
 PATCHES = [
+    # THV-2558: poteto-mode autopilot-full hands off status to catch-up so ketchup stays explicit /ketchup-only.
+    (
+        "poteto-mode",
+        "**ketchup** skill",
+        "**catch-up** skill",
+    ),
     # THV-2338: figure-it-out merged into orchestrate's design-a-workflow.
     (
         "poteto-mode",
@@ -224,7 +230,12 @@ PATCHES = [
     (
         "deslop",
         "description: Remove AI-generated code slop and clean up code style",
-        "description: Remove AI-generated slop from the current branch's diff vs main — stray/over-explanatory comments, defensive try/catch on trusted paths, `any` casts that only silence types, needless deep nesting. Surgical and behavior-preserving. Use right after generating code, before review; pair with `thermo-nuclear-code-quality-review` for a structural pass.",
+        "description: Remove AI-generated slop from the current branch's diff vs main — stray/over-explanatory comments, defensive try/catch on trusted paths, `any` casts that only silence types, needless deep nesting. Surgical and behavior-preserving. Use right after generating code, before review; pair with `/simplify` for active deletion or `thermo-nuclear-code-quality-review` for read-only structural audit.",
+    ),
+    (
+        "deslop",
+        "pair with `thermo-nuclear-code-quality-review` for a structural pass.",
+        "pair with `/simplify` for active deletion or `thermo-nuclear-code-quality-review` for read-only structural audit.",
     ),
     (
         "show-me",

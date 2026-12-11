@@ -1,6 +1,7 @@
 # Audit Prompt Template
 
 Use for: "audit", "review", "N+1", "security", "performance"
+Pair with: `/swarm` (4-stage parallel fan-out across disjoint lenses + lossless strong synthesis), `/api-design` (SHA-pinned boundary audit, disproof-first, max ~6 findings/worker), `/simplify` (active deletion pass instead of read-only audit).
 
 ## Template Structure
 
@@ -8,9 +9,11 @@ Use for: "audit", "review", "N+1", "security", "performance"
 Audit Goal: [What to audit and why — one sentence]
 
 Scope:
+- Pinned SHA: [commit SHA so every finding cites file:line at one commit]
 - Files/directories: [specific paths to audit]
 - Models/tables: [specific models if DB audit]
 - Endpoints: [specific routes if API audit]
+- Disproof bar: [check guards, tests and callers to disprove each candidate before reporting]
 
 Audit Type: [N+1 | Security | Performance | Code Quality | Mixed]
 
@@ -32,12 +35,10 @@ Output Format:
 
 Exclusions:
 - [Files/patterns to skip]
-- [Known issues already tracked in TECH_DEBT.md]
 
 Context Files to Reference:
 - .claude/docs/COMMON_ERRORS.md (known pitfalls)
 - db/structure.sql (schema constraints)
-- TECH_DEBT.md (already-tracked issues)
 ```
 
 ## Example: N+1 Query Audit on Parent Dashboard Endpoints

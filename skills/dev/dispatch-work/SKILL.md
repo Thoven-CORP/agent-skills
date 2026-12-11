@@ -75,7 +75,7 @@ reply: answer it in the thread, then tell the builder the answer's id.
 | `DONE`, each exit criterion measured | Step 5 |
 | `DONE` with a criterion unmeasured | Send it back: "Measure every exit criterion." |
 | `DONE_WITH_CONCERNS` | As `DONE`; the concerns join the review's findings |
-| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres in plain words, and his answer goes into the spec |
+| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions` (one call per message, plain English, pick + hinge), and his answer goes into the spec |
 | `BLOCKED` | Context gap: answer it. Too hard: a fresh builder one model tier up. Too big: split the ticket |
 
 A correction is an edit to the ticket line in Linear, then one message to a running builder:

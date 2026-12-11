@@ -11,13 +11,10 @@ frameworks: [tree-of-thoughts, multi-option-evaluation]
 # Architecture Prompt Template
 
 ## Quality Checklist
-- [ ] Clear goal statement
-- [ ] Scope boundaries (in/out)
-- [ ] Success criteria
-- [ ] Output format specified
+- [ ] Real call sites with real data (What / Who / When / How)
+- [ ] Single owner per piece of state
 - [ ] Constraints (scale, performance, compatibility)
-- [ ] Tradeoff dimensions to evaluate
-- [ ] Decision criteria (what makes one approach better)
+- [ ] Tradeoff dimensions and decision criteria
 - [ ] Integration points with existing systems
 - [ ] Migration/rollback considerations
 - [ ] Non-goals (what NOT to over-engineer)
@@ -34,7 +31,7 @@ frameworks: [tree-of-thoughts, multi-option-evaluation]
 9. **Expected Output** — Architecture decision doc, diagrams, migration plan
 
 ## Framework
-**Tree of Thoughts / multi-option evaluation.** Architecture prompts should explore multiple approaches, evaluate tradeoffs, and justify the chosen path. Avoid anchoring on a single solution.
+**Tree of Thoughts + `/api-design`.** Start from real call sites and check the six lenses before scaffolding types or state. Challenge apparent library or platform ceilings with `/first-principles` instead of designing workarounds; walk open tradeoffs one per message with `/decisions`. Full routing: `../../orchestrate/references/skill-index.md`.
 
 ## Example
 

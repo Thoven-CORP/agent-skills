@@ -18,8 +18,9 @@ Show Andres the framing and its tradeoffs. Reversible work proceeds (principle-n
 
 - Cut the work into atomic units that each land on their own. Riskiest unknown first; scaffold and verification before features (principle-foundational-thinking).
 - Build the check before the work, with a baseline taken from the pre-change state, so each check reads old value against new.
+- An unproven tool, API, vendor or platform limit goes to `/first-principles` before designing a workaround: trace where the limit lives, spike the riskiest assumption, and gate on a measurement.
 - A one-way-door design decision goes to `/architect`, which runs `/arena`. Mechanical work whose shape is already concrete skips it, and a settled design gets no second arena (principle-laziness-protocol).
-- Fan out only across seams, each worker on its own worktree or branch (principle-separate-before-serializing-shared-state), through `/swarm` or `/dispatch-work`.
+- Fan out only across seams, each writing worker on its own worktree or branch (principle-separate-before-serializing-shared-state): use `/swarm` (optional pre-scout, parallel cheap breadth, one lossless strong synthesis pass, optional spikes) for audits, exploration or multi-track checks, and `/dispatch-work` for ticketed builds.
 - Name, per unit, the routed skills it loads from the index.
 
 Done when the phase list is written down. That list is what Andres reviews.
@@ -40,4 +41,4 @@ The trail is the build's board thread ([standing rules](../../dispatch-work/refe
 
 Check the whole against the step 1 predicate on the real product, beyond the harness. Encode any correction that recurred as a gate, a lint, a check or a script (principle-encode-lessons-in-structure).
 
-Reply with the workflow you designed, the rigor level and why, the thread, what is verified against the predicate, and what is still open.
+Hand back with `/catch-up` for the plain-English overview (rigor level, what is verified against the predicate and the thread link), `/pr-brief` before any PR merge or review ask, and `/decisions` to walk open calls one per message.

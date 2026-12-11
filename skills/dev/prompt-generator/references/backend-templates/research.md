@@ -1,6 +1,7 @@
 # Research Prompt Template
 
 Use for: "research", "investigate", "compare", "evaluate"
+Pair with: `/first-principles` (apparent tool/gem/platform ceiling — trace to primary source + spike + measurable gate), `/swarm` (parallel scouts across primary source, prior art and codebase + lossless strong pass), `/decisions` (when research ends in an open call).
 
 ## Template Structure
 
@@ -30,7 +31,6 @@ Output Format:
 
 Sources to Check:
 - This codebase: [specific dirs/files]
-- Memory files: /home/runner/.claude/projects/-home-runner-workspace/memory/
 - Docs: .claude/docs/, docs/
 - External: [gem docs, Rails guides, etc.]
 ```
