@@ -23,7 +23,7 @@ A block holds when each clause of its When line holds: the question it names tak
 When two or more blocks hold, merge their steps into one list. Done when the gate passes on it.
 
 - Each skill leads one step. A skill two blocks share, or a modifier repeats, keeps one step.
-- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate, /find-animation-opportunities), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
+- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate, /find-animation-opportunities), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
 - The plain build steps become one step.
 - Steps from a block that runs in main go under Main steps, after the Checks. The brief leaves Main steps out, so the builder never loads them; main runs them after the builder's REPORT.
 
@@ -76,7 +76,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **When:** kind fix.
 - **Runs:** builder.
 
-1. /debug: why the fix lands at the cause, done when the module and the cause are named in the report. Use /diagnosing-bugs instead when no loop goes red on the bug yet.
+1. /debug: why the fix lands at the cause, done when the module and the cause are named in the report. Use /diagnosing-bugs instead when no loop goes red on the bug yet; escalate to /first-principles if blocked by an apparent tool, API or library limit instead of adding a workaround.
 2. /write-tests: why the bug stays fixed, done when a test fails without the fix and passes with it.
 3. /check-build: why the touched files are checked, done when lint, type-check and that test pass at the head SHA.
 
@@ -94,10 +94,11 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **When:** kind refactor · size wide.
 - **Runs:** builder.
 
-1. /codebase-design: why the seams are chosen before code moves, done when the target modules and seams are named.
-2. /architect: why the new shape is sketched before the move, done when the types and signatures are written down.
+1. /api-design: why the six lenses check real call sites and module boundaries before code moves, done when the target call-site shapes and encapsulation seams are written down.
+2. /architect: why the new shape is sketched before the move, done when each piece of state has one owner and the types and signatures are written down.
 3. Refactor to that shape, done when the old seams have no callers left.
-4. /thermo-nuclear-code-quality-review: why the result is held to a strict maintainability bar, done when every finding is fixed or answered.
+4. /simplify: why dead layers, duplicate state and pass-through indirection are deleted before review, done when removed paths stay green under the build checks.
+5. /thermo-nuclear-code-quality-review: why the result is held to a strict maintainability bar, done when every finding is fixed or answered.
 
 ### risky-change
 

@@ -41,8 +41,16 @@
     "revision": "APPROVED_PUBLISHED_SHA_REQUIRED",
     "skills": [
       {
+        "name": "api-design",
+        "skillPath": "skills/dev/api-design/SKILL.md"
+      },
+      {
         "name": "apply-anthropic-skill-best-practices",
         "skillPath": "skills/dev/apply-anthropic-skill-best-practices/SKILL.md"
+      },
+      {
+        "name": "catch-up",
+        "skillPath": "skills/dev/catch-up/SKILL.md"
       },
       {
         "name": "check-build",
@@ -63,6 +71,10 @@
       {
         "name": "debug",
         "skillPath": "skills/dev/debug/SKILL.md"
+      },
+      {
+        "name": "decisions",
+        "skillPath": "skills/dev/decisions/SKILL.md"
       },
       {
         "name": "delete-user-account",
@@ -93,6 +105,10 @@
         "skillPath": "skills/dev/esa-receipt/SKILL.md"
       },
       {
+        "name": "first-principles",
+        "skillPath": "skills/dev/first-principles/SKILL.md"
+      },
+      {
         "name": "geo-audit",
         "skillPath": "skills/dev/geo-audit/SKILL.md"
       },
@@ -119,6 +135,10 @@
       {
         "name": "orchestrate",
         "skillPath": "skills/dev/orchestrate/SKILL.md"
+      },
+      {
+        "name": "pr-brief",
+        "skillPath": "skills/dev/pr-brief/SKILL.md"
       },
       {
         "name": "pr-seo-pr-inbox",
@@ -175,6 +195,10 @@
       {
         "name": "session-memory",
         "skillPath": "skills/dev/session-memory/SKILL.md"
+      },
+      {
+        "name": "simplify",
+        "skillPath": "skills/dev/simplify/SKILL.md"
       },
       {
         "name": "start-staging",
@@ -243,12 +267,6 @@
     {
       "source": "Jeffallan/claude-skills",
       "skills": [
-        {
-          "name": "api-designer",
-          "skillPath": "skills/api-designer/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "a6acfe7813cdbf078353690e6ab488c8433459ee"
-        },
         {
           "name": "architecture-designer",
           "skillPath": "skills/architecture-designer/SKILL.md",

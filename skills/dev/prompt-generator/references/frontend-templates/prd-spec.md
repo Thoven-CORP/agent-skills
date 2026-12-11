@@ -11,10 +11,6 @@ frameworks: [structured-sections, jtbd-framing]
 # PRD/Spec Prompt Template
 
 ## Quality Checklist
-- [ ] Clear goal statement
-- [ ] Scope boundaries (in/out)
-- [ ] Success criteria (quantifiable)
-- [ ] Output format specified
 - [ ] User stories or jobs-to-be-done
 - [ ] Success metrics (quantifiable)
 - [ ] Scope boundaries and non-goals
@@ -33,7 +29,7 @@ frameworks: [structured-sections, jtbd-framing]
 8. **Open Questions** — Decisions still needed
 
 ## Framework
-**Structured sections + JTBD framing.** Product specs need user-centric structure. Frame everything from the user's perspective, with measurable success criteria.
+**Structured sections + JTBD framing.** Product specs need user-centric structure with measurable success criteria. Ground API or module contracts in real call sites with `/api-design`, and walk open product calls one per message with `/decisions`.
 
 ## Example
 

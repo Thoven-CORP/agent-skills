@@ -1,6 +1,7 @@
 # Implementation Prompt Template
 
 Use for: "build", "implement", "add endpoint", "fix", "refactor"
+Pair with: `/api-design` (settle call sites and boundaries before editing wide/new contracts), `/first-principles` (escalate when blocked by an apparent gem/API/platform limit), `/simplify` (delete dead layers/state after refactors and verify green), `/pr-brief` (one-screen PR hand-back in main).
 
 ## Template Structure
 

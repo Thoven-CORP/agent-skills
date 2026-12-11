@@ -15,8 +15,10 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | `/orchestrate` | Name the skill or workflow a request needs | An ambiguous request, "which skill", or work no skill fits: a large migration, an ambitious multi-part change, work Andres reviews after stepping away ("figure it out"). | A request that names its skill, or a skill already running. |  |
 | `/prompt-generator` | Write a ticket's why, done and Check lines, or improve a prompt | Writing each Workflow step's why and done lines and the Checks at ticket cut; improving a pasted prompt. | Handing the ticket to a builder (`/dispatch-work`). |  |
 | `/poteto-mode` | Run a large build through pstack playbooks and principles | A unit of large work that still spans more than one surface; it joins a Workflow only through the Size large modifier in [workflow-blocks.md](workflow-blocks.md). | Andres's main-session style (`/andres-mode`). |  |
-| `/swarm` | Fan out parallel workers and return one report | Parallel coverage, races, gauntlets, exploration, checks split across workers or remote checkouts, "verify both repos". | Competing attempts at one artifact (`/arena`). |  |
-| `/workspace` | Keep a Linear Project's records current | A mid-session ruling, the end of a grill, Project docs, status or updates, where work stands, capturing or closing work. | Setting up a new Project (`/linear-project`). |  |
+| `/swarm` | Run a 4-stage parallel swarm (scout, cheap breadth, lossless strong pass, spikes) | Parallel coverage, codebase audits, races, gauntlets, exploration, checks split across workers or remote checkouts, "verify both repos". | Competing attempts at one artifact (`/arena`). |  |
+| `/catch-up` | Orient Andres in 3 seconds in plain English | "Catch me up", "where are we", "what's left", "open threads", multi-worker or multi-PR status without ledger soup. | Writing Linear records (`/workspace`); in-chat screenshot delta (`ketchup`); making calls (`/decisions`). |  |
+| `/decisions` | Walk Andres through open decisions strictly one per message | Open product, architecture, or PR calls in plain Markdown (voice, phone, or Linear), with pick at top, concrete visual, hinge, and reversibility. | Multi-branch pre-build spec grills at the desk (`/grill-with-docs`); status overview (`/catch-up`). |  |
+| `/workspace` | Keep a Linear Project's records current | A mid-session ruling, the end of a grill, Project docs, Project status updates, capturing or closing work. | Plain-English status catch-ups (`/catch-up`); walking open decisions (`/decisions`); setting up a new Project (`/linear-project`). |  |
 | `/linear-project` | Set up or reshape a Linear Project | A new Project, or a change to a Project's brief, approach or sources of truth. | Day-to-day status and records (`/workspace`). |  |
 | `/in-your-own-words` | Restate the goal before acting | A vague request, and the first step of a dispatch. | A request whose goal and done are already stated. | First step of a dispatch or a vague request. |
 | `/writing-for-agents` | Write documents agents read | Creating or editing a skill, an `AGENTS.md` or a `CLAUDE.md`. | Docs for people (`/technical-writing`). | Before any skill edit. |
@@ -30,7 +32,7 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | `/edtech-learning-science` | Check a feature against learning science | Practice tools, student-side features, gamification, pedagogical soundness. | Product priority calls (`/product-fundamentals`). |  |
 | `/journey-map` | Write the persona journeys for a QA walk | Picking the personas a change reaches, each one's journeys, and the seed each needs. | The walk itself (`/qa-product`). | Before a `/qa-product` walk. |
 | `/product-map` | Show a feature as its users see it | Reading or refreshing the Paper map of every audience's real screens and journeys. | Persona journeys for one change (`/journey-map`). |  |
-| `/grill-with-docs` | Grill a plan or design against the repo | An issue with a Writes to: line, "grill", or a feature with three or more concerns before build. | Product altitude (`/product-fundamentals`); type shapes (`/architect`). | Before build, when the issue has a Writes to: line. |
+| `/grill-with-docs` | Grill a plan or design against the repo | An issue with a Writes to: line, "grill", or a feature with three or more concerns before build. | Walking open calls one per message (`/decisions`); product altitude (`/product-fundamentals`); type shapes (`/architect`). | Before build, when the issue has a Writes to: line. |
 | `/design-research` | Build a reference board from outside products | How other apps do a screen, flow, layout or asset; a partner's visual style; Mobbin and site screenshots from any industry. | How one site or effect was built (`/explain-interface`). |  |
 | `/research` | Cited multi-source web research | Comparisons, market analysis, current events, any question that needs sources. | UI references (`/design-research`); questions about our own code (`/how`, `/why`). |  |
 
@@ -38,8 +40,10 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
-| `/architect` | Sketch types, signatures and modules before code | Work that crosses a function boundary or more than one surface, where code first would lock in the wrong shape. | Domain terms (`/domain-modeling`); one module's depth and seams (`/codebase-design`). |  |
-| `/codebase-design` | Design deep modules and their seams | A module's interface, where a seam goes, making code testable or easy for an agent to navigate. | A whole feature's types and modules (`/architect`). |  |
+| `/first-principles` | Break through an apparent tool, API, or library limit from evidence | "Can't do X", vendor/library ceilings, repeated workarounds, checking whether to go under or rebuild a blocking layer with a spike and gate. | Hard runtime bugs (`/diagnosing-bugs`); multi-adversary doc review (`/interrogate`). |  |
+| `/api-design` | Design or audit an API, boundary, or codebase structure with six lenses | Designing a new API or module from real call sites (What/Who/When/How), or SHA-pinned codebase audits via `/swarm` with disproof and convergence. | Picking between two whole-feature Architecture shapes (`/architect`); deep-module glossary (`/codebase-design`). | Before the first edit, when a wide ticket introduces or changes an API or module contract. |
+| `/architect` | Sketch types, signatures and modules before code | Work that crosses a function boundary or more than one surface, where code first would lock in the wrong shape. | Six-lens API ergonomics or boundary audits (`/api-design`); domain terms (`/domain-modeling`); single-module depth (`/codebase-design`). |  |
+| `/codebase-design` | Design deep modules and their seams | A module's interface, where a seam goes, making code testable or easy for an agent to navigate. | Six-lens API ergonomics or codebase boundary audits (`/api-design`); a whole feature's types and modules (`/architect`). |  |
 | `/domain-modeling` | Sharpen the domain's terms | Naming or challenging terms against `CONTEXT-MAP.md` and the glossary; recording an ADR. | Code structure (`/codebase-design`). |  |
 | `/state-brief` | Design a stateful flow as a state machine | A flow with three or more states a person can tell apart, one a job, webhook, timer or another person can move, or a status column change. | Auditing built state code (`/state-audit`); one component's visual states (`/state-machine`). | Before the first edit, when the ticket adds or changes a flow that passes state-brief's gate and the Project's Architecture document holds no machine for it. The transition table and invariants ride in the REPORT. |
 | `/arena` | Race several candidates and graft the best | One non-trivial artifact with real competing paths, best when the result is measurable on several levers. | Splitting independent work (`/swarm`). |  |
@@ -101,8 +105,8 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | `/qa-design` | Read a built screen by eye | A built or changed surface, judged against `DESIGN.md` one lens at a time. | Walking user journeys (`/qa-product`). |  |
 | `/qa-product` | Walk a change as real users | Before a parent issue lands, reproducing a production report, smoking production after a promote. | A design read (`/qa-design`). | Before a parent issue lands. It calls `/start-staging` before a publish. |
 | `/state-audit` | Audit built state logic for robustness | Flag soup, transitions hidden in effects or conditionals, missing recovery, timeouts or back-pressure; a flow that keeps breaking in new ways. | Designing the flow (`/state-brief`). | Before DONE, when the ticket ran `/state-brief` or its diff adds or changes a status write, a reducer, or two or more flags for one flow. Its rating and every Low finding ride in the REPORT. |
-| `/debug` | Diagnose a Thoven bug and fix it at its cause | Something in Thoven is broken, throwing, failing or slow. | A hard bug or regression outside Thoven's known patterns (`/diagnosing-bugs`). |  |
-| `/diagnosing-bugs` | Diagnose a hard bug through a tight loop | A hard bug or performance regression anywhere, with no loop that goes red on it yet. | A Thoven runtime bug (`/debug`). |  |
+| `/debug` | Diagnose a Thoven bug and fix it at its cause | Something in Thoven is broken, throwing, failing or slow. | A hard bug or regression outside Thoven's known patterns (`/diagnosing-bugs`); breaking through an apparent tool, API or library limit (`/first-principles`). |  |
+| `/diagnosing-bugs` | Diagnose a hard bug through a tight loop | A hard bug or performance regression anywhere, with no loop that goes red on it yet. | A Thoven runtime bug (`/debug`); breaking through an apparent tool, API or library limit (`/first-principles`). |  |
 | `/why` | Explain why code is the way it is | Design rationale, regressions, postmortems, thresholds, from commits and PRs. | Runtime behaviour (`/how`). |  |
 | `/how` | Explain how a subsystem works | A walkthrough before a change, runtime flow, where something should live. | Motivation (`/why`). |  |
 
@@ -110,12 +114,13 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
-| `/review-change` | Review the final diff once before merge | The one review of a dispatched ticket's final diff, or any PR before auto-merge is armed. | Deep bug or structure audits (`/thermos`). | Once, on the final diff, before merge. |
+| `/review-change` | Review the final diff once before merge | The one review of a dispatched ticket's final diff, or any PR before auto-merge is armed. | Briefing Andres on a PR in chat (`/pr-brief`); active simplification (`/simplify`); deep bug or structure audits (`/thermos`). | Once, on the final diff, before merge. |
 | `/thermo-nuclear-review` | Audit a diff for bugs, breaking changes and security | A risky diff: auth, money, data, migrations. | Structure and maintainability (`/thermo-nuclear-code-quality-review`). |  |
-| `/thermo-nuclear-code-quality-review` | Audit a diff's maintainability strictly | A diff that grows files, adds layers or spreads conditions; big refactors. | Bugs and security (`/thermo-nuclear-review`). |  |
-| `/thermos` | Run both thermo audits in parallel | A diff that is big and risky. | A routine diff (`/review-change`). |  |
+| `/thermo-nuclear-code-quality-review` | Audit a diff's maintainability strictly | A diff that grows files, adds layers or spreads conditions; big refactors. | Actively deleting dead layers and state (`/simplify`); SHA-pinned codebase boundary audits (`/api-design`); bugs and security (`/thermo-nuclear-review`). |  |
+| `/thermos` | Run both thermo audits in parallel | A diff that is big and risky. | A routine diff (`/review-change`); active code deletion (`/simplify`); SHA-pinned codebase boundary audits (`/api-design`). |  |
 | `/interface-review` | Review a change for interface regressions | A new screen or a visual diff, across layout, type, colour, accessibility, writing, UI and motion. | A diff that only changes motion (`/review-animations`). |  |
-| `/deslop` | Strip AI slop from a diff | Right after generating code, before review: stray comments, defensive try/catch on trusted paths, `any` casts, deep nesting. | Comments alone (`/no-comments`); prose (`/unslop`). |  |
+| `/simplify` | Actively delete unnecessary concepts, state, indirection and work | Simplifying a PR, subsystem, or codebase (including a 40–50% deletion lens via `/swarm`) while preserving real features and contracts. | Surface AI slop cleanup (`/deslop`); read-only structural critique (`/thermo-nuclear-code-quality-review`); merge-gate review (`/review-change`). |  |
+| `/deslop` | Strip AI slop from a diff | Right after generating code, before review: stray comments, defensive try/catch on trusted paths, `any` casts, deep nesting. | Deleting unnecessary concepts, state or indirection (`/simplify`); comments alone (`/no-comments`); prose (`/unslop`). |  |
 | `/no-comments` | Remove comments that restate the code | A comment pass over a diff or files; a claimed constraint becomes a lint, type or test. | Wider slop (`/deslop`). |  |
 
 ## Ship: deploy and the PR
@@ -124,7 +129,8 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | -- | -- | -- | -- | -- |
 | `/publish` | Deploy, promote or roll back | Publish, deploy, release, hotfix, a commit on staging, a rollback, which SHA runs where. | A timed staging session for QA (`/start-staging`). |  |
 | `/start-staging` | Run a timed staging session | Staging with chosen frontend and backend commits; checking, extending or stopping it. | Publishing (`/publish`). | Before a publish, when `/qa-product` needs staging. |
-| `/babysit-pr` | Watch a PR through review and CI to merge | Monitoring, watching or babysitting a PR. | One red check to fix now (`/fix-ci`). |  |
+| `/pr-brief` | Brief Andres on one PR or branch on one screen | Walking Andres through a PR in chat (stray-commit check, app-vs-tests size bar, change map, confidence, risk) before a review or merge call. | Writing the GitHub PR body (`mattpocock-skills:pr`); automated merge-gate review (`/review-change`); watching CI (`/babysit-pr`). |  |
+| `/babysit-pr` | Watch a PR through review and CI to merge | Monitoring, watching or babysitting a PR. | One red check to fix now (`/fix-ci`); briefing Andres on a PR (`/pr-brief`). |  |
 | `/fix-ci` | Get failing PR checks green | CI or the merge queue fails on a PR. | Watching a PR end to end (`/babysit-pr`). |  |
 | `/verify-board` | Prove board behaviour on a clean machine | A board CLI change, end to end, against the Vercel board in a sandbox. | Posting to a build thread. |  |
 
@@ -138,4 +144,4 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 ## Chains
 
-The chains live in [workflow-blocks.md](workflow-blocks.md), as workflow blocks. One chain runs before a ticket exists, so no block holds it: `/grill-with-docs` → `/architect` → `/to-tickets` → `/dispatch-work`.
+The chains live in [workflow-blocks.md](workflow-blocks.md), as workflow blocks. Three main-session chains run outside ticket blocks: `/grill-with-docs` → `/architect` → `/to-tickets` → `/dispatch-work`; `/first-principles` → `/api-design` → `/decisions`; and `/catch-up` → `/decisions` (with `/pr-brief` before PR calls).

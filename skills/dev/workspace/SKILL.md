@@ -4,7 +4,7 @@ description: >-
   Linear lifecycle for a Thoven Project. Use when Andres rules mid-session
   ("make it the accordion", "library indigo", "max 5"), when a grill or spec
   session ends, when he asks to update the docs, the Project description, the
-  Project status, or a Project Update, or when he asks where work stands, what
+  Project status, or a Project Update, or when he asks what
   is next, to capture or close work, to log a session, or when your own turn ends with a still-open or left-alone list. Read the Project snapshot before proposing a lifecycle write.
 ---
 

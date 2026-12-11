@@ -54,6 +54,9 @@ it does not say.
 - Browser driving and screenshots go to a Sonnet subagent with a narrow brief that returns paths
   and a verdict; you judge the shots. Send Escape in-page (dispatchEvent of a keydown), never with
   `agent-browser press Escape`, which pins the renderer.
+- When blocked by an apparent tool, API or library limit, escalate with `/first-principles` (or
+  `kind=question`) instead of shipping a workaround; verify every number or claim a fast subagent
+  returns before reporting it.
 - Decide what you can and write the ruling into your report. Stop only for an irreversible or
   destructive step, prod or a secret value, a product call, or a ticket so wrong every path is a
   guess.

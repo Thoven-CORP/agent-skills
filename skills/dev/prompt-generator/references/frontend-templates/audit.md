@@ -11,14 +11,11 @@ frameworks: [checklist-driven, few-shot-examples]
 # Audit Prompt Template
 
 ## Quality Checklist
-- [ ] Clear goal statement
-- [ ] Scope boundaries (in/out)
-- [ ] Success criteria
-- [ ] Output format specified
-- [ ] Evaluation criteria and severity levels
-- [ ] Scope of audit (which files/systems)
-- [ ] Output format (findings table, prioritized list)
+- [ ] Pinned commit SHA and disproof check before reporting
+- [ ] Scope of audit (which files/systems) and exclusions
 - [ ] Baseline/standard being audited against
+- [ ] Evaluation criteria and severity levels
+- [ ] Output format (findings table, prioritized list)
 - [ ] Actionable recommendation requirement
 
 ## Recommended Sections
@@ -30,7 +27,7 @@ frameworks: [checklist-driven, few-shot-examples]
 6. **Exclusions** — What's explicitly out of scope
 
 ## Framework
-**Checklist-driven + few-shot examples.** Audit prompts should provide clear evaluation criteria and severity definitions. Include 1-2 example findings to calibrate severity expectations.
+**Checklist-driven + `/swarm`.** On multi-file or codebase audits, pin a commit SHA and fan out disjoint read-only lenses via `/swarm` into one lossless strong synthesis pass (use `/api-design` for boundary audits with disproof-first and max ~6 findings per worker). When the goal is actively deleting dead concepts, state or indirection rather than read-only critique, run `/simplify`.
 
 ## Example
 

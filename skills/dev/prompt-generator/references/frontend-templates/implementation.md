@@ -36,7 +36,7 @@ frameworks: [structured-step-by-step, constraints]
 10. **Owner Modules** — the module that does the job today, to extend, or what replaces it and where its callers go
 
 ## Framework
-**Structured step-by-step + constraints.** Implementation prompts benefit from explicit ordering and boundary conditions. Break the work into sequential steps with clear dependencies.
+**Structured step-by-step + constraints.** On wide changes that touch a contract, settle real call sites with `/api-design` before editing. If blocked by an apparent library, browser or API limit, escalate to `/first-principles` instead of adding a workaround. After refactors, run `/simplify` to delete dead layers and duplicate state while keeping checks green. Hand back PRs in main with `/pr-brief`.
 
 ## Example
 
@@ -64,7 +64,7 @@ Implement booking cancellation flow allowing teachers to cancel upcoming session
 ### Edge Cases
 - Session less than 24 hours away: show warning but allow
 - Session already started: disable cancel button
-- Network failure during cancel: show retry option
+- Network failure during cancel: show Try again option
 - Concurrent cancel (another user cancels same session): handle 404 gracefully
 
 ### Exit Criteria

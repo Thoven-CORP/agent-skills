@@ -17,4 +17,4 @@ The type templates in `references/frontend-templates/` and `references/backend-t
 
 ## Improving a pasted prompt
 
-A pasted prompt is not a ticket. Check it against the universal items (goal, scope, success criteria that a command returns, context enough to avoid a guess, the skills it names), list the gaps, and redraft once the user picks. Keep the original voice and add only what is missing. The framework catalogs are `references/frontend/prompting-frameworks.md` and `references/backend/prompting-frameworks.md`.
+A pasted prompt is not a ticket. Check it against the universal items (goal, scope, success criteria that a command returns, context enough to avoid a guess, and any routed skills from [orchestrate's skill index](../orchestrate/references/skill-index.md)), list the gaps (use `/decisions` when multiple open calls need a pick), and redraft once the user picks. Keep the original voice and add only what is missing. The framework catalogs are `references/frontend/prompting-frameworks.md` and `references/backend/prompting-frameworks.md`.

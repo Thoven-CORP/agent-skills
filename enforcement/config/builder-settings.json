@@ -32,6 +32,7 @@
   "skillOverrides": {
     "workspace": "name-only", "dispatch-work": "name-only", "publish": "name-only",
     "start-staging": "name-only", "recall": "name-only", "ketchup": "name-only",
+    "catch-up": "name-only", "decisions": "name-only", "pr-brief": "name-only",
     "to-spec": "name-only", "to-tickets": "name-only", "grill-with-docs": "name-only",
     "product-fundamentals": "name-only", "visual-artifacts": "name-only", "andres-mode": "name-only",
     "orchestrate": "name-only", "prompt-generator": "name-only",

@@ -1,6 +1,7 @@
 # Architecture Prompt Template
 
 Use for: "design", "architect", "schema", "system design"
+Pair with: `/api-design` (real call sites + 6 lenses before type scaffolding), `/first-principles` (unproven Rails/gem/DB ceilings), `/decisions` (walk open options one per message). Full routing: `../../orchestrate/references/skill-index.md`.
 
 ## Template Structure
 
@@ -18,6 +19,9 @@ Constraints:
 - Sub-200ms API response time target
 - Dual auth system (Users vs Students — never cross)
 - Must work with existing JSONAPI::Serializer pattern
+
+Real Call Sites (What / Who / When / How):
+- [Real caller 1 with real data and failure/timeout case]
 
 Design Options:
 A) [Approach A — brief description]
