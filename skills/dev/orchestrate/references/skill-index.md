@@ -29,12 +29,10 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
 | `/product-fundamentals` | Hold altitude in a product brainstorm or grill | Brainstorming or grilling a feature, journey or flow; what matters most; where a feature slots in; prioritising ideas and what to build next. | Grilling a written plan against the repo (`/grill-with-docs`). |  |
-| `/edtech-learning-science` | Check a feature against learning science | Practice tools, student-side features, gamification, pedagogical soundness. | Product priority calls (`/product-fundamentals`). |  |
 | `/journey-map` | Write the persona journeys for a QA walk | Picking the personas a change reaches, each one's journeys, and the seed each needs. | The walk itself (`/qa-product`). | Before a `/qa-product` walk. |
 | `/product-map` | Show a feature as its users see it | Reading or refreshing the Paper map of every audience's real screens and journeys. | Persona journeys for one change (`/journey-map`). |  |
 | `/grill-with-docs` | Grill a plan or design against the repo | An issue with a Writes to: line, "grill", or a feature with three or more concerns before build. | Walking open calls one per message (`/decisions`); product altitude (`/product-fundamentals`); type shapes (`/architect`). | Before build, when the issue has a Writes to: line. |
 | `/design-research` | Build a reference board from outside products | How other apps do a screen, flow, layout or asset; a partner's visual style; Mobbin and site screenshots from any industry. | How one site or effect was built (`/explain-interface`). |  |
-| `/research` | Cited multi-source web research | Comparisons, market analysis, current events, any question that needs sources. | UI references (`/design-research`); questions about our own code (`/how`, `/why`). |  |
 
 ## Plan: the shape of the code and the work
 
@@ -70,8 +68,7 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | `/building-components` | Build a composable, accessible component | A component the system lacks, or a change to one: API, variants, composition, tokens, accessibility; whether to split one. | Picking a library (`/pick-ui-library`); a whole screen (`/build-design`). | Building a component the system does not have, or changing one. |
 | `/pick-ui-library` | Pick the library for a frontend need | Primitives (base-ui), toasts, drawers, command menus, OTP, charts, virtualization, drag and drop, state, styling. | Building the component (`/building-components`). |  |
 | `/state-machine` | Render every state of a component with a switcher | Working on each state of one component. | A flow's states (`/state-brief`); worst-case data (`/break-ui`). | A component with four or more reachable states, before DONE. The switcher URL rides in the REPORT so Andres can flip every state; the route stays uncommitted and is deleted once he has looked. |
-| `/vercel-react-best-practices` | Apply React and Next performance rules | Writing, reviewing or refactoring React or Next code: waterfalls, bundle size, server and client fetching, re-renders. | Page and route transitions (`/vercel-react-view-transitions`). | Before the first React or Next.js implementation edit. |
-| `/vercel-react-view-transitions` | Animate page and route changes with View Transitions | Heavy page transitions, route changes, shared elements, list reorder. | Small CSS transitions (`/transitions-dev`). |  |
+| `/vercel-react-best-practices` | Apply React and Next performance rules | Writing, reviewing or refactoring React or Next code: waterfalls, bundle size, server and client fetching, re-renders. | Small CSS transitions (`/transitions-dev`). | Before the first React or Next.js implementation edit. |
 | `/emil-design-eng` | Apply Emil Kowalski's polish rules as a second lens | A component's interactions and polish when no narrower skill fits: press and hover, popover origin, tooltip timing, drag. | The main interface review (`/interface-review`). |  |
 | `/better-layout` | Set grouping, alignment and responsive structure | A layout that must hold when resized, translated or mirrored. | Surface details such as radius and shadows (`/better-ui`). |  |
 | `/better-colors` | Build and check colour systems | Palettes, semantic tokens, contrast; widening the palette for heavily designed components and art while keeping the Thoven feel. | Choosing a token that already exists (`/thoven-designer`). |  |
@@ -83,11 +80,9 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
-| `/find-animation-opportunities` | Find where motion would help | "What could be animated here?", motion brainstorms and audits of a surface. | Fixing motion that exists (`/improve-animations`). |  |
-| `/animation-vocabulary` | Name a motion effect | "What's it called when...", the exact word to prompt an agent or designer with. | Building the effect (`/animate`). |  |
 | `/interface-craft` | Storyboard, tune and critique animated interfaces | Stage-sequenced animation, live tuning panels and timelines, a second-opinion critique of a finished component, prototype or frame. | One animation from scratch (`/animate`). | With `/animate`, when the animation sequences stages or needs live tuning. |
 | `/animate` | Build an animation from scratch | Animating something, adding motion or a transition, from whether it should move to how it exits. | Reviewing a motion diff (`/review-animations`). | Before building an animation. |
-| `/transitions-dev` | Apply a ready CSS transition | Small transitions where we lack a primitive: dropdowns, modals, toasts, tabs, icon and text swaps. | Page transitions (`/vercel-react-view-transitions`). | Before implementing a CSS transition. |
+| `/transitions-dev` | Apply a ready CSS transition | Small transitions where we lack a primitive: dropdowns, modals, toasts, tabs, icon and text swaps. | Custom spring or choreographed motion (`/animate`). | Before implementing a CSS transition. |
 | `/review-animations` | Review motion code against a craft bar | A diff that adds or changes motion. | A codebase-wide motion plan (`/improve-animations`). | Motion is built, before reporting it complete: review the changed motion files. |
 | `/improve-animations` | Audit a codebase's motion and plan fixes | "Improve the animations", motion work wider than one review, motion bugs. | One motion diff (`/review-animations`). |  |
 
@@ -129,17 +124,17 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 | -- | -- | -- | -- | -- |
 | `/publish` | Deploy, promote or roll back | Publish, deploy, release, hotfix, a commit on staging, a rollback, which SHA runs where. | A timed staging session for QA (`/start-staging`). |  |
 | `/start-staging` | Run a timed staging session | Staging with chosen frontend and backend commits; checking, extending or stopping it. | Publishing (`/publish`). | Before a publish, when `/qa-product` needs staging. |
-| `/pr-brief` | Brief Andres on one PR or branch on one screen | Walking Andres through a PR in chat (stray-commit check, app-vs-tests size bar, change map, confidence, risk) before a review or merge call. | Writing the GitHub PR body (`mattpocock-skills:pr`); automated merge-gate review (`/review-change`); watching CI (`/babysit-pr`). |  |
+| `/file-pr` | File a concise pull request with a clear problem, solution, and proof | Opening or writing a GitHub pull request title and description. | Briefing Andres on a PR in chat (`/pr-brief`); automated merge-gate review (`/review-change`). |  |
+| `/pr-brief` | Brief Andres on one PR or branch on one screen | Walking Andres through a PR in chat (stray-commit check, app-vs-tests size bar, change map, confidence, risk) before a review or merge call. | Opening or writing the GitHub PR body (`/file-pr`); automated merge-gate review (`/review-change`); watching CI (`/babysit-pr`). |  |
 | `/babysit-pr` | Watch a PR through review and CI to merge | Monitoring, watching or babysitting a PR. | One red check to fix now (`/fix-ci`); briefing Andres on a PR (`/pr-brief`). |  |
 | `/fix-ci` | Get failing PR checks green | CI or the merge queue fails on a PR. | Watching a PR end to end (`/babysit-pr`). |  |
-| `/verify-board` | Prove board behaviour on a clean machine | A board CLI change, end to end, against the Vercel board in a sandbox. | Posting to a build thread. |  |
 
 ## Write: prose and reading pages
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
 | `/unslop` | Cut AI tells from prose | Any prose: replies, docs, PR text, briefs. | Code (`/deslop`). |  |
-| `/technical-writing` | Write docs to a layered standard | Docs, RFCs, readmes, commit messages. | Documents agents read (`/writing-for-agents`); customer copy (`/thoven-branding`); a PR body (`mattpocock-skills:pr`, `branches-and-prs.md` "PR body"). |  |
+| `/technical-writing` | Write docs to a layered standard | Docs, RFCs, readmes, commit messages. | Documents agents read (`/writing-for-agents`); customer copy (`/thoven-branding`); a PR body (`/file-pr`, `branches-and-prs.md` "PR body"). |  |
 | `/visual-artifacts` | Build an HTML page for Andres to read | Walkthroughs, explainers, architecture and flow pages, decisions, workbooks, dashboards. | Customer-facing pages (`/thoven-branding`). |  |
 
 ## Chains

@@ -543,6 +543,12 @@ def always_invocable():
 # Reporting these every session would be noise, so they are excluded from part D.
 KNOWN_EXTERNAL = {"goal", "loop", "create-skill"}
 
+# Router prose mentions these skills, but Claude Code never auto-invokes them
+# (setup-pstack is forbidden in Claude Code; show-me-your-work is superseded by
+# board threads). Exclude them from Part C auto-unblocking so Part E keeps them
+# user-invocable only.
+SKIP_AUTO_UNBLOCK = {"setup-pstack", "show-me-your-work"}
+
 # `**name** skill`, `the **name** skill`, `/name`, and bare `principle-*`.
 ROUTE_PATTERNS = [
     re.compile(r"\*\*([a-z][a-z0-9-]{2,})\*\*\s+skill"),
@@ -620,7 +626,7 @@ def routed_names(trees):
             text = f.read_text(encoding="utf-8")
             for pattern in ROUTE_PATTERNS:
                 names.update(pattern.findall(text))
-    return names
+    return names - SKIP_AUTO_UNBLOCK
 
 
 def ensure_model_invocable(skills, names):

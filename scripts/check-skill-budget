@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Check Claude Code's skill-description budget so skills never silently strip to bare names.
+
+Claude Code reserves `skillListingBudgetFraction` (default 0.01 = 1%) of the context window
+for skill descriptions (~4 chars/token, so 200K tokens ~= 800K chars -> 8K chars at 1%,
+40K chars at 5%). When total model-visible skill metadata exceeds that cap, Claude Code drops
+descriptions from least-used and newly installed skills with no warning.
+
+Exits 0 when estimated unblocked skill metadata fits inside the configured budget; 1 otherwise.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# Measured on Claude Code (2026-12-10): at default 0.01, ~73 skills (~25K chars) keep descriptions
+# before tail entries drop to bare names; at 0.05 (~125K chars), 0 of ~313 skills drop descriptions.
+CHARS_PER_ONE_PERCENT = 25_000
+ORG_AND_BUILTIN_ESTIMATE = 22_000  # Active synced bucket + org connectors + Claude built-ins
+
+
+def read_unblocked(skill_md: Path):
+    txt = skill_md.read_text(encoding="utf-8", errors="ignore")
+    if not txt.startswith("---"):
+        return None
+    end = txt.find("\n---", 3)
+    head = txt[:end] if end != -1 else txt[:500]
+    if re.search(r"^disable-model-invocation:\s*true", head, re.M):
+        return None
+    m = re.search(r"^description:\s*(.+?)(?=\n[a-zA-Z_-]+:|\Z)", head, re.M | re.S)
+    desc = m.group(1).strip() if m else ""
+    return min(len(desc), 1536) + len(skill_md.parent.name) + 20
+
+
+def main() -> int:
+    home = Path.home()
+    settings_path = home / ".claude/settings.json"
+    settings = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.is_file() else {}
+    overrides = settings.get("skillOverrides") or {}
+    fraction = float(settings.get("skillListingBudgetFraction", 0.01))
+    env_budget = (settings.get("env") or {}).get("SLASH_COMMAND_TOOL_CHAR_BUDGET") or os.environ.get("SLASH_COMMAND_TOOL_CHAR_BUDGET")
+    budget_chars = int(env_budget) if env_budget else int(CHARS_PER_ONE_PERCENT * (fraction * 100))
+
+    curated_n, curated_chars = 0, 0
+    for p in sorted((home / ".claude/skills").glob("*/SKILL.md")):
+        name = p.parent.name
+        if overrides.get(name) in ("off", "user-invocable-only"):
+            continue
+        size = read_unblocked(p)
+        if size is None:
+            continue
+        curated_n += 1
+        curated_chars += len(name) + 10 if overrides.get(name) == "name-only" else size
+
+    enabled = {k for k, v in (settings.get("enabledPlugins") or {}).items() if v}
+    ip_path = home / ".claude/plugins/installed_plugins.json"
+    plugin_n, plugin_chars = 0, 0
+    by_plugin = []
+    if ip_path.is_file():
+        ip = json.loads(ip_path.read_text(encoding="utf-8"))
+        for key in sorted(enabled):
+            entries = (ip.get("plugins") or {}).get(key) or []
+            latest = entries[-1] if isinstance(entries, list) and entries else entries
+            ipath = Path(latest.get("installPath", "")) if isinstance(latest, dict) else None
+            if not ipath or not ipath.is_dir():
+                continue
+            pn, pc = 0, 0
+            for sf in list(ipath.glob("skills/*/SKILL.md")) + list(ipath.glob("skills/*/*/SKILL.md")):
+                size = read_unblocked(sf)
+                if size is not None:
+                    pn += 1
+                    pc += size
+            if pn:
+                plugin_n += pn
+                plugin_chars += pc
+                by_plugin.append((key, pn, pc))
+
+    total_chars = curated_chars + plugin_chars + ORG_AND_BUILTIN_ESTIMATE
+    print(f"Budget:  {budget_chars:,} chars (skillListingBudgetFraction={fraction}, ~25K chars per 1%)")
+    print(f"Curated: {curated_n:3d} unblocked skills -> {curated_chars:,} chars")
+    print(f"Plugins: {plugin_n:3d} unblocked skills -> {plugin_chars:,} chars")
+    for k, pn, pc in sorted(by_plugin, key=lambda x: -x[2])[:8]:
+        print(f"  {k:44s} {pn:2d} skills ({pc:,} chars)")
+    print(f"Org/BI:  ~{ORG_AND_BUILTIN_ESTIMATE:,} chars (active synced bucket + org connectors + built-ins)")
+    print(f"Total:   ~{total_chars:,} chars")
+
+    if total_chars > budget_chars:
+        pct = total_chars / (CHARS_PER_ONE_PERCENT * 100)
+        print(f"\nFAIL: skill metadata (~{total_chars:,} chars) exceeds budget ({budget_chars:,} chars).")
+        print(f"      Least-used and newly added skills will be stripped to bare names.")
+        print(f"      Prune skills/plugins or raise skillListingBudgetFraction to >= {pct:.3f}.")
+        return 1
+    print(f"\nOK: fits within budget ({budget_chars - total_chars:,} chars headroom).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

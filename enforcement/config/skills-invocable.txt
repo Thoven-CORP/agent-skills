@@ -15,7 +15,6 @@
 # (~/.thoven-artifacts/dev/skill-directory/skill-directory.html, THV-2338).
 andres-mode
 animate
-animation-vocabulary
 api-design
 architect
 arena
@@ -39,10 +38,9 @@ deslop
 diagnosing-bugs
 dispatch-work
 domain-modeling
-edtech-learning-science
 emil-design-eng
 explain-interface
-find-animation-opportunities
+file-pr
 first-principles
 fix-ci
 grill-with-docs
@@ -68,7 +66,6 @@ prove-claim
 publish
 qa-design
 qa-product
-research
 review-animations
 review-change
 run-on-mini
@@ -91,8 +88,6 @@ transitions-dev
 unslop
 variant
 vercel-react-best-practices
-vercel-react-view-transitions
-verify-board
 visual-artifacts
 why
 workspace
@@ -100,19 +95,11 @@ write-tests
 writing-for-agents
 writing-plans
 
-# Kept skills (K) stay blocked unless a routed skill loads them. These four are
-# loaded by name: control-ui by agent-browser, control-cli by poteto-mode and
-# prove-claim, modernize and takeover by workspace.
-control-cli
-control-ui
-modernize
-takeover
+# Kept skills (K) stay blocked (user-invocable via /name) unless explicitly added above.
 
 # Infrastructure outside the directory. Rex's installed stub must stay
 # unmodified so `rex skill status` stays current.
 agent-browser
-andres-dev-evaluation
-graphify
 principle-attack-the-premise
 principle-boundary-discipline
 principle-exhaust-the-design-space
@@ -126,6 +113,5 @@ principle-separate-before-serializing-shared-state
 principle-test-behavior-not-implementation
 principle-type-system-discipline
 rex
-terminal-browser
 typescript-best-practices
 workspace-sweep

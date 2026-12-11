@@ -23,11 +23,11 @@ Each kind of work has one tool. The controller owns holds, leases and safe shutd
 
 | Work | Tool |
 | --- | --- |
-| Read services, deploys, logs, metrics | `render` CLI after `render login`, or `/render-monitor` |
+| Read services, deploys, logs, metrics | `render` plugin MCP (`mcp__plugin_render_render__*` after `select_workspace`) or `render:render-monitor`; fallback `render` CLI after `render login` |
 | Deploy a backend SHA | `render deploys create` (step 4) |
-| Run Rails code on staging | a Render one-off job (`render jobs`), read with `render logs` |
+| Run Rails code on staging | a Render one-off job (`render jobs`), read via `render` plugin MCP or `render logs` |
 | Wake, sleep, hold, release a hold, probe the job runner | the controller, `bin/staging-lifecycle` on the laptop |
-| Deploy, inspect or promote the frontend | `vercel` CLI through `/vercel-cli` |
+| Inspect frontend deployments/env; deploy or promote | `vercel` plugin MCP (`mcp__plugin_vercel_vercel__*`) for inspection; `vercel` CLI for `deploy` / `promote` |
 
 The staging resources, as the CLI sees them. `thoven-api-staging` is the combined web service, `thoven-keyvalue-staging` its Key Value, and `thoven-worker-staging` the legacy worker, which stays `suspended`:
 
