@@ -32,7 +32,7 @@ with a one-line report.
   with no ticket uses its body's Why, and the Spec axis says so.
 - **Standards:** `~/thoven/agent-skills/enforcement/rules/thoven-law.md`; each touched repo's
   `CLAUDE.md` and `TESTING.md`; `~/thoven/agent-skills/enforcement/rules/architecture-judgment.md`; frontend `DESIGN.md` when the diff touches UI; and the smell
-  baseline in `~/.claude/plugins/marketplaces/mattpocock/skills/engineering/code-review/SKILL.md`,
+  baseline in `~/.agents/skills/code-review/SKILL.md`,
   "3. Identify the standards sources". A documented Thoven rule beats a smell. A Ruling in the
   report that supersedes a test or rule is not a breach; a test that pins the old structure beside
   the new design, a new suppression, or a workaround that exists to satisfy a rule is.

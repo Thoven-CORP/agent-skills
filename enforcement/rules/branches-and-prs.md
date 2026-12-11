@@ -28,8 +28,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   hardest; docs-only PRs cost attention, not CI minutes. Keep docs-only and code
   changes in separate PRs, since a code diff takes the docs-only PR off its fast path. (Andres,
   2026-11-08: one session opened 15 PRs, 4 of them needed.)
-- **PR body.** Write every PR body with the `mattpocock-skills:pr` skill, using the law's "Lexicon"
-  where it asks for `GLOSSARY.md`: a Summary picture (ASCII, or an uploaded image), Evidence before
+- **PR body.** Write every PR body with `/file-pr`, using the law's "Lexicon"
+  for product nouns: a Summary picture (ASCII, or an uploaded image), Evidence before
   and after (the board-thread captures and the staging screenshot, uploaded so they render, never a
   local path), Merge Danger, and the ticket link line (workspace `WORKFLOW.md` §7: the id in the
   branch or title, or `Part of` / `Closes`). A parent ticket is named with no Linear magic word in

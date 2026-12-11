@@ -23,7 +23,7 @@ A block holds when each clause of its When line holds: the question it names tak
 When two or more blocks hold, merge their steps into one list. Done when the gate passes on it.
 
 - Each skill leads one step. A skill two blocks share, or a modifier repeats, keeps one step.
-- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate, /find-animation-opportunities), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
+- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
 - The plain build steps become one step.
 - Steps from a block that runs in main go under Main steps, after the Checks. The brief leaves Main steps out, so the builder never loads them; main runs them after the builder's REPORT.
 
@@ -67,7 +67,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **When:** surface motion.
 - **Runs:** builder.
 
-1. /find-animation-opportunities: why motion goes where it helps, done when the surface's candidates are listed. Skip when the ticket names the motion.
+1. Identify where motion helps on the surface, done when the surface's candidates are listed. Skip when the ticket names the motion.
 2. /animate: why each motion is designed from whether it should move to how it exits, done when duration, easing and reduced motion are set. Use /transitions-dev instead for a small CSS transition.
 3. /review-animations: why motion is judged against a craft bar, done when every changed motion file has a verdict.
 
@@ -132,7 +132,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **Runs:** main.
 
 1. /in-your-own-words: why the question is restated before the search, done when the goal and the answer's shape are written.
-2. /research: why a cited multi-source answer beats memory, done when every claim carries a source.
+2. Run a cited multi-source search, done when every claim carries a source.
 3. /visual-artifacts: why Andres reads a page, done when the findings are on one page that leads with a picture.
 
 ### ship

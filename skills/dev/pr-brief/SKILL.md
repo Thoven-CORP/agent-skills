@@ -3,13 +3,13 @@ name: pr-brief
 description: "Walk the user through a single PR or branch on one screen: verdict, size bar, Mermaid change map, confidence, and risk."
 ---
 
-<!-- Upstream: https://skills.kitlangton.com/skills/pr-brief/SKILL.md (sha256: 866eb70743a1b072ee07a809f07c847aaf4c25ede77f7f5d98ab59fd3739fdc8, captured 2026-12-10). Light Thoven adaptation: notes boundary vs. mattpocock-skills:pr (PR body) and /review-change (merge gate), plus terminal fallback for Mermaid. -->
+<!-- Upstream: https://skills.kitlangton.com/skills/pr-brief/SKILL.md (sha256: 866eb70743a1b072ee07a809f07c847aaf4c25ede77f7f5d98ab59fd3739fdc8, captured 2026-12-10). Light Thoven adaptation: notes boundary vs. /file-pr (PR body) and /review-change (merge gate), plus terminal fallback for Mermaid. -->
 
 # PR brief
 
 One PR per message. The reviewer should know what it does, how big it is and where it lands in ten seconds, before reading any detail.
 
-Use this to brief Andres on a PR or branch in chat (or before a PR merge/review call in `/decisions`). Writing the GitHub PR description itself stays with `mattpocock-skills:pr` (`enforcement/rules/branches-and-prs.md`, "PR body"), and the merge-gate review stays with `/review-change`.
+Use this to brief Andres on a PR or branch in chat (or before a PR merge/review call in `/decisions`). Opening or writing the GitHub PR description itself stays with `/file-pr` (`enforcement/rules/branches-and-prs.md`, "PR body"), and the merge-gate review stays with `/review-change`.
 
 ## Gather (never guess)
 
