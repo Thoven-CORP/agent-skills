@@ -109,8 +109,8 @@
         "skillPath": "skills/dev/first-principles/SKILL.md"
       },
       {
-        "name": "geo-audit",
-        "skillPath": "skills/dev/geo-audit/SKILL.md"
+        "name": "geo",
+        "skillPath": "skills/dev/geo/SKILL.md"
       },
       {
         "name": "grill-with-docs",
