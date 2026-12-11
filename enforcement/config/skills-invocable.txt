@@ -16,6 +16,7 @@
 andres-mode
 animate
 animation-vocabulary
+api-design
 architect
 arena
 babysit-pr
@@ -28,9 +29,11 @@ blast-radius
 break-ui
 build-design
 building-components
+catch-up
 check-build
 codebase-design
 debug
+decisions
 design-research
 deslop
 diagnosing-bugs
@@ -40,6 +43,7 @@ edtech-learning-science
 emil-design-eng
 explain-interface
 find-animation-opportunities
+first-principles
 fix-ci
 grill-with-docs
 how
@@ -55,6 +59,7 @@ no-comments
 orchestrate
 pick-ui-library
 poteto-mode
+pr-brief
 product-fundamentals
 product-map
 prompt-generator
@@ -67,6 +72,7 @@ research
 review-animations
 review-change
 run-on-mini
+simplify
 start-staging
 state-audit
 state-brief

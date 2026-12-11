@@ -50,6 +50,7 @@ auto_skills=(
   qa-product control-cli control-ui find-skills publish check-build workspace
   debug dispatch-work andres-mode
   state-brief state-audit prove-claim
+  api-design catch-up decisions first-principles pr-brief simplify
 
   # Official Cursor Team Kit (Cursor plugins, main)
   check-compiler-errors deslop fix-ci fix-merge-conflicts get-pr-comments
