@@ -32,6 +32,12 @@ for phrase in 'The frame wins on what it shows.' 'Check the code matches the fra
 done
 mkdir -p "$lab/claude" && printf '"Andres ruled" with the date.\n' > "$lab/claude/CLAUDE.md"
 check "hits attribution in a CLAUDE.md" test "$(bash "$script" "$lab/claude" >/dev/null 2>&1 && echo 0 || echo $?)" = 1
+mkdir -p "$lab/dsn/design/art" && printf '"Andres ruled" with the date.\n' > "$lab/dsn/design/art/x.md"
+check "hits attribution in design/x.md" test "$(bash "$script" "$lab/dsn" >/dev/null 2>&1 && echo 0 || echo $?)" = 1
+mkdir -p "$lab/dmd" && printf '"Andres ruled" with the date.\n' > "$lab/dmd/DESIGN.md"
+check "hits attribution in a DESIGN.md" test "$(bash "$script" "$lab/dmd" >/dev/null 2>&1 && echo 0 || echo $?)" = 1
+mkdir -p "$lab/lrn" && printf '"Andres ruled" on 2026-11-23.\n' > "$lab/lrn/LEARNINGS.md"
+check "passes attribution in a LEARNINGS.md" test "$(bash "$script" "$lab/lrn" >/dev/null 2>&1 && echo 0 || echo $?)" = 0
 check "passes attribution quoted in a LEARNINGS file" test "$(code_for hist '"Andres ruled" on 2026-11-23.'$'\n')" = 0
 check "passes the new authority wording" test "$(code_for good1 $'Code on `main` outranks every doc; a frame older than the code is reported stale.\n')" = 0
 check "reads a file with no extension" test "$(mkdir -p "$lab/hook" && printf 'the frame wins\n' > "$lab/hook/thoven-doc-size" && bash "$script" "$lab/hook" >/dev/null 2>&1 && echo 0 || echo $?)" = 1

@@ -105,8 +105,30 @@ if [[ -d "$root/archive" ]]; then
   done < <(find "$root/archive" -name SKILL.md -type f)
 fi
 
+# A retired skill from a third-party source stays installed globally until removed.
+retired_names=(
+  writing-plans implement-spec ask-matt session-memory
+)
+for rel in "${must_not_exist[@]}"; do
+  [[ "$rel" == skills/dev/*/SKILL.md ]] || continue
+  name="${rel#skills/dev/}"
+  retired_names+=("${name%/SKILL.md}")
+done
+installed="${SKILLS_HOME:-$HOME/.agents/skills}"
+if [[ -d "$installed" ]]; then
+  for name in "${retired_names[@]}"; do
+    if [[ -e "$installed/$name" || -L "$installed/$name" ]]; then
+      echo "FAIL  retired skill still installed: $installed/$name (run: npx skills@latest remove $name -g -y)"
+      fail=1
+    fi
+  done
+else
+  echo "REFUSE  no install dir at $installed: a check that read nothing proves nothing"
+  exit 2
+fi
+
 if [[ "$fail" -ne 0 ]]; then
-  echo "A merge restored a retired skill. Delete the live SKILL.md (keep archive/…/SKILL.md.archived)."
+  echo "A retired skill is in the repo or installed. In the repo: a merge restored it; delete the live SKILL.md (keep archive/…/SKILL.md.archived). Installed: run the npx skills remove line above."
   exit 1
 fi
 echo "ok    archive has no SKILL.md; retired live paths are gone"

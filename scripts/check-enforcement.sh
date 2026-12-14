@@ -41,7 +41,7 @@ grep -qs 'graphify affected' "$HOME/.claude/rules/thoven-graph.md" && pass "thov
 
 echo "== 7 THV-640 router destinations"
 SD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-O="$HOME/.agents/skills-on-demand/orchestrate"
+O="$HOME/.agents/skills/orchestrate"
 if [ ! -x "$SD/check-skill-routes.sh" ]; then
   pass "check-skill-routes.sh not in this commit, skip"
 elif [ -d "$O" ]; then
@@ -67,7 +67,7 @@ elif [ -d "$O" ]; then
     fi
   fi
 else
-  fail "orchestrate not installed at ~/.agents/skills-on-demand"
+  fail "orchestrate not installed at ~/.agents/skills"
 fi
 
 echo "== 7b skill catalogs name no retired skill"

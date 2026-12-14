@@ -28,8 +28,9 @@ SETTINGS = CLAUDE_DIR / "settings.json"
 
 PLUGIN_DIRS_ENV = "CLAUDE_CODE_PLUGIN_DIRS"
 
-# The Linear connector's whole-body saves, which the Project document size counter reads.
-LINEAR_SAVES = "mcp__plugin_linear_linear__save_document|mcp__plugin_linear_linear__save_issue"
+# Every Linear connector's whole-body saves (plugin, claude.ai, bare server), which the Project document size
+# counter reads; thoven-doc-size's is_linear_save accepts the same names.
+LINEAR_SAVES = "^mcp__.*[Ll]inear.*__save_(document|issue)$"
 
 # (script name, event, matcher, timeout, args); --pre stamps the start of each shell call
 HOOK_SPECS = [
@@ -54,12 +55,34 @@ def command_for(script_name: str, args: str = "") -> str:
     return str(HOOKS_DIR / script_name) + args
 
 
-def hook_already_present(settings: dict, event: str, command: str) -> bool:
+def hook_state(settings: dict, event: str, matcher, command: str, timeout: int) -> str:
+    """"add" when no hook runs this command, "update" when one runs it under another matcher or timeout, else "present"."""
     for entry in settings.get("hooks", {}).get(event, []):
         for h in entry.get("hooks", []):
             if h.get("command") == command:
-                return True
-    return False
+                same = entry.get("matcher") == (matcher or None) and h.get("timeout") == timeout
+                return "present" if same else "update"
+    return "add"
+
+
+def update_hook(settings: dict, event: str, matcher, command: str, timeout: int) -> None:
+    """Brings the installed hook to the wanted matcher and timeout without adding a second block for it."""
+    blocks = settings["hooks"][event]
+    for entry in blocks:
+        for h in entry.get("hooks", []):
+            if h.get("command") != command:
+                continue
+            if len(entry["hooks"]) > 1:
+                # The matcher belongs to the block, so a hook sharing one moves to its own block.
+                entry["hooks"].remove(h)
+                add_hook(settings, event, matcher, command, timeout)
+                return
+            h["timeout"] = timeout
+            if matcher:
+                entry["matcher"] = matcher
+            else:
+                entry.pop("matcher", None)
+            return
 
 
 def add_hook(settings: dict, event: str, matcher, command: str, timeout: int) -> None:
@@ -109,7 +132,7 @@ def main():
         command = command_for(script_name, extra)
         src = ENFORCEMENT_DIR / "hooks" / script_name
         copy_needed = needs_copy(src, HOOKS_DIR / script_name)
-        settings_needed = not hook_already_present(settings, event, command)
+        settings_needed = hook_state(settings, event, matcher, command, timeout)
         plan.append((script_name, event, matcher, timeout, command, copy_needed, settings_needed))
 
     wanted_denies = [deny_token(d["argv"]) for d in load_denies()]
@@ -119,7 +142,7 @@ def main():
     print(f"Target hooks dir: {HOOKS_DIR}")
     for script_name, event, matcher, timeout, command, copy_needed, settings_needed in plan:
         print(f"- {script_name}: copy={'yes' if copy_needed else 'no (already matches)'} "
-              f"settings_entry[{event}/{matcher or '-'}]={'add' if settings_needed else 'already present'}")
+              f"settings_entry[{event}/{matcher or '-'}]={settings_needed if settings_needed != 'present' else 'already present'}")
     for token in wanted_denies:
         print(f"- permissions.deny {token}: {'add' if token in missing_denies else 'already present'}")
     dirs = plugin_dirs(settings)
@@ -141,9 +164,12 @@ def main():
         if copy_needed:
             copy_file(ENFORCEMENT_DIR / "hooks" / script_name, HOOKS_DIR / script_name, executable=True)
             changed = True
-        if settings_needed:
+        if settings_needed == "add":
             add_hook(settings, event, matcher, command, timeout)
             print(f"Added {event}/{matcher or '-'} entry for {script_name}")
+        elif settings_needed == "update":
+            update_hook(settings, event, matcher, command, timeout)
+            print(f"Updated {event}/{matcher or '-'} entry for {script_name}")
     for token in add_missing(settings.setdefault("permissions", {}).setdefault("deny", []), wanted_denies):
         print(f"Added permissions.deny {token}")
     if gone:

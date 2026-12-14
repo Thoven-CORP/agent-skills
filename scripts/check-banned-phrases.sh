@@ -12,8 +12,9 @@
 # LEARNINGS and AGENTS files. At land, pass ~/thoven/CLAUDE.md and each product
 # tree's CLAUDE.md and .cursor/skills/ as PATHs. archive/ is history and is
 # skipped. Every text file is read, whatever its extension (grep -I skips binaries).
-# "Andres ruled" is banned only in the law and CLAUDE.md files (docs carry no
-# attribution); LEARNINGS history and skills may still quote it. A PATH may be a
+# "Andres ruled" is banned only in the law, CLAUDE.md, DESIGN.md and any .md under a
+# design/ directory (docs carry no attribution); LEARNINGS history and skills may
+# still quote it. A PATH may be a
 # file or a directory. Exits 1 on a hit, 2 when there is nothing
 # to scan: a check that read no line proves nothing.
 set -uo pipefail
@@ -64,7 +65,8 @@ joined="$(IFS='|'; echo "${patterns[*]}")"
 hits="$(list "${files[@]}" | xargs -0 grep -n -I -i -E "$joined" /dev/null 2>/dev/null)"
 attributed=()
 for f in "${files[@]}"; do
-  case "$(basename "$f")" in CLAUDE.md|thoven-law.md) attributed+=("$f") ;; esac
+  case "$(basename "$f")" in CLAUDE.md|thoven-law.md|DESIGN.md) attributed+=("$f") ;; esac
+  case "$f" in */design/*.md) attributed+=("$f") ;; esac
 done
 if [[ "${#attributed[@]}" -gt 0 ]]; then
   more="$(list "${attributed[@]}" | xargs -0 grep -n -i -F 'Andres ruled' /dev/null 2>/dev/null)"
