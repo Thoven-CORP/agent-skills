@@ -15,8 +15,8 @@ Judge a surface on the rendered page, never on its class list or its token match
 
 ## Authority
 
-1. Code on `main` and `git log` since the frame's date, first (Thoven law, "Authority"): a frame older than the code is reported stale, not built to.
-2. A Paper frame newer than that code, for the look and interaction it shows: build its values, never the nearest token or role.
+1. Code on `main` (Thoven law, "Authority", which also says when a frame is stale).
+2. A Paper frame that is not stale, for the look and interaction it shows: build its values, never the nearest token or role.
 3. Token modules (`lib/*-tokens.ts`), then `DESIGN.md` and `design/*.md`. Where a doc and a token module disagree, the doc is the bug.
 4. A ruling made this session that no file carries yet: apply it, then hand it to `workspace` `capture`.
 

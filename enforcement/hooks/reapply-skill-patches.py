@@ -285,7 +285,7 @@ PATCHES = [
     (
         "build-design",
         "Never add a token, a component variant or an arbitrary value to hit a number. Stop and ask which way to go when rounding would visibly change the design. That means more than 2px on spacing or size, or a color landing on a different step.",
-        "Hit the design's number. Use a token where it equals the value and the design's value where none does; change the shared component when the frame needs it. A project scan or test that refuses a design value gets one allowlist entry naming the design node and the reason. A layout, spacing, height or colour difference you would leave is a question for the user before you build it. A frame older than the surface's last change on `main` is reported stale, not built (Thoven law, Authority).",
+        "Hit the design's number. Use a token where it equals the value and the design's value where none does; change the shared component when the frame needs it. A project scan or test that refuses a design value gets one allowlist entry naming the design node and the reason. A layout, spacing, height or colour difference you would leave is a question for the user before you build it.",
     ),
     (
         "build-design",

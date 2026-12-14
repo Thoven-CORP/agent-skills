@@ -68,10 +68,9 @@ no Project (workspace `WORKFLOW.md`, "The words"). The description opens with th
 "Project Update").
 
 Link actual specs, designs and decisions as Resources. A small project may need only the brief.
-A Project that builds across several tickets gets three native documents at setup, each created
-from its template: the Spec, the Architecture and the Session Index (`$workspace` owns the Session Index; workspace's
-`references/writing-standard.md` says what each document holds and how to write it). The first grill then fills their
-sections instead of a blank page. Keep existing authoritative issues or files where they are; do
+A Project that builds across several tickets gets three native documents at setup: the Spec, the Architecture and
+the Session Index (`$workspace` owns it). Create each from its Linear template, which holds only the status line; write
+the body to workspace's `references/writing-standard.md`. Keep existing authoritative issues or files where they are; do
 not clone or migrate them automatically. Template edits do not change documents that already exist.
 
 ## Integration branch

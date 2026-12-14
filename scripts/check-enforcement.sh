@@ -116,6 +116,10 @@ else
   pass "THV-640 skill rewrites not in this commit, skip framing"
 fi
 
+echo "== THV-2596 banned phrases"
+G="$(cd "$(dirname "$0")" && pwd)"
+bash "$G/check-banned-phrases-test.sh" >/dev/null && pass "banned-phrase gate test" || fail "banned-phrase gate test"
+bash "$G/check-banned-phrases.sh" >/dev/null && pass "no replaced wording in agent-skills" || fail "replaced wording in agent-skills (run scripts/check-banned-phrases.sh)"
 echo "== token cost"
 for f in "$HOME/.claude/CLAUDE.md" "$HOME/thoven/CLAUDE.md"; do printf '%s\t%s\n' "$(wc -c < "$f" | tr -d ' ')" "$f"; done
 printf '%s\tbytes of agent description lines in ~/.claude/agents\n' "$(cat "$HOME"/.claude/agents/*.md 2>/dev/null | grep '^description:' | wc -c | tr -d ' ')"

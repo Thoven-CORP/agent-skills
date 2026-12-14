@@ -78,7 +78,7 @@ class DocSizeTest(unittest.TestCase):
         self.assertIn("3,001 words", reason)
         self.assertIn("the limit is 3,000", reason)
         self.assertIn("Consolidate, then add: merge the lines that state one decision, cut what a frame or the "
-                      "code shows, move reasoning to the Log.", reason)
+                      "code shows; a Decision keeps its reason beside it.", reason)
 
     def test_table_pipes_and_bullets_are_not_words(self):
         body = "| a | b |\n- one\n## two\n" + "|---|---|\n- * #\n" * 4000
@@ -88,14 +88,14 @@ class DocSizeTest(unittest.TestCase):
     def test_a_log_with_one_long_entry_is_denied_and_names_it(self):
         body = ("[preamble] " + "intro " * 300 + "\n\n## 2026-11-12 Exit lines own proof\n\n" + "said " * 80 +
                 "\n\n## 2026-11-10 Paper is the source\n\n" + "said " * 121 + "\n")
-        reason = denied(pre(SAVE_DOC, title="Log · Passport", content=body)[1])
+        reason = denied(pre(SAVE_DOC, title="Session Index · Passport", content=body)[1])
         self.assertIn('"2026-11-10 Paper is the source" is 121 words', reason)
         self.assertNotIn("Exit lines own proof", reason)
         self.assertIn("120 words an entry", reason)
 
     def test_a_log_whose_entries_fit_saves_even_with_a_long_preamble(self):
         body = "intro " * 300 + "\n## 2026-11-12 One\n\n" + "said " * 120 + "\n"
-        self.assertEqual((0, ""), pre(SAVE_DOC, title="Log · Passport", content=body)[:2])
+        self.assertEqual((0, ""), pre(SAVE_DOC, title="Session Index · Passport", content=body)[:2])
 
     def test_a_ticket_with_two_exit_lines_is_denied(self):
         code, out, _ = pre(SAVE_ISSUE, title="Build: A parent can rebook", description=ticket(2), team="Thoven")

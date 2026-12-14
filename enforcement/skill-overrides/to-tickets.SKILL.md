@@ -45,6 +45,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Workflow**: in a Thoven Project, the ticket's Workflow (see the Thoven paragraph in step 5), so Andres confirms it with the slices
 
 Ask the user:
 
@@ -73,18 +74,17 @@ Do NOT close or modify any parent issue.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
-**Status:** ready-for-agent
+**Exit criteria:**
 
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
+- [Outcome a person can see or a caller can observe.] Measured: [the one check that cannot pass while the outcome is false].
 
 </local-ticket-template>
 
-In a Thoven Project, cut tickets from the Slices: one ticket per Slice, or per few Slices that share a proof. A Slice other Slices build on is cut first, and its ticket blocks theirs. Docs and tickets are written as workspace's `references/writing-standard.md` says. Use the Build issue template in Linear and fill its sections. What to build links the Slice. Build from links the Rules, screens and existing modules. Outcome links the Spec rule the ticket serves.
+In a Thoven Project, cut tickets from the Slices: one ticket per Slice, or per few Slices that share a proof. A Slice other Slices build on is cut first, and its ticket blocks theirs. A Project doc write follows workspace's `references/writing-standard.md`. Use the Build issue template in Linear and fill its sections. What to build links the Slice. Build from links the Rules, screens and existing modules. Outcome links the Spec rule the ticket serves.
 
 **Exit criteria** is the ticket's whole definition of done: three to ten exit lines, each one outcome a person can see or a caller can observe, then "Measured:" and the one check that cannot pass while the outcome is false. ("A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.") An exit line names any runtime check the work adds, and asks for a test of it only where the law's "Tests come from decisions" does.
 
-**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps, Moments and Main steps from its workflow blocks. Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and after publishing read each ticket back from Linear and run the Workflow gates on it (`prompt-generator`, step 5).
+**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps, Moments and Main steps from its workflow blocks. Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. After publishing, read each ticket back from Linear and run the Workflow gates on it (`prompt-generator`, step 5).
 
 <issue-template>
 

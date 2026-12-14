@@ -60,7 +60,7 @@ into the prompt whole: an axis subagent is refused the board CLI.
 | Axis | Runs | Reports |
 |---|---|---|
 | Standards | Always | Each breach of a written rule, with the rule quoted and its file and heading; each smell as a judgement call. Skips what lint or types already enforce |
-| Spec | Always; with no spec it reports "no spec" | One row per exit criterion: met or not, with its evidence. Then what is missing or narrower, and what no rule asked for, each quoting the spec line. A diff that departs from a doc or frame older than the code it changes is reported stale, not failed (law, "Authority"). Last, the evidence line from step 2 |
+| Spec | Always; with no spec it reports "no spec" | One row per exit criterion: met or not, with its evidence. Then what is missing or narrower, and what no rule asked for, each quoting the spec line. A diff that departs from a doc or frame that is stale under the law's "Authority" is reported stale, not failed. Last, the evidence line from step 2 |
 | Code | When Andres or main asks, or the diff touches money, sign-in, student data or a migration | `/thermo-nuclear-code-quality-review` over the diff; for money, sign-in, student data or a migration, `/thermo-nuclear-review` too |
 
 Every axis prompt ends with: "Under 400 words. Each finding gives file:line, what is wrong, the
@@ -71,7 +71,7 @@ names a spec or test path, or `thoven-check` at the head, never a full suite."
 | Kind | Means |
 |---|---|
 | User bug | A user or caller hits it in a normal flow, or money, student data or sign-in is at risk |
-| Broken ruling | The diff contradicts a current Rule, the law, or a frame newer than the code it changes (law, "Authority") |
+| Broken ruling | The diff contradicts a current Rule, the law, or a frame that is not stale under the law's "Authority" |
 | Edge case | Plausible, but nobody has shown a real user reaching it |
 | Taste | A judgement call: naming, structure, a smell |
 | Minor | A nit that changes no behaviour |

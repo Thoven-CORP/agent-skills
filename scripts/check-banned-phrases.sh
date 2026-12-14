@@ -8,9 +8,10 @@
 # Usage:
 #   check-banned-phrases.sh [PATH ...]
 #
-# With no PATH it scans agent-skills skills/, enforcement/ (except this gate's
-# fixtures), the root README, LEARNINGS and AGENTS files, ~/thoven/CLAUDE.md and
-# each product repo's CLAUDE.md that exists. archive/ is history and is skipped.
+# With no PATH it scans this repo's skills/, enforcement/ and root README,
+# LEARNINGS and AGENTS files. At land, pass ~/thoven/CLAUDE.md and each product
+# tree's CLAUDE.md and .cursor/skills/ as PATHs. archive/ is history and is
+# skipped. Every text file is read, whatever its extension (grep -I skips binaries).
 # "Andres ruled" is banned only in the law and CLAUDE.md files (docs carry no
 # attribution); LEARNINGS history and skills may still quote it. A PATH may be a
 # file or a directory. Exits 1 on a hit, 2 when there is nothing
@@ -21,7 +22,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 
 patterns=(
   'frame wins'
-  'matches the frame'
+  'matches (the|its) (Paper )?frame'
+  'named in Rulings'
+  'AGENTS_INDEX'
   'spec is a contract'
   'truth order'
   'PROJECT_SNAPSHOT'
@@ -35,7 +38,7 @@ files=()
 add() {
   local p="$1"
   if [[ -d "$p" ]]; then
-    while IFS= read -r f; do files+=("$f"); done < <(find "$p" -type f \( -name '*.md' -o -name '*.py' -o -name '*.sh' -o -name '*.txt' -o -name '*.json' \) -not -path '*/archive/*' -not -path '*/node_modules/*' | sort)
+    while IFS= read -r f; do grep -Iq . "$f" 2>/dev/null && files+=("$f"); done < <(find -L "$p" -type f -not -path '*/archive/*' -not -path '*/node_modules/*' -not -path '*/.git/*' | sort)
   elif [[ -f "$p" ]]; then
     files+=("$p")
   fi
@@ -44,7 +47,6 @@ if [[ "$#" -eq 0 ]]; then
   add "$root/skills"
   add "$root/enforcement"
   for f in README.md LEARNINGS.md AGENTS.md; do add "$root/$f"; done
-  for f in "$HOME/thoven/CLAUDE.md" "$HOME/thoven/frontend/CLAUDE.md" "$HOME/thoven/backend/CLAUDE.md"; do add "$f"; done
 else
   for p in "$@"; do add "$p"; done
 fi
@@ -57,7 +59,7 @@ if [[ "$lines" -eq 0 ]]; then
 fi
 
 joined="$(IFS='|'; echo "${patterns[*]}")"
-hits="$(grep -n -i -E "$joined" "${files[@]}" /dev/null 2>/dev/null)"
+hits="$(grep -n -I -i -E "$joined" "${files[@]}" /dev/null 2>/dev/null)"
 attributed=()
 for f in "${files[@]}"; do
   case "$(basename "$f")" in CLAUDE.md|thoven-law.md) attributed+=("$f") ;; esac

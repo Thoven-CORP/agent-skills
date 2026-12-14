@@ -57,7 +57,7 @@ Each kind of writing has one home. Write it there; everywhere else links to it. 
 | A status event | An issue comment | |
 | Design exploration | tldraw or Paper. The accepted frame holds the design pick; the Spec gains a line only for its principle or reason | |
 
-A Spec, Architecture or Plan doc is written as its Project needs it, to the writing standard; no template applies. The Session Index is one Project document that replaces the Log. A ticket is written from its template (`get_template`; the connector cannot apply one, so save its content as the issue text and fill every bracketed line).
+Create a Spec, Architecture or Session Index from its Linear template, which holds only the status line; write the body to the writing standard. A ticket is written from its template (`get_template`; the connector cannot apply one, so save its content as the issue text and fill every bracketed line).
 
 | Page | Limit |
 |---|---|
@@ -65,20 +65,20 @@ A Spec, Architecture or Plan doc is written as its Project needs it, to the writ
 | Architecture | 3,000 words |
 | Build ticket | 400 words, 3 to 10 exit criteria |
 
-- **At the limit, consolidate, then add.** Merge the lines that state one rule. Cut what a frame or the code shows (writing standard, "Add a line, cut a line"). Then write the new line. A page that still cannot fit is two Projects or two milestones, and that is a question for Andres.
+- **At the limit, consolidate, then add.** Cut as the writing standard's "Add a line, cut a line" says, then write the new line. A page that still cannot fit is two Projects or two milestones, and that is a question for Andres.
 - The size counter reports each page's count after a save.
 
 ## Ruling
 
 When Andres decides something, or a grill or spec session ends, write the decision before the next task. This pass does not wait for capture, close, or the Session Index.
 
-1. A design pick lands as the "Design exploration" row says. Any other decision: edit the Spec or Architecture line it changes, in place, so it states the new current truth in plain product words, with no name or date. Delete the sentences it replaces.
+1. A design pick lands as the "Design exploration" row says. Any other decision: edit the Spec or Architecture line it changes, in place, to the writing standard. Delete the sentences it replaces.
 2. Read back the edited line, with the size counter's line for each page when the counter prints one. Say the edited heading in one line.
 3. A decision that a listed item is not a defect strikes it in the same pass, wherever it is listed: an issue's checklist, and its title when the title names it. The struck line reads `~~item~~ Struck <date>: not an issue. Do not reopen.` A struck item is settled; a status or remaining-work list leaves it out. (2026-11-12: THV-1469 kept two settled contrast items as open boxes, and a session read them back as open work.)
 
 ## Session Index
 
-At the end of a session, or on a `log` ask, add one entry to the Project's Session Index, in the shape the writing standard gives ("Session Index entry"): type, TL;DR, artifacts, transcript path. Create the document with `save_document` when the Project has none; start it with the status line `Active`. An entry holds no verbatim quote and no paraphrased decision, because a decision is an edited Spec or Architecture line (Ruling).
+At the end of a session, or on a `log` ask, add one entry to the Project's Session Index in the writing standard's "Session Index entry" shape. Create the document from its template with `save_document` when the Project has none. A decision is an edited Spec or Architecture line (Ruling), never an entry.
 
 ## Recipe
 
@@ -86,8 +86,7 @@ At the end of a session, or on a `log` ask, add one entry to the Project's Sessi
    contradiction; do not guess. A local folder, `STATE.md`, `PRD.md`, or `CONTINUE_HERE.md` is optional. Use
    `$linear-project` for genuinely missing or changed Project setup, not to manufacture local prerequisites. An
    inaccessible required Linear source is unknown: name it and continue only work that does not depend on it.
-2. Read the Project live: `get_project`, `list_documents` then `get_document` for the Spec, Architecture and Session
-   Index, `list_issues` on the Project, and `get_status_updates`. A failed read is unknown, and so is an empty issue
+2. Read the Project live ("Project setup and live context" above). A failed read is unknown, and so is an empty issue
    list for a Project with open issues; say it in the reply and never infer it from local prose. Check the issues
    against the code on `main` and `git log`; code on `main` outranks a doc (law, "Authority").
 3. For `orient` or bare invocation, read all of it, and list every ticket (Done and Canceled included) only when Andres

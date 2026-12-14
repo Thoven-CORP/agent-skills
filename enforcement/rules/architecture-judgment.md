@@ -6,7 +6,7 @@ The goal is a healthier codebase, not a side. Reuse what is sound, restructure w
 
 ## Contracts and quirks
 
-A contract is an intentional product rule: shipped behaviour on `main`, a Rule or Invariant in an Active doc, `DESIGN.md`, and the money, privacy and sign-in invariants. A quirk is incidental: an old framework default, a legacy shim, an accidental side effect, a test that pins how a thing works instead of what a caller sees. Hold every contract exactly. Over a quirk, adopt the cleaner modern default and measure the effect.
+A contract is an intentional product rule: shipped user-visible behaviour on `main`, a Rule or Invariant in an Active doc, `DESIGN.md`, and the money, privacy and sign-in invariants. A quirk is incidental: an old framework default, a legacy shim, an accidental side effect, a test that pins how a thing works instead of what a caller sees. Hold every contract exactly. Over a quirk, adopt the cleaner modern default and measure the effect.
 
 - **Protected tests.** A test on `config/merge-check-protected.txt` is a contract; changing it takes Andres's yes.
 - **Silence.** A test names a user-visible behaviour and no Active doc names it: ask main in one line before deleting it.

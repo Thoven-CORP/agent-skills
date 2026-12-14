@@ -107,7 +107,7 @@ the same write if the parent reads Todo or Backlog.
 | **Spec** | Current truth: what each surface shows and does. A native Linear document. |
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
 | **Session Index** | One entry per session: type, TL;DR, artifacts and local transcript path (workspace SKILL.md, "Session Index"). A native Linear document that replaces the Log. |
-| **Plan** | The builder plans in its board thread or its head; no plan file. Main's own scratch plan is never a Project document. |
+| **Plan** | A Project doc that holds its Slices, written when the Project needs one (`references/writing-standard.md`). A builder plans in its board thread, never in a file. |
 | **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Authority"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>`. A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
 | **Map** | The rendered view of the Project's live Linear read. Derived per invocation, never hand-edited or synchronized between skills. |
@@ -225,7 +225,7 @@ Principles: experience-first, subtract-before-you-add
 Steps
 
 1. /architect: why the card's props and slots are fixed before code, done when the types are in the report.
-2. /thoven-designer: why, match the Paper frame "Lesson card". Done when the frame and tokens are named in the report.
+2. /thoven-designer: why, build from the Paper frame "Lesson card" under the law's "Authority". Done when the frame and tokens are named in the report.
 3. /building-components: why, one composable card with slots. Done when the lab shows all 4 states.
 4. /animate: why the card's entrance is one motion decision, done when duration, easing and reduced motion are set.
 5. /better-accessibility: why the start button works from a keyboard, done when the keyboard path starts a lesson.
@@ -267,11 +267,11 @@ lint and tests out of `pre-enqueue.sh`, seven tickets measured by it would have 
 
 | Kind of task | Done is | Quantitative | Qualitative |
 |---|---|---|---|
-| Screen or flow | A named user does X on the route they reach and sees Y, desktop and phone | An e2e test that fails on the old code | A `journey-map` persona completes the journey with production-shaped data (`qa-product`); each state matches its Paper frame or lab |
+| Screen or flow | A named user does X on the route they reach and sees Y, desktop and phone | An e2e test that fails on the old code | A `journey-map` persona completes the journey with production-shaped data (`qa-product`); each state is judged against its Paper frame or lab under the law's "Authority" |
 | API or contract | A caller sends X and gets Y | A request spec on the response body | none |
 | Core mechanism: scheduling, money, student privacy, sign-in | The rule holds for every case of its class | A test at the agreed seam, red before the change | none |
 | Bug fix | The user who hit it no longer can | The repro, as a test at the class level, red before the fix | The original repro walked once |
-| Refactor | The named contracts hold with less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0; the contract tests pass | Each screen matches its Paper frame or `DESIGN.md` |
+| Refactor | The named contracts hold with less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0; the contract tests pass | Each screen looks as it did before, or as a newer frame or `DESIGN.md` says |
 | Research, spec or doc | The question is answered at the `Writes to:` path | Each question listed has an answer with its source | Andres can act on it without asking a follow-up |
 
 - **Write the outcome from the user's side:** who does what, where, and what happens. For a
@@ -325,7 +325,7 @@ A refactor:
   the old inline check finds 0; `git diff --stat` against base.
 - Both screens keep the Spec's rules for the retry and the class list. Measured: the tests for those
   rules pass, a test that pinned the old structure is rewritten and named in the report,
-  and each screen matches its Paper frame.
+  and each screen looks as it did before the change.
 ```
 
 **Claim only from Todo.** Anything past it is owned by another session. `In Progress` + assignee
@@ -339,9 +339,9 @@ is the mutex across sessions.
 
 The homes, and how current truth reads, are in `SKILL.md`, "Writing to Linear". Before work, read the Project brief, the Spec and Architecture bodies, native issues and milestones, and the latest Project Update; a link alone is not a read.
 
-A Project's Spec, Architecture and Session Index are native Linear documents in that Project, written to `references/writing-standard.md`; no template applies. A Project whose work fits one ticket keeps its spec in the ticket (`Writes to: this ticket`) and needs none of the three. Technical detail that lives in code, such as a schema or a contract file, stays at the repo path the Architecture names.
+A Project's Spec, Architecture and Session Index are native Linear documents in that Project, created from their Linear templates (status line only) and written to `references/writing-standard.md`. A Project whose work fits one ticket keeps its spec in the ticket (`Writes to: this ticket`) and needs none of the three. Technical detail that lives in code, such as a schema or a contract file, stays at the repo path the Architecture names.
 
-An accepted design source binds the surface it shows. A shipped component is the current implementation, not a newer requirement. A design or document that does not exist yet is an open question in the Spec, never invented content.
+Which source wins is the law's "Authority". A design or document that does not exist yet is an open question in the Spec, never invented content.
 
 ### Project Update
 
