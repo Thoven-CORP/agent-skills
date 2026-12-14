@@ -16,9 +16,9 @@ test("description fires on a ruling, a finished grill, and a doc update", () => 
 
 test("a ruling is written when it is said, and close only mines what that pass missed", () => {
   assert.match(skill, /## Ruling/);
-  assert.match(skill, /does not wait for capture, close, or log/);
-  assert.match(skill, /Mark each one\n\s*written, amended, missing, or contradicted/);
-  assert.match(skill, /A new snapshot fingerprint does not prove the text/);
+  assert.match(skill, /does not wait for capture, close, or the Session Index/);
+  assert.match(skill, /Mark each one written, amended,\n?\s*missing, or contradicted/);
+  assert.match(skill, /A re-read of the Project does\nnot prove the text/);
 });
 
 test("a confirmed grill or product brief is a fixed write in the same turn", () => {
@@ -29,7 +29,7 @@ test("a confirmed grill or product brief is a fixed write in the same turn", () 
 
 test("one home per kind of writing, and the write tools include documents and Project Updates", () => {
   assert.match(skill, /\| Current truth: .*\| The Project's Spec document/);
-  assert.match(skill, /\| History: .*\| The Project's Log document/);
+  assert.match(skill, /\| Sessions: .*\| The Project's Session Index document/);
   assert.match(skill, /\| Progress, risk, handoff, next step \| A Project Update/);
   assert.doesNotMatch(workflow, /### Decision entry/);
   assert.doesNotMatch(workflow, /decisions\/architecture\.md/);

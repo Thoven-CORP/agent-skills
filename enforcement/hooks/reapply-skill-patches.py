@@ -15,7 +15,7 @@ Five parts:
      but the slash-command picker filters on the frontmatter name, so a name
      like "Poteto Mode" makes /poteto-mode unfindable.
   B. Text patches — string replacements for skills that reference leaf skills
-     under a name that does not resolve here, or that carry a step Andres ruled
+     under a name that does not resolve here, or that carry a step Andres took
      out of the default flow. Applied to SKILL.md and to every
      playbook and reference file beside it, because a router's real routing
      table is spread across those.
@@ -249,7 +249,7 @@ PATCHES = [
     ),
     # Paper is the build source (Andres, 2026-11-08): the design's own values win over the
     # project's tokens, a shared component changes to fit the frame, and every difference
-    # left is a reported row or a question. The rule's home is Thoven law, Build the design.
+    # left is a reported row or a question. The rule's home is Thoven law, Authority.
     (
         "build-design",
         "description: Builds UI from a Figma file or a design image so it matches the design, using the project's existing tokens and components.",
@@ -260,12 +260,12 @@ PATCHES = [
         "A Figma link means the Figma MCP.",
         "A Paper file or frame means the Paper MCP: `get_jsx` and `get_computed_styles` for each frame at each width, desktop and phone frames both, with `get_screenshot` beside them. Those values are exact. In Thoven, Paper is the build source and the design system is reference (`andres-mode`, Parity). A Figma link means the Figma MCP.",
     ),
-    # The build source moved to the law's Build the design (Andres, 2026-11-20): a multi-screen
+    # The build source is the law's Authority (Andres, 2026-11-20): a multi-screen
     # flow's main lab replaces Paper once its frames are final. Applies after the patch above.
     (
         "build-design",
         "In Thoven, Paper is the build source and the design system is reference (`andres-mode`, Parity).",
-        "In Thoven, the build source is Thoven law's Build the design: each Paper frame's own values, or a multi-screen flow's main lab once it replaces Paper. The design system is reference.",
+        "In Thoven, the build source is each Paper frame's own values, or a multi-screen flow's main lab once it replaces Paper; Thoven law's Authority says when the code on `main` is newer and the frame is reported stale, not built. The design system is reference.",
     ),
     (
         "build-design",
@@ -285,7 +285,7 @@ PATCHES = [
     (
         "build-design",
         "Never add a token, a component variant or an arbitrary value to hit a number. Stop and ask which way to go when rounding would visibly change the design. That means more than 2px on spacing or size, or a color landing on a different step.",
-        "Hit the design's number. Use a token where it equals the value and the design's value where none does; change the shared component when the frame needs it. A project scan or test that refuses a design value gets one allowlist entry naming the design node and the reason. A layout, spacing, height or colour difference you would leave is a question for the user before you build it.",
+        "Hit the design's number. Use a token where it equals the value and the design's value where none does; change the shared component when the frame needs it. A project scan or test that refuses a design value gets one allowlist entry naming the design node and the reason. A layout, spacing, height or colour difference you would leave is a question for the user before you build it. A frame older than the surface's last change on `main` is reported stale, not built (Thoven law, Authority).",
     ),
     (
         "build-design",
@@ -338,35 +338,7 @@ PATCHES = [
         "Every structural difference between candidates (a module added, moved, merged or deleted) is grafted or rejected by name with one line of why, "
         "and a candidate that contradicts the Architecture document goes to main as a finding. "
         "The chosen design goes into the Project's Architecture document: the Shape paragraph, one Units row per unit, and the Data and contract section. "
-        "A choice that breaks one of the four measures says so beside it, with its reason. The synthesis note and the candidate folders stay scratch.",
-    ),
-    # Tickets are cut from the Architecture's Units rows, and each exit line is an outcome with its
-    # one proof (Andres, 2026-11-12 grill). The bare "Criterion 1" list had no shape, so long
-    # requirement lists filled it.
-    (
-        "to-tickets",
-        "## Acceptance criteria\n\n- [ ] Criterion 1\n- [ ] Criterion 2\n",
-        "## Exit criteria\n\n- [Outcome a person can see or a caller can observe.] Measured: [the one check that cannot pass while the outcome is false].\n",
-    ),
-    (
-        "to-tickets",
-        "Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.",
-        "Apply no triage label: the workspace allows only `Follow-up` and `Tech debt`, and a Thoven ticket is ready for an agent when it carries Exit criteria and a Workflow.",
-    ),
-    (
-        "to-tickets",
-        "\n<issue-template>\n",
-        "\nIn a Thoven Project, cut tickets from the rows of the Architecture's Units table: one ticket per row, or per few rows that share a proof. "
-        "A row other rows build on is cut first, and its ticket blocks theirs. Use the Build issue template in Linear and fill its sections. "
-        "What to build links each row. Build from links the Spec rules, screens and existing modules. Outcome links the Spec's \"Done for the product\" line the ticket serves.\n\n"
-        "**Exit criteria** is the ticket's whole definition of done: three to ten exit lines, each one outcome a person can see or a caller can observe, "
-        "then \"Measured:\" and the one check that cannot pass while the outcome is false. Start from each row's Smallest proof. "
-        "(\"A failed save keeps the text and says Try again. Measured: a test that fails the save request and reads the field and the message.\") "
-        "An exit line names any runtime check the work adds, and asks for a test of it only where the law's \"Tests come from decisions\" does.\n\n"
-        "**Workflow** sits under Exit criteria, written at cut. Run `orchestrate` on each ticket: it classifies the ticket and writes the Class line, Blocks, Principles, Steps, Moments and Main steps from its workflow blocks. "
-        "Then run `prompt-generator`: it writes each step's why and done lines and one Check per exit line, made from that line's Measured. "
-        "Show each ticket's Workflow in the quiz, so Andres confirms it with the slices, and after publishing read each ticket back from Linear and run the Workflow gates on it (`prompt-generator`, step 5).\n"
-        "\n<issue-template>\n",
+        "A choice that breaks one of the four measures says so beside it, with its reason. The synthesis note and the candidate folders stay scratch. Thoven law's Authority says which source wins when the code, a doc and a frame disagree.",
     ),
     # Reflect 2026-11-18 (session d515ee1a). blast-radius never fired when a kill switch was
     # retired or a root-cause fix was declined on an unchecked risk.

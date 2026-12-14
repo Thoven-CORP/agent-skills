@@ -5,6 +5,14 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 ---
 
+## 2026-12-13 — Session Index replaces the Log; the Project is read live
+
+> THV-2596 · applied
+
+**What happened.** The Log paraphrased rulings and the snapshot file held a source order that restated the law's ranking, so a build could follow an older Spec or frame over newer code.
+**Why.** Two homes for history and two rankings of sources.
+**What changed.** The Session Index (type, TL;DR, artifacts, transcript path) replaces the Log; the old snapshot file is deleted and the Project is read live through the Linear MCP; the writing standard is `references/writing-standard.md`; source ranking is the law's "Authority".
+
 ## 2026-12-03 — A write hold keeps its list in a file
 
 > reflect · 2026-12-03 · 34b5a095 · skill-gap · applied · seen 1
@@ -77,7 +85,7 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 **What happened.** A pendulum. The 11-12 instructions rewrite answered a 22,138-word decisions log with literal rules (rulings quoted, exactly as wide as his words, logged verbatim), and the 11-09 and 11-27 budget cuts removed the brakes ("nothing is drawn until he says yes", stay in the current mode) while keeping the accelerators. Across 23 sessions his raw dictation landed in specs, tickets and briefs (1c87b338, 26f69803), his analogies were built literally (01a20a6a), engineering detail went to him as questions (1c87b338, 96ab14f6), and brainstorms turned into work (0ed692bc, 6b300bb1).
 **Why.** Ruling step 1 put his name only on his quoted words, the Log template carried "Andres (verbatim)", step 3 sent every part his answer skipped back to him as the next question, and WORKFLOW.md had Backlog moves and follow-ups quote him. His raw words already live in the session transcripts, so copies doubled tokens and sprawl (Andres, 2026-11-30).
-**What changed.** The Log is a short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again. Ruling step 1: a rule from chat is plain product words linked to its dated Log entry; step 2: "Andres (his answer, paraphrased)"; step 3 (write no more than his words cover) is cut and the Fixed writes rows point at steps 1–3. Completion, WORKFLOW.md (Backlog, Log row, labels, Follow-ups), PROJECT_SNAPSHOT.md and eval 05 match. "Picture first" drops the table as a lead. The Log template in Linear still says "Andres (verbatim)" and needs the same edit there.
+**What changed.** The Log is a short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again. Ruling step 1: a rule from chat is plain product words linked to its dated Log entry; step 2: "Andres (his answer, paraphrased)"; step 3 (write no more than his words cover) is cut and the Fixed writes rows point at steps 1–3. Completion, WORKFLOW.md (Backlog, Log row, labels, Follow-ups), the old snapshot file and eval 05 match. "Picture first" drops the table as a lead. The Log template in Linear still says "Andres (verbatim)" and needs the same edit there.
 
 ---
 
@@ -85,7 +93,7 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1
 
-**What happened.** On 2026-11-23 Andres ruled "Own what you find" (Spec S19, S31, S32): "things that are like fixes and things that are found during review need to be either added as a sub-issue and worked on or just fixed". A sweep found about twenty skill lines that still taught filing instead. Here: the Pitfalls line "File a finding as its own `Follow-up` or `Tech debt` ticket" and WORKFLOW.md "Follow-ups", which had builders file each problem a round left.
+**What happened.** On 2026-11-23 Andres decided "Own what you find" (Spec S19, S31, S32): "things that are like fixes and things that are found during review need to be either added as a sub-issue and worked on or just fixed". A sweep found about twenty skill lines that still taught filing instead. Here: the Pitfalls line "File a finding as its own `Follow-up` or `Tech debt` ticket" and WORKFLOW.md "Follow-ups", which had builders file each problem a round left.
 **Why.** The labels were written as the home for every finding, so a quiet follow-up never closed.
 **What changed.** The Pitfall and WORKFLOW.md "Follow-ups" now fix a finding in its round or make it a sub-issue; `Follow-up` marks only a deferral Andres agreed and `Tech debt` only a problem outside the feature, after his yes. The DEFERRING line and the description's "follow-ups list to file" trigger changed with them.
 
@@ -121,7 +129,7 @@ editing SKILL.md.** New entries go on top. Keep each one to: what happened, why,
 
 **What changed.** "Writing to Linear" gives each kind of writing one home: Spec, Architecture, Log, ticket. A ruling edits the Spec in place and adds a Log entry. Project documents get size limits. WORKFLOW teaches the ticket and its exit criteria and drops the milestone ladder. Handoffs pass links, not summaries. map.js input moved to `references/map-input.md`.
 **Why.** The decision entry was history-shaped, so specs grew to 183 headings.
-**More.** `releases/2026-11-12-instructions-rewrite.md`
+**More.** `archive/releases/2026-11-12-instructions-rewrite.md`
 
 
 ## 2026-11-05 — a bundle yes is not a ruling on an unstated cost

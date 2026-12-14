@@ -21,7 +21,7 @@ the corpus.
 
 **What happened.** The credential close-out and the Music Passport both missed the product with green checks. A Passport-sized project wrote about 131,800 words of documents, a sent brief ran about 2,250 words, and 43 of 46 builders loaded main's working-style skill.
 **Why.** The skills told agents to write history into the final answer, restate the source at every hand-over, and run the same check in several rounds.
-**What changed.** Linear has Spec, Architecture and Log document templates and a Build ticket template. workspace, andres-mode, dispatch-work, verify, the law and the rule files were rewritten to match. Full record: `releases/2026-11-12-instructions-rewrite.md`.
+**What changed.** Linear has Spec, Architecture and Log document templates and a Build ticket template. workspace, andres-mode, dispatch-work, verify, the law and the rule files were rewritten to match. Full record: `archive/releases/2026-11-12-instructions-rewrite.md`.
 **Still open.** Nothing was proven before landing, by Andres's choice. The release file lists what is untried and what was left open.
 
 ---
@@ -45,7 +45,7 @@ internally green while describing different Projects or different working trees.
 optional organizer pane the synchronization point. It offered no immutable evidence package for
 the main session to inspect.
 
-**What changed.** Workspace and feature-ledger now share a pure Project snapshot and stable
+**What changed.** Workspace and feature-ledger now share a pure Project read and stable
 fingerprint. Meta is optional. The main session owns synthesis and approved shared writes. Agents
 own bounded path sets; disjoint green units commit exact paths, same-file edits serialize through a
 named integration session, and red work returns an evidence receipt instead of an ambiguous dirty
@@ -144,7 +144,7 @@ P1 — same skip, other doors:
    correct."
 6. Rename leftover "the gate" in `workspace` `capture` to "checkout
    scan".
-7. Ungated writers: `implement`, `architect`, `qa`, `writing-plans`,
+7. Ungated writers: `implement`, `architect`, `qa`,
    `to-spec`, `to-tickets`, `orchestrate`.
 8. Cut frontend `CLAUDE.md` restatements (board, wrong folder tree,
    "nine rules", "no code").
@@ -275,8 +275,6 @@ gated skills as shipped in `45fc301`, always-loaded `CLAUDE.md` /
 46. `implement` — writes and commits. 14 lines. No Linear. MUST.
 47. `architect` — default is implement, no human checkpoint. MUST.
 48. `qa` — fix source, commit each fix. MUST.
-49. `writing-plans` — invents `docs/superpowers/plans/YYYY-MM-DD-…`.
-    `AGENTS.md` says never invent a path. MUST.
 50. `to-spec` / `to-tickets` — publish Linear issues, apply
     `ready-for-agent` (not in the label set). MUST.
 51. `orchestrate` — front door to the ungated writers. MUST.
@@ -286,7 +284,7 @@ gated skills as shipped in `45fc301`, always-loaded `CLAUDE.md` /
 53. `design-workflow-outline`, `plan-eng-review`, `preflight` — write
     files / checked-in tests. MUST.
 54. `publish` — deploys. No Linear. MUST.
-55. `session-memory` — writes the Log. "Do not log while red" lives
+55. The retired session skill wrote the Log. "Do not log while red" lives
     only in `workspace`. SHOULD.
 56. `cco-audit` — still tells the agent to write `TODO.md`. Frozen
     2026-08-14. Separate bug.
@@ -350,7 +348,7 @@ Not yet in a per-skill LEARNINGS:
 82. Agent records decisions about its own abstractions, not the
     drawing. ("discovery dashboard", "held code.")
 83. Linear milestone / Project descriptions stay stale after decisions
-    change. Andres ruled *against* a mechanical check during Design:
+    change. Andres decided *against* a mechanical check during Design:
     *"it creates a test that does not allow me to be dynamic."*
 84. Hand-built fixtures supply values production never emits. Suites
     green. (`files_count`, reviewed toast.)
@@ -408,7 +406,7 @@ W3. **`recall` / `automate-me` point at the wrong store.** They name
     One new branch on those pointers: Claude Code sessions.
 
 W4. **Writer-skill descriptions have no `Writes to:` / session-gate
-    branch.** `implement`, `architect`, `writing-plans`, `to-spec` fire
+    branch.** `implement`, `architect`, `to-spec` fire
     on "commit", "design this", "before touching code." Add the branch
     or they keep starting on Todo.
 
@@ -474,9 +472,6 @@ W18. **One gate invocation.** The bash+JSON block is in three files.
 
 W19. **`workspace log` is a no-op.** Named in three always-loaded
      files. Not a command. Cut or point at the skill.
-
-W20. **`writing-plans` invented path** is a second source against
-     `Writes to:`. Description and body: the issue names the path.
 
 Not this list: script fail-closed (17), DialKit-the-widget (68),
 lefthook branch names (94). Those are code,

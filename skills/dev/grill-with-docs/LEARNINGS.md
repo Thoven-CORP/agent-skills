@@ -9,7 +9,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 > THV-2338 · skill directory · merge · applied
 
-**What happened.** Andres ruled the third-party grill skill (Matt Pocock's) cut, merged into this one.
+**What happened.** The third-party grill skill (Matt Pocock's) was cut and merged into this one.
 **Why.** This skill already overrode its question format and its "the decisions are the user's", so what stayed in it was the design tree, the frontier, the recommended answer and the done rule.
 **What changed.** A Rounds section carries those, with the AskUserQuestion format and the engineering-choices rule folded in. The handoff to it is gone.
 
@@ -52,11 +52,11 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-11-12 — Close writes the Spec and a Log entry
 
-> instructions rewrite · 2026-11-12 · meta-analysis · ruling · applied · seen 1
+> instructions rewrite · 2026-11-12 · audit · ruling · applied · seen 1
 
 **What changed.** Close rewrites the Spec or Architecture section in place and logs his words, the question and the rejected options; `to-spec` left the chain.
 **Why.** Passport's spec reached 110,674 words with history inside every row.
-Pointer: `releases/2026-11-12-instructions-rewrite.md`.
+Pointer: `archive/releases/2026-11-12-instructions-rewrite.md`.
 
 ## 2026-10-31 — a confirmed ruling is written before the next task
 

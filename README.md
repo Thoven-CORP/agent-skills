@@ -196,7 +196,7 @@ If detection is ambiguous, the skill asks once.
 | `/to-issues` | `/to-tickets` |
 | `/brainstorm` | `/grill-with-docs` then `/architect` |
 | `/investigate` (generic) | `/debug` |
-| `/dev` (GSD conductor) | retired — `/writing-plans` + `/to-tickets`. `app/dev/` proto routes stay |
+| `/dev` (GSD conductor) | retired — `/to-tickets`. `app/dev/` proto routes stay |
 | `codebase-memory` (`codebase-memory-mcp`) | `/graphify` + the `graphify` CLI (2026-08-21) |
 | `dialkit` | `/interface-craft` — it absorbed dialkit whole (2026-09-03) |
 | `future-improvements` | retired — law, "Own what you find" (2026-11-23) |

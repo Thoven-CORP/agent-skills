@@ -20,8 +20,8 @@ New entries on top. Each one: what happened, why, what changed.
 > THV-2338 · 2026-12-02 · skill directory ruling · applied · seen 1
 
 **What happened.** The frontend and backend routing tables, dispatch-work's skills table and prompt-generator's skill mappings each kept their own list, and they named cut and kept skills.
-**Why.** Andres ruled every dev skill routed, kept or cut (skill directory, 2026-12-02); orchestrate holds the one routing index.
-**What changed.** references/frontend.md and references/backend.md became references/skill-index.md (80 routed skills by family, with job, use for, not for, fires at). The schemas list only routed skills, and check-skill-routes.sh checks them against the index. The playbook-design method (pstack's, cut by the directory) is references/design-a-workflow.md, and the trail is the board thread.
+**Why.** The skill directory (2026-12-02) set every dev skill as routed, kept or cut; orchestrate holds the one routing index.
+**What changed.** references/frontend.md and references/backend.md became references/skill-index.md (79 routed skills by family, with job, use for, not for, fires at). The schemas list only routed skills, and check-skill-routes.sh checks them against the index. The playbook-design method (pstack's, cut by the directory) is references/design-a-workflow.md, and the trail is the board thread.
 
 ---
 
@@ -37,8 +37,8 @@ New entries on top. Each one: what happened, why, what changed.
 
 ## 2026-11-12 — Routing drops to-spec and the spec-stage plan
 
-> instructions rewrite · 2026-11-12 · meta-analysis · ruling · applied · seen 1
+> instructions rewrite · 2026-11-12 · audit · ruling · applied · seen 1
 
-**What changed.** Removed the `/to-spec` row; `/writing-plans` is a builder's scratch plan; the feature chain ends at `/to-tickets`.
+**What changed.** Removed the `/to-spec` row; a builder's steps on one ticket are plain work in its Workflow; the feature chain ends at `/to-tickets`.
 **Why.** Both were a second spec shape and a hidden brief.
-Pointer: `releases/2026-11-12-instructions-rewrite.md`.
+Pointer: `archive/releases/2026-11-12-instructions-rewrite.md`.

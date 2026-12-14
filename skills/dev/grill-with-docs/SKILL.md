@@ -25,7 +25,7 @@ JSON
 
 Exit 1 → `workspace` `start` (claim In Progress, milestone, assignee, tool comment). Re-run.
 
-Shipped product code is out of scope. Protos and `app/dev/` routes are in. The issue's
+Code on `main` outranks every doc and design (Thoven law, "Authority"): read it before you grill a doc or frame that predates it. Protos and `app/dev/` routes are in scope. The issue's
 `Writes to:` path is the only document this session must finish.
 
 When the gate is green, run the rounds.
@@ -43,13 +43,13 @@ Rounds are done when the frontier is empty, every branch visited and nothing sil
 
 ## Close
 
-When Andres answers, run workspace `update THV-n grill` in that turn. The question, his answer
-in plain words and the options he turned down go in a Log entry. The Spec or Architecture section the
-answer changes is rewritten in place to say what is now true.
+When Andres answers, run workspace `update THV-n grill` in that turn. The Spec or Architecture section the
+answer changes is rewritten in place, as workspace's `references/writing-standard.md` says. Nothing else is written
+there: the Session Index entry belongs to workspace.
 
 Before any build, show him one table, a row per answer: his answer, the change it makes, where it
 lands (Spec or Architecture section, frame or ticket) and the exit line that checks it. Build only
 after he confirms the table, because answers that skip this step are lost before the build.
 
-Done when the reply links that section and the log entry, he has confirmed the table, and
+Done when the reply links that section, he has confirmed the table, and
 `Writes to:` is finished.

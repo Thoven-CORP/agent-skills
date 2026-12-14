@@ -64,7 +64,7 @@ auto_skills=(
   better-accessibility better-colors
   better-interface better-layout better-typography better-ui
   emil-design-eng interface-craft interface-review transitions-dev
-  writing-plans writing-for-agents
+  writing-for-agents
   build-design state-machine variant
 
   # tstack PR skills that orchestrate and dispatch-work route to

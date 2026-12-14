@@ -129,10 +129,6 @@
         "skillPath": "skills/dev/linear-project/SKILL.md"
       },
       {
-        "name": "meta",
-        "skillPath": "skills/dev/meta/SKILL.md"
-      },
-      {
         "name": "orchestrate",
         "skillPath": "skills/dev/orchestrate/SKILL.md"
       },
@@ -191,10 +187,6 @@
       {
         "name": "run-on-mini",
         "skillPath": "skills/dev/run-on-mini/SKILL.md"
-      },
-      {
-        "name": "session-memory",
-        "skillPath": "skills/dev/session-memory/SKILL.md"
       },
       {
         "name": "simplify",
@@ -536,12 +528,6 @@
           "installedFolderHash": "3ea32633400891ee17753ea9b16cf68aa2191d78"
         },
         {
-          "name": "meta",
-          "skillPath": "skills/dev/meta/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "aec26dcf2a6094f7c9ccb3557493da375271ee8d"
-        },
-        {
           "name": "notion-workspace-executor",
           "skillPath": "skills/exec/notion-workspace-executor/SKILL.md",
           "installedFolderPresent": true,
@@ -618,12 +604,6 @@
           "skillPath": "skills/dev/research-orchestration/SKILL.md",
           "installedFolderPresent": true,
           "installedFolderHash": "5427466542d338455c13b8ccdd9abb5b95b905c3"
-        },
-        {
-          "name": "session-memory",
-          "skillPath": "skills/dev/session-memory/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "86553d7cb5048f0c09a1b4fd66339f4597c13992"
         },
         {
           "name": "testing-runbook-generator",
@@ -1624,12 +1604,6 @@
           "installedFolderHash": "ce24892bd2d4b9e7fd5ac9b95c03175e18bef388"
         },
         {
-          "name": "implement-spec",
-          "skillPath": "skills/engineering/implement-spec/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "0cfefc751d0cb64f0c948ffcb17e13b94e778f08"
-        },
-        {
           "name": "improve-codebase-architecture",
           "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
           "installedFolderPresent": true,
@@ -1693,14 +1667,7 @@
     },
     {
       "source": "obra/superpowers",
-      "skills": [
-        {
-          "name": "writing-plans",
-          "skillPath": "skills/writing-plans/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "cc97fa00eb2ccd4f283e34eb2ba06a48e1e679f7"
-        }
-      ]
+      "skills": []
     },
     {
       "source": "vercel-labs/agent-browser",

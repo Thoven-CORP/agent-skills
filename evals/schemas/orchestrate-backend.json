@@ -32,7 +32,6 @@
         "arena": "One non-trivial artifact with real competing paths, best when the result is measurable on several levers.",
         "interrogate": "A contested design, spec or architecture document; \"challenge this\", \"tear this apart\".",
         "to-tickets": "A settled plan, spec or conversation that becomes tickets with blocking edges.",
-        "writing-plans": "A multi-step task with a spec, before touching code, as a scratch plan.",
         "thoven-branding": "Emails, parent notices, in-app and component text, buttons, headlines, public pages, ads and social posts; labels, errors and empty states.",
         "check-build": "The narrowest check, lint and type-check on touched files, and the tests a commit reaches, before saying done.",
         "write-tests": "Writing, changing, auditing or deleting a test; a test-first change; tests that keep failing in CI.",

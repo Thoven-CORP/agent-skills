@@ -23,7 +23,7 @@ Everything else gets no brief. That includes a single read shown through React Q
 
 ## 1. Find what exists
 
-- Read the Project's Spec and Architecture documents and the design source the issue names. Read the source's REJECTED block too. A state the design draws is a state, and a state it rejected stays out.
+- Read the Project's Spec and Architecture documents and the design source the issue names, under the law's "Authority": the enum and flow on `main` come first. Read the source's REJECTED block too. A state the design draws is a state unless `main` contradicts it, and a state it rejected stays out.
 - Read the code the feature touches. In the backend, find the model's `enum :status` and every write to that column (`rg -n 'update(_column|_columns|!)?\(.*\b(status|state):' app`). In the frontend, find the hooks and components that hold the flow. Use `graphify-out/` for callers that a text search misses.
 
 Done when: each existing status value and each place that writes it is listed with `file:line`.
@@ -91,7 +91,7 @@ Done when: every invariant has a check or names the type that enforces it, and e
 ## 6. Draw it and record it
 
 - **Diagram.** When statechart ran, its `chart.mmd` is the diagram, because it was checked rather than drawn. Otherwise write a Mermaid `stateDiagram-v2` from the transition table, with compound states as nested blocks and parallel regions split by `--`. For a flow across services, add a `sequenceDiagram`. Put the diagram on a page made with the `visual-artifacts` skill and open it (where diagrams go: andres-mode, "Documents default to visual").
-- **Record.** The transitions, owner and invariants go in the Project's Architecture document, under State rules, numbered A1, A2 …, each with its reason; status payload fields and enum changes go under Data and contract. Use the `workspace` skill, or write to the path the issue's `Writes to:` line names. The HTML page is only a view of it.
+- **Record.** The transitions, owner and invariants go in the Project's Architecture document, under State rules, numbered A1, A2 …; status payload fields and enum changes go under Data and contract. Write them as workspace's `references/writing-standard.md` says, through the `workspace` skill or to the path the issue's `Writes to:` line names. The HTML page is only a view of it.
 
 Done when: the page is open with its path in the reply, and the Architecture sections are written and read back.
 

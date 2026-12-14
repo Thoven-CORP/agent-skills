@@ -82,7 +82,7 @@ A draft PR sets In Progress. An opened PR, a review request and ready-to-merge s
 merge into a Project's integration branch sets Merged, into `main` Done. This is the main team
 (`THV`); Deployment and Lab keep their own rules. A ticket with no PR (a document, research) moves
 by hand: In Review when the work is at its path, Done when every exit criterion is measured true (main's
-reading; the rulings cover pull requests).
+reading; the sentences above cover pull requests).
 
 **Born in Todo.** Create an issue with `state` left out; the THV team default is Todo (read from
 Linear 2026-11-05). Pass `In Progress` instead when this session starts the work in the same turn.
@@ -106,11 +106,11 @@ the same write if the parent reads Todo or Backlog.
 |---|---|
 | **Spec** | Current truth: what each surface shows and does. A native Linear document. |
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
-| **Log** | A short paraphrased history of what was worked on, decided and brainstormed, so a later session does not ask again (workspace SKILL.md, "Writing to Linear"). A native Linear document. |
+| **Session Index** | One entry per session: type, TL;DR, artifacts and local transcript path (workspace SKILL.md, "Session Index"). A native Linear document that replaces the Log. |
 | **Plan** | The builder plans in its board thread or its head; no plan file. Main's own scratch plan is never a Project document. |
-| **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Build the design"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>`. A surface with two live artifacts has no contract. |
+| **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Authority"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>`. A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
-| **Map** | The rendered view of the current Project snapshot. Derived per invocation, never hand-edited or synchronized between skills. |
+| **Map** | The rendered view of the Project's live Linear read. Derived per invocation, never hand-edited or synchronized between skills. |
 
 ### Reserved words
 
@@ -324,7 +324,7 @@ A refactor:
 - No other copy of that rule is left, and the diff deletes more than it adds. Measured: `rg` for
   the old inline check finds 0; `git diff --stat` against base.
 - Both screens keep the Spec's rules for the retry and the class list. Measured: the tests for those
-  rules pass, a test that pinned the old structure is rewritten and named in the report's Rulings,
+  rules pass, a test that pinned the old structure is rewritten and named in the report,
   and each screen matches its Paper frame.
 ```
 
@@ -339,7 +339,7 @@ is the mutex across sessions.
 
 The homes, and how current truth reads, are in `SKILL.md`, "Writing to Linear". Before work, read the Project brief, the Spec and Architecture bodies, native issues and milestones, and the latest Project Update; a link alone is not a read.
 
-A Project's Spec, Architecture and Log are native Linear documents in that Project, created from their templates. A Project whose work fits one ticket keeps its spec in the ticket (`Writes to: this ticket`) and needs none of the three. Technical detail that lives in code, such as a schema or a contract file, stays at the repo path the Architecture names.
+A Project's Spec, Architecture and Session Index are native Linear documents in that Project, written to `references/writing-standard.md`; no template applies. A Project whose work fits one ticket keeps its spec in the ticket (`Writes to: this ticket`) and needs none of the three. Technical detail that lives in code, such as a schema or a contract file, stays at the repo path the Architecture names.
 
 An accepted design source binds the surface it shows. A shipped component is the current implementation, not a newer requirement. A design or document that does not exist yet is an open question in the Spec, never invented content.
 
@@ -365,10 +365,10 @@ for remote checks and separate worktrees for remote coding. See
 
 ### Pure skill boundary and synthesis
 
-`workspace` reads the disclosed Project snapshot protocol, synchronizes no hidden state and relies on
-no previous invocation. It owns mechanical orientation, lifecycle, capture, close, Map, and log.
+`workspace` reads the Project live through the Linear MCP, synchronizes no hidden state and relies on
+no previous invocation. It owns orientation, lifecycle, capture, close, Map, and the Session Index.
 
-The main session owns synthesis. It personally reads the snapshot fingerprint, every blocker and
+The main session owns synthesis. It personally reads the Project's live state, every blocker and
 unknown, semantic forks, bounded-agent receipts, and the exact proposed write set. Subagents inspect
 bounded evidence only; they do not mutate shared Project state or Linear.
 
@@ -475,7 +475,7 @@ DOCUMENTS
 - Write to the record or technical path "Writes to:" names. Done when its exit criteria pass, not merely when it exists. Then set In Review (no pull request moves it).
 - If the grill produces build work, run /to-tickets after Andres asks.
 - New top-level docs/ folders are Andres's call. Ask in a comment.
-- Current truth lives in the Project's Spec and Architecture; why it changed lives in the Log. A ticket links the headings it builds.
+- Current truth lives in the Project's Spec and Architecture; what each session did lives in the Session Index. A ticket links the headings it builds.
 
 BUILDING
 - Every issue is vertical through both repos, and demoable alone.
@@ -505,7 +505,6 @@ DEFERRING
 
 - **Count a branch's own commits with `main..HEAD`.** A bare `--since` counts commits the branch
   inherited and reports dormant branches as busy.
-- **Take the log watermark from `git log -1 --format=%aI`,** not the date written inside an entry.
 - **Use whichever Linear MCP is actually loaded.** In Claude Code that is the plugin connector
   (`mcp__plugin_linear_linear__*`); other clients may only load the UUID one
   (`mcp__claude_ai_Linear__*`). Before declaring either dead, call a read (`list_issues`) and
@@ -518,7 +517,7 @@ DEFERRING
   child normally has cycle null). Adding a Backlog issue to the active cycle also moves it to Todo
   silently, so the same check applies there.
 - **Confirm the live write tool with a read, then use it.** Issue text is `save_issue`. A comment is `save_comment`. A native document is `save_document`. The Project description is `save_project`. A Project Update is `save_status_update`, and it includes a health value (`onTrack`, `atRisk`, or `offTrack`). These names were read from the Linear connector on 2026-10-30. A client whose tool list differs uses the name that read returns. An unknown tool name reports as "failed to connect," not "unknown tool." If reads work and a write cannot connect, check the tool name before retrying.
-- **Cancel an issue to close it,** so the id keeps resolving. Edit a Spec section in place when it changes; the option it replaced goes in the Log.
+- **Cancel an issue to close it,** so the id keeps resolving. Edit a Spec section in place when it changes; the line it replaced is deleted (`references/writing-standard.md`).
 - **Read a merge before trusting it.** `.claude/launch.json` merges cleanly and wrong across
   worktrees, taking the other checkout's port.
 - **Staging and publish are not on the board.** They live in the GitHub Releases on `prod/` tags.

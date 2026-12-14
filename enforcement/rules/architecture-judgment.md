@@ -1,16 +1,16 @@
 # Architecture judgment
 
-Read this before you add a module, flag or shim, or change a seam. It serves every session: ad-hoc fixes, upgrades and ticket builds. The law's "Truth order" ranks contracts over quirks; this page is how to build to it.
+Read this before you add a module, flag or shim, or change a seam. It serves every session: ad-hoc fixes, upgrades and ticket builds. The law's "Authority" line says which source wins; this page is how to build to it.
 
 The goal is a healthier codebase, not a side. Reuse what is sound, restructure what is bent, retire what is stale, and leave each file more accurate than you found it. The module's seam says which tool fits.
 
 ## Contracts and quirks
 
-A contract is an intentional product rule: the approved Spec, `DESIGN.md`, the money, privacy and sign-in invariants, the flows Andres named. A quirk is incidental: an old framework default, a legacy shim, an accidental side effect, a test that pins how a thing works instead of what a caller sees. Hold every contract exactly. Over a quirk, adopt the cleaner modern default and measure the effect.
+A contract is an intentional product rule: shipped behaviour on `main`, a Rule or Invariant in an Active doc, `DESIGN.md`, and the money, privacy and sign-in invariants. A quirk is incidental: an old framework default, a legacy shim, an accidental side effect, a test that pins how a thing works instead of what a caller sees. Hold every contract exactly. Over a quirk, adopt the cleaner modern default and measure the effect.
 
 - **Protected tests.** A test on `config/merge-check-protected.txt` is a contract; changing it takes Andres's yes.
-- **Silence.** A test names a user-visible behaviour and the Spec says nothing about it: ask main in one line before deleting it.
-- **Rewrite at the owner.** A test or lint rule that pins a quirk is rewritten where it lives (the test file, the lint plugin, `.oxlintrc.json`) and named in Rulings with its superseding line. The design stands and CI follows it.
+- **Silence.** A test names a user-visible behaviour and no Active doc names it: ask main in one line before deleting it.
+- **Rewrite at the owner.** A test or lint rule that pins a quirk is rewritten where it lives (the test file, the lint plugin, `.oxlintrc.json`) and the PR names the line it replaces.
 - **A lint failure points at a primitive.** Fix the primitive. A suppression or workaround that satisfies the rule and leaves the primitive bent is the failure.
 
 ## A bad seam
