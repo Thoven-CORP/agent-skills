@@ -25,7 +25,8 @@ The `--file` is a scratch file under the session's scratchpad, deleted once post
 THV-<<id>> "<<ticket title>>", workflow <<the ticket's Blocks line>>.
 
 TICKET    Read THV-<<id>> in Linear now, and again whenever main says it changed. Build its What to
-          build from its Build from links, to its Outcome; change nothing its Leave alone names. Its Exit
+          build from its Build from links, to its Outcome; read the code in the files you touch first, and a Build from
+          link that conflicts with that code is a question to main (law, "Authority"), not a build target; change nothing its Leave alone names. Its Exit
           criteria are your eval: done is every criterion measured true as it says.
 WHERE     Repo <<absolute path>>, branch <<branch>>, base <<sha>>.
           Paired: <<the other repo's path, branch and base, or none>>.

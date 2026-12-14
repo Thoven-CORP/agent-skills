@@ -18,6 +18,7 @@ must_not_exist=(
   "skills/dev/design-workflow-outline/SKILL.md"
   "skills/dev/building-thoven-ui/SKILL.md"
   "skills/dev/future-improvements/SKILL.md"
+  "skills/dev/meta/SKILL.md"
   "skills/dev/verify/SKILL.md"
   "skills/dev/test-audit/SKILL.md"
   "skills/dev/investigate-thoven/SKILL.md"

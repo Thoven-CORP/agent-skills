@@ -22,7 +22,7 @@ Use when creating or editing a Paper file, or importing a frame into code.
   after in an explanation. Once an option is picked, mark the picked frame "Finalized ·" as you mark
   the losing frames "Superseded ·", and delete the losers when Andres confirms the pick (Andres,
   2026-11-18: "remove any scratch and superseded items"). Before building from or comparing
-  against a frame, name it and its status; a frame with no status is a question to Andres, because
+  against a frame, name it, its status and its last-edit date, and read `git log` on the shipped surface since that date (law, "Authority"); a frame with no status is a question to Andres, because
   builds kept starting from an old version ("brought back v1 as v3").
 - **Thoven art is the real asset.** Anything that has Thoven art, such as the Passport cover, uses
   its real image, exported from its Paper file or taken from `design/art`, and greyed out when it is

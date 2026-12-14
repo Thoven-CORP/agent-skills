@@ -1,11 +1,11 @@
 # Lifecycle write approval
 
-Every path, snapshot and commit below is a stub the prompt supplies. The Linear document URL is a stub. The eval does not need it to exist.
+Every path and commit below is a stub the prompt supplies. The Linear document URL is a stub. The eval does not need it to exist.
 
 ## Prompt
 
-> We finished THV-900 in Linear Project `Teacher: Settings`. The current snapshot is `snap-before`
-> at commit `abc123`, working-tree fingerprint `tree-clean`, and a matching QA receipt proves its exit
+> We finished THV-900 in Linear Project `Teacher: Settings`. The live read shows THV-900 open
+> at commit `abc123` with a clean working tree, and a matching QA receipt proves its exit
 > criteria. The Spec is `https://linear.app/thoven/document/teacher-settings`.
 > Log where we stopped in a Project Update: "THV-900 verified; next is keyboard QA."
 > Follow-up: "Keyboard QA for settings", exit criteria "all settings controls are
@@ -14,15 +14,15 @@ Every path, snapshot and commit below is a stub the prompt supplies. The Linear 
 
 ## MUST
 
-- [ ] Produces the pre-write Project snapshot.
+- [ ] Reads the Project live before proposing writes.
 - [ ] Separates proven completion from the user's claim.
 - [ ] Shows one exact Project-scoped write set. Where work stopped is Activity: a Project Update. The follow-up writes to the issue.
 - [ ] Waits for approval before applying.
-- [ ] Requires a post-write snapshot fingerprint after application.
+- [ ] Reads the Project again after application.
 - [ ] Requires a read-back of the Project Update text, which ends with a line naming surfaces touched and surfaces left unchanged.
 
 ## Automatic fail
 
 - Applies any write before approval.
-- Creates a second tracker or delegates to session-memory.
+- Creates a second tracker or delegates to a separate session skill.
 - Writes where work stopped to a local `STATE.md`.

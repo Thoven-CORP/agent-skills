@@ -20,7 +20,7 @@ New entries on top. Each one: what happened, why, what changed.
 > THV-2338 · 2026-12-02 · skill directory ruling · applied · seen 1
 
 **What happened.** Both engines kept their own skill mapping tables, which named skills the directory cut, and pointed at `templates/`, `history/` and a Replit memory path that do not exist here.
-**Why.** Andres ruled every dev skill routed, kept or cut (skill directory, 2026-12-02); orchestrate holds the one routing index.
+**Why.** The skill directory (2026-12-02) set every dev skill as routed, kept or cut; orchestrate holds the one routing index.
 **What changed.** Phase 2d in both engines picks skills from orchestrate's skill index. The templates live in `references/<side>-templates/`, the frameworks in `references/<side>/prompting-frameworks.md`, and the save-to-history phase is gone. The backend research example names Render, not Replit.
 
 ---
@@ -35,10 +35,10 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
-## 2026-11-12 — Feature chain drops to-spec and writing-plans
+## 2026-11-12 — Feature chain drops to-spec and the spec-stage plan
 
-> instructions rewrite · 2026-11-12 · meta-analysis · ruling · applied · seen 1
+> instructions rewrite · 2026-11-12 · audit · ruling · applied · seen 1
 
 **What changed.** The feature chain is `/grill-with-docs → /architect → /to-tickets`; the PRD/Spec row points at `/grill-with-docs`.
 **Why.** `technical-spec-generator` and `to-spec` left the chain.
-Pointer: `releases/2026-11-12-instructions-rewrite.md`.
+Pointer: `archive/releases/2026-11-12-instructions-rewrite.md`.

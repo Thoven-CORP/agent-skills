@@ -91,7 +91,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 **What happened.** The homework wizard grill ran a rhythm audit and found off-grid vertical gaps
 that no check had caught. The drawers on the same surfaces hand-rolled their saving and error
-states, and set duo glyphs on white tiles. Andres ruled the craft rules belong in this skill, not
+states, and set duo glyphs on white tiles. Andres decided the craft rules belong in this skill, not
 in `interface-craft`: *"interface craft is not our skill; if anything we need to apply it to thoven
 designer, the edits."* He also ruled on Oct 22 that icons sit straight on their row or panel, a
 row's open action is a neutral 3D button rather than "Open ›" text, and the row highlight alone
@@ -237,7 +237,7 @@ app already carries many middle-dot strings. Leave them unless asked, and add no
 > reflect · 2026-08-28 · memory:feedback_design_system_enforced_vs_emergent · skill-gap · applied · seen 1
 
 **What happened.** Fork D205. A decision said resting destructive buttons are outline rose. The
-proto drew solid rose and AccountPanel shipped the proto's version. Andres ruled the proto stands.
+proto drew solid rose and AccountPanel shipped the proto's version. Andres decided the proto stands.
 *"There is a difference between standards that exist and we can enforce (fredoka and figtree), vs
 things that can be created and changed as we implement... some primitives may shift. But in general
 we find and start consolidating into a system over time, and don't let sprawl happen for no

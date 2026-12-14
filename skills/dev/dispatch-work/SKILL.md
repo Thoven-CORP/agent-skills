@@ -15,8 +15,8 @@ the ticket. The thread is the build's one log (THV-2217): no brief, state, repor
 ## Pitfalls
 
 - Make a small visual correction from Andres yourself, exactly as worded, and measure its computed style before you report. Dispatch multi-file builds only. (LEARNINGS 2026-10-01)
-- Compare the ticket's flow wording with the frames it names before you dispatch. The frame wins on what it shows: fix the ticket in Linear first. (LEARNINGS 2026-10-09)
-- Write each ruling Andres gave in chat into the spec before dispatch, in plain words linked to its Log entry, and link it from the ticket's Build from. (LEARNINGS 2026-09-27)
+- Compare the ticket's flow wording with the frames it names before you dispatch, under the law's "Authority". Fix the ticket in Linear first. (LEARNINGS 2026-10-09)
+- Write each ruling Andres gave in chat with `workspace` (Ruling) before dispatch; the ticket's Build from links the edited heading. (LEARNINGS 2026-09-27)
 - Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
 - Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-22)
 - Put a batch of findings Andres reports through [review.md](references/review.md) "Handling findings", grouped by cause, before any fix dispatches. A cause that is a module's shape gets an architecture pass over that flow first. (LEARNINGS 2026-11-30)
@@ -43,8 +43,7 @@ Build from, Exit criteria, Workflow and Leave alone, as the workspace Build tick
 ([WORKFLOW.md](../workspace/references/WORKFLOW.md), "Exit criteria"): what done is and how it is
 measured, never a list of steps.
 
-1. Read the ticket, the spec rules and architecture units it links, and the Project's latest
-   Update. A ruling the spec lacks goes in with `workspace` `update THV-n grill`.
+1. Read the ticket, the Active docs it links, and the Project's latest Update. Check each against the code on `main` (law, "Authority"). A ruling the docs lack goes in with `workspace` `update THV-n grill`.
 2. Fill [references/brief.md](references/brief.md) from the ticket and its Workflow, and post it as the
    root of the build's thread.
 
@@ -75,7 +74,7 @@ reply: answer it in the thread, then tell the builder the answer's id.
 | `DONE`, each exit criterion measured | Step 5 |
 | `DONE` with a criterion unmeasured | Send it back: "Measure every exit criterion." |
 | `DONE_WITH_CONCERNS` | As `DONE`; the concerns join the review's findings |
-| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions` (one call per message, plain English, pick + hinge), and his answer goes into the spec |
+| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions` (one call per message, plain English, pick + hinge), and his answer is written with `workspace` (Ruling), which Build from links |
 | `BLOCKED` | Context gap: answer it. Too hard: a fresh builder one model tier up. Too big: split the ticket |
 
 A correction is an edit to the ticket line in Linear, then one message to a running builder:

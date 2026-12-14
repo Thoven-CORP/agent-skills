@@ -93,7 +93,6 @@ why
 workspace
 write-tests
 writing-for-agents
-writing-plans
 
 # Kept skills (K) stay blocked (user-invocable via /name) unless explicitly added above.
 

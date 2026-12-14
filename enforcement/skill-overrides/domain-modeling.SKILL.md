@@ -13,7 +13,7 @@ Start at `~/thoven/CONTEXT-MAP.md`. It lists Thoven's contexts, how they relate,
 
 | Context | File |
 | --- | --- |
-| Work-Tracking | `~/.agents/skills/workspace/references/WORKFLOW.md` |
+| Work-Tracking | `~/.agents/skills/workspace/references/writing-standard.md` (doc words: Rule, Invariant, Decision, Slice, Active, Shipped, Session) |
 | Frontend Product | `~/thoven/frontend/CONTEXT.md` |
 | Product Vocabulary | `~/thoven/frontend/design/lexicon/LEXICON.md` (wins for any word a user sees) |
 | Backend contexts | listed in `~/thoven/backend/CONTEXT-MAP.md`, each a `CONTEXT.md` under `backend/docs/` |

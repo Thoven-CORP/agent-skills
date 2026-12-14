@@ -22,12 +22,12 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
    node $S/collect.js evidence > evidence.json
    ```
    `collect.js linear` reads with the Linear key `../workspace/tools/set-status.js` uses: every state, archived Done and Canceled included, with labels, parent, attachments, comments and the Project's documents. A Linear MCP `list_issues` response saved as-is works too (`../workspace/references/map-input.md`) when it carries closed tickets, labels and parent. `evidence` reads every PR in both repos, origin's branches, the worktrees of `~/thoven/frontend` and `~/thoven/backend` (the primary checkout itself skipped), and the commits naming `THV-` on `main` and each `<slug>/integration` branch of frontend, backend and agent-skills. A failed source exits non-zero; fix it and re-run, because a sweep that is blind somewhere reads clean there. Done when both commands exit 0.
-3. **Join.** `node $S/sweep.js --issues issues.json --evidence evidence.json` prints one table, or `nothing to propose` with what it lined up, then each Project's Spec, Architecture and Log with its last update. An input with no tickets exits 2 ("no tickets"): resolve the Project again.
+3. **Join.** `node $S/sweep.js --issues issues.json --evidence evidence.json` prints one table, or `nothing to propose` with what it lined up, then each Project's Spec, Architecture and Session Index with its last update. An input with no tickets exits 2 ("no tickets"): resolve the Project again.
 4. **Read each row** before you propose it. The table is mechanical; the write is your call from the ticket, its parent and its PRs:
    - Follow-up or Tech debt with no yes: fold into its parent as a sub-issue, fix it now, or close it with one evidence line. The script names a parent when the ticket has one or its description names an open ticket.
    - Merged or Done with nothing merged: find where it shipped and write that evidence line, or reopen it to Todo.
    - Open ticket whose PR merged: a PR that carried only part of the ticket keeps it open, and the next PR links it as WORKFLOW.md §7 says.
-   - A row that closes a ticket checks that the ruling it carried is in the Spec and the Log (`$workspace`, Ruling); a missing ruling joins the table.
+   - A row that closes a ticket checks that the ruling it carried is a Spec or Architecture line (`$workspace`, Ruling); a missing ruling joins the table.
 
    Done when every row has one concrete write and its evidence.
 5. **Show one table** to Andres: Ticket · Status · Finding · Evidence · Proposed write. Nothing is written until he says yes, and he may strike rows. Done when he has answered, and each row is approved or struck.

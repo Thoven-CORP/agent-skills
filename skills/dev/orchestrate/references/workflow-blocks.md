@@ -48,9 +48,9 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **Runs:** builder.
 
 1. /thoven-designer: why the screen reuses the system, done when the shared components and tokens it uses are named in the report.
-2. /build-design: why the code matches the frame, done when each frame region renders in code.
+2. /build-design: why a new screen is built from its frame under the law's "Authority", done when each frame region renders in code.
 3. /state-machine: why every state is seen once, done when the switcher shows every state. Skip under four reachable states.
-4. /qa-design: why the built screen is judged against the frame by eye, done when each lens has a verdict.
+4. /qa-design: why the built screen is judged by eye against its frame under the law's "Authority", done when each lens has a verdict.
 5. /interface-review: why one whole-surface pass runs before review, done when no P1 is open.
 
 ### design-exploration

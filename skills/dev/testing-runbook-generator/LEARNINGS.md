@@ -11,4 +11,4 @@ New entries on top. Each one: what happened, why, what changed.
 
 **What changed.** Prerequisite and workflow lines point at `/grill-with-docs` and `/architect` for the Spec and Architecture.
 **Why.** The skill it named was deleted.
-Pointer: `releases/2026-11-12-instructions-rewrite.md`.
+Pointer: `archive/releases/2026-11-12-instructions-rewrite.md`.

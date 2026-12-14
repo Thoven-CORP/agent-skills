@@ -6,7 +6,7 @@ write a Project document").
 The page kind comes from the title prefix:
   "Spec · "          3,000 words
   "Architecture · "  3,000 words
-  "Log · "           120 words in each "## " entry
+  "Session Index · " 120 words in each "## " entry
   "Build: "          400 words outside its "## Workflow" section, and 3 to 10 lines under "## Exit criteria"
 
 PreToolUse: a save that sends the whole body (content or description) with a known title is
@@ -27,7 +27,7 @@ import re
 import sys
 
 CONSOLIDATE = ("Consolidate, then add: merge the lines that state one decision, cut what a frame or "
-               "the code shows, move reasoning to the Log.")
+               "the code shows; a Decision keeps its reason beside it.")
 DOCUMENT_LIMIT = 3000
 LOG_ENTRY_LIMIT = 120
 TICKET_LIMIT = 400
@@ -51,7 +51,7 @@ def n(x):
 
 
 def kind_of(title):
-    for prefix, kind in (("Spec · ", "spec"), ("Architecture · ", "architecture"), ("Log · ", "log"),
+    for prefix, kind in (("Spec · ", "spec"), ("Architecture · ", "architecture"), ("Session Index · ", "log"),
                          ("Build: ", "build")):
         if title.startswith(prefix):
             return kind
@@ -111,7 +111,7 @@ def measure(title, body):
         if over:
             named = "; ".join(f"\"{h}\" is {n(c)} words" for h, c in over)
             return line, (f"{title}: {named}; the limit is {LOG_ENTRY_LIMIT} words an entry. {CONSOLIDATE} "
-                          "A later answer is a new entry.")
+                          "A later session is a new entry.")
         return line, None
     if kind == "build":
         count, lines = words(without_workflow(body)), exit_lines(body)

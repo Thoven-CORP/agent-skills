@@ -36,7 +36,7 @@ New entries on top. Each one: what happened, why, what changed.
 > THV-2339 · 2026-12-02 · workflow-first briefs · applied · seen 1
 
 **What happened.** Every brief opened with "load poteto-mode, playbook X" and told the builder to scan the skill index, so builders picked their own skills and nobody could check which ran.
-**Why.** Andres ruled that the workflow is decided once, when a ticket is cut, and written into the ticket (THV-2339).
+**Why.** Andres decided that the workflow is decided once, when a ticket is cut, and written into the ticket (THV-2339).
 **What changed.** Step 1 Ready needs a Workflow that passes `check-skill-routes.sh --workflow`. brief.md drops the playbook slot, embeds the Workflow word for word, then CHECK, then REPORT with Skills and Checks rows. skills.md is gone; standing.md says to load each skill the brief names at its step. review.md cites the CHECK lines and the fix round narrows the Workflow.
 
 ---
@@ -95,7 +95,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 > reflect · 2026-11-23 · e2ee8938 · broken-rule · applied · seen 1
 
-**What happened.** On 2026-11-23 Andres ruled "Own what you find" (Spec S19, S31, S32): "things that are like fixes and things that are found during review need to be either added as a sub-issue and worked on or just fixed". A sweep found about twenty skill lines that still taught filing instead. Here: close step 2 and review.md turned every minor finding and `Noticed` line into its own ticket with no fix round.
+**What happened.** On 2026-11-23 Andres decided "Own what you find" (Spec S19, S31, S32): "things that are like fixes and things that are found during review need to be either added as a sub-issue and worked on or just fixed". A sweep found about twenty skill lines that still taught filing instead. Here: close step 2 and review.md turned every minor finding and `Noticed` line into its own ticket with no fix round.
 **Why.** The close step ran after the merge, so filing was the only move left.
 **What changed.** review.md "Handling findings": one fix round carries minor findings too, main sorts each `Noticed` line into fix now, ask or propose, and a real finding left after the round is a sub-issue. Close step 2 reads those sub-issues back. brief.md's Noticed field says main sorts it. A new Pitfall points at review.md.
 
@@ -143,7 +143,7 @@ New entries on top. Each one: what happened, why, what changed.
 
 > session · 2026-11-12 · instructions rewrite · ruling · applied · seen 1
 
-**What changed.** brief.md holds only who, where and how to report; the ticket is the spec. No HANDOFF: the pane reports once. Corrections and takeovers rewrite in place. review.md is one review. The snapshot carries the ticket description only, so main folds comment rulings into it before `dispatch snapshot`. **Why.** Briefs restated the ticket and grew by appending. Details: `releases/2026-11-12-instructions-rewrite.md`.
+**What changed.** brief.md holds only who, where and how to report; the ticket is the spec. No HANDOFF: the pane reports once. Corrections and takeovers rewrite in place. review.md is one review. The snapshot carries the ticket description only, so main folds comment rulings into it before `dispatch snapshot`. **Why.** Briefs restated the ticket and grew by appending. Details: `archive/releases/2026-11-12-instructions-rewrite.md`.
 
 ## 2026-11-08 — review once on the final diff, one fix round, fresh agents, the page as the view
 
@@ -397,7 +397,7 @@ The brief research (about 30 incidents) found builders already asked, about 11 t
 - Builders and main talk by Claude peer message, which reaches a busy session between tool calls. Every report, question, answer, correction and alert is also an entry on the Project board at `~/.local/state/thoven/dispatch/<project>/`.
 - A launchd `dispatch tick` watches every registered pane and posts an alert only when something is wrong. Main arms one Monitor on `dispatch watch` and never polls.
 - `dispatch snapshot` saves the ticket and parent decisions for the pane.
-- Brief v2 carries every rule up front, scoped to the pane's files, and labels each chat ruling "Andres ruled", "main recommends" or "guess". Its process rules moved to `references/standing.md`.
+- Brief v2 carries every rule up front, scoped to the pane's files, and labels each chat call "Andres", "main recommends" or "guess". Its process rules moved to `references/standing.md`.
 - The verifier sees only the snapshot, the builder's REPORT entry and the diff.
 - The cockpit is dropped from this skill.
 
