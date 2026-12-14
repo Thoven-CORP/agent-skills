@@ -35,6 +35,7 @@ check "hits attribution in a CLAUDE.md" test "$(bash "$script" "$lab/claude" >/d
 check "passes attribution quoted in a LEARNINGS file" test "$(code_for hist '"Andres ruled" on 2026-11-23.'$'\n')" = 0
 check "passes the new authority wording" test "$(code_for good1 $'Code on `main` outranks every doc; a frame older than the code is reported stale.\n')" = 0
 check "reads a file with no extension" test "$(mkdir -p "$lab/hook" && printf 'the frame wins\n' > "$lab/hook/thoven-doc-size" && bash "$script" "$lab/hook" >/dev/null 2>&1 && echo 0 || echo $?)" = 1
+check "scans a tree too big for one argument list" test "$(deep="$lab/big/$(printf 'd%.0s' $(seq 1 200))" && mkdir -p "$deep" && for i in $(seq 1 6000); do printf 'ok line\n' > "$deep/file-$i.md"; done && printf 'the frame wins\n' > "$deep/zz.md" && bash "$script" "$lab/big" >/dev/null 2>&1 && echo 0 || echo $?)" = 1
 check "skips archive/" test "$(mkdir -p "$lab/tree/archive" && printf 'ok line\n' > "$lab/tree/SKILL.md" && printf 'the frame wins\n' > "$lab/tree/archive/SKILL.md" && bash "$script" "$lab/tree" >/dev/null 2>&1 && echo 0 || echo $?)" = 0
 
 ((failures == 0)) && echo "all passed" || { echo "$failures failed"; exit 1; }

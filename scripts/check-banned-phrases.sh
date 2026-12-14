@@ -52,20 +52,22 @@ else
 fi
 
 lines=0
-[[ "${#files[@]}" -gt 0 ]] && lines="$(cat "${files[@]}" | grep -c '')"
+# File lists go through xargs: a whole tree of vendored skills overflows the argument limit.
+list() { printf '%s\0' "$@"; }
+[[ "${#files[@]}" -gt 0 ]] && lines="$(list "${files[@]}" | xargs -0 cat | grep -c '')"
 if [[ "$lines" -eq 0 ]]; then
   echo "REFUSE nothing to scan (${#files[@]} files, 0 lines)" >&2
   exit 2
 fi
 
 joined="$(IFS='|'; echo "${patterns[*]}")"
-hits="$(grep -n -I -i -E "$joined" "${files[@]}" /dev/null 2>/dev/null)"
+hits="$(list "${files[@]}" | xargs -0 grep -n -I -i -E "$joined" /dev/null 2>/dev/null)"
 attributed=()
 for f in "${files[@]}"; do
   case "$(basename "$f")" in CLAUDE.md|thoven-law.md) attributed+=("$f") ;; esac
 done
 if [[ "${#attributed[@]}" -gt 0 ]]; then
-  more="$(grep -n -i -F 'Andres ruled' "${attributed[@]}" /dev/null 2>/dev/null)"
+  more="$(list "${attributed[@]}" | xargs -0 grep -n -i -F 'Andres ruled' /dev/null 2>/dev/null)"
   [[ -n "$more" ]] && hits="${hits:+$hits
 }$more"
 fi
