@@ -431,9 +431,36 @@ branch_claimed() {
 # was clean and merged lost another session's edits minutes after it was checked (THV-2597, 2026-12-14).
 # canon <path>: the path with its parent resolved (.., symlinks), so a tree named two ways matches.
 canon() {
-  local p="${1%/}" parent
-  parent="$(cd "$(dirname "$p")" 2>/dev/null && pwd -P)" || { printf '%s\n' "$p"; return; }
-  printf '%s/%s\n' "$parent" "$(basename "$p")"
+  local p="${1%/}" parent out="" seg
+  parent="$(cd "$(dirname "$p")" 2>/dev/null && pwd -P)" && { printf '%s/%s\n' "$parent" "$(basename "$p")"; return; }
+  local IFS=/
+  for seg in $p; do
+    case "$seg" in
+      ''|.) ;;
+      ..) out="${out%/*}" ;;
+      *) out="$out/$seg" ;;
+    esac
+  done
+  printf '%s\n' "${out:-/}"
+}
+
+# guarded_tree <dir>: a worktree or checkout another session may work in, or a folder of them
+guarded_tree() {
+  local d="$1" c
+  [ -d "$d" ] || return 1
+  # a linked worktree (its .git is a file) anywhere; a checkout only where sessions keep trees
+  [ -f "$d/.git" ] && return 0
+  case "$d" in "$HOME"/thoven|"$HOME"/thoven/*|"$HOME"/.herdr/worktrees|"$HOME"/.herdr/worktrees/*) ;; *) return 1 ;; esac
+  [ -e "$d/.git" ] && return 0
+  for c in "$d"/*/.git; do [ -e "$c" ] && return 0; done
+  return 1
+}
+
+# deny_unless_claimed <shown> <dir>
+deny_unless_claimed() {
+  guarded_tree "$2" || return 0
+  tree_claimed "$2" && return 0
+  deny "$1 is a git worktree, or holds worktrees, this session did not create. Another session may be working in it: a merged branch, a clean status and no open process do not mean it is free, and deleting it loses its uncommitted files for good. Leave it; Andres removes other sessions' trees."
 }
 
 tree_claimed() {
@@ -471,6 +498,7 @@ declare -a queue=("C$command")
 declare -a subcommands=()
 declare -a claims=()
 declare -a tree_claims=()
+declare -a var_names=() var_values=()
 while [ "${#queue[@]}" -gt 0 ]; do
   cur="${queue[0]}"
   queue=("${queue[@]:1}")
@@ -696,8 +724,18 @@ for entry in "${subcommands[@]}"; do
 
   # Matched at command position, so a doc or script that merely names these stays allowed.
   # Read past git's global options, so `git -C <tree> reset --hard` is judged like `git reset --hard`.
+  # Variables a command sets before it uses them (W=../x; rm -rf "$W"), so a target can be resolved.
+  if [ -n "$assigns" ]; then
+    for av in $assigns; do
+      case "$av" in [A-Za-z_]*=*) var_names+=("${av%%=*}"); var_values+=("${av#*=}") ;; esac
+    done
+  fi
+  cmd0="${w0#(}"
+  cmd0="${cmd0#\\}"
+  cmd0="${cmd0##*/}"
+
   # rm -r of a worktree another session may be in deletes its uncommitted work with no undo.
-  if [ "${w0#(}" = "rm" ]; then
+  if [ "$cmd0" = "rm" ]; then
     recursive=0
     for a in "${words[@]:1}"; do
       case "$a" in --recursive|-*[rR]*) recursive=1 ;; esac
@@ -705,22 +743,54 @@ for entry in "${subcommands[@]}"; do
     if [ "$recursive" -eq 1 ]; then
       for a in "${words[@]:1}"; do
         case "$a" in -*) continue ;; esac
+        a="${a//[\"\']/}"
+        for vi in "${!var_names[@]}"; do
+          a="${a//\$\{${var_names[$vi]}\}/${var_values[$vi]}}"
+          a="${a//\$${var_names[$vi]}/${var_values[$vi]}}"
+        done
         case "$a" in
           *'$'*|*'`'*)
             case "$a" in
-              *thoven*|'$HOME'*|'${HOME}'*|'"$HOME'*|'"${HOME}'*|'~'*) deny "rm -r on $a: the guard cannot tell which tree a variable names, and a worktree another session works in loses its uncommitted files for good. Name the path." ;;
+              '$HOME'*|'${HOME}'*|'~'*|*thoven*|*'..'*) deny "rm -r on $a: the guard cannot tell which tree it names, and a worktree another session works in loses its uncommitted files for good. Name the path." ;;
+            esac
+            case "$command" in
+              *thoven*|*'../'*|*worktree*) deny "rm -r on $a in a command that names trees: the guard cannot tell which tree the variable holds, and a worktree another session works in loses its uncommitted files for good. Name each path." ;;
             esac
             continue ;;
         esac
-        target_dir="$(canon "$(resolve_in "$work_cwd" "$a")")"
-        if [ -e "$target_dir/.git" ] && ! tree_claimed "$target_dir"; then
-          deny "$a is a git worktree this session did not create. Another session may be working in it, whether or not its branch is merged, and rm -r deletes its uncommitted files for good. Leave it; Andres removes other sessions' trees."
-        fi
+        target_dir="$(resolve_in "$work_cwd" "$a")"
+        case "$target_dir" in */\*) target_dir="${target_dir%/\*}" ;; esac
+        case "$target_dir" in
+          *[\*\?\[]*)
+            for m in $target_dir; do [ -e "$m" ] && deny_unless_claimed "$a" "$(canon "$m")"; done
+            continue ;;
+        esac
+        deny_unless_claimed "$a" "$(canon "$target_dir")"
       done
     fi
     continue
   fi
-  [ "${w0#(}" = "git" ] || continue
+
+  # thoven-worktree makes and removes trees too.
+  if [ "$cmd0" = "thoven-worktree" ]; then
+    case "${words[1]:-}" in
+      create)
+        tw_bin="$(resolve_in "$work_cwd" "${words[0]}")"; [ -x "$tw_bin" ] || tw_bin="${words[0]}"
+        tw_path="$("$tw_bin" "${words[@]:1}" --dry-run 2>/dev/null | tail -1)"
+        case "$tw_path" in /*) [ -e "$tw_path" ] || tree_claims+=("$(canon "$tw_path")") ;; esac
+        ;;
+      remove)
+        tw_target="${words[2]:-}"
+        tw_target="${tw_target//[\"\']/}"
+        case "$tw_target" in ''|*'$'*|*'`'*) deny "thoven-worktree remove needs the tree named literally; the guard cannot tell which tree ${tw_target:-it} is." ;; esac
+        tw_tree="$(canon "$(resolve_in "$work_cwd" "$tw_target")")"
+        tree_claimed "$tw_tree" || deny "$tw_target is a worktree this session did not create. Another session may be working in it: a merged branch, a clean status and no open process do not mean it is free. Leave it; Andres removes other sessions' trees."
+        ;;
+    esac
+    continue
+  fi
+
+  [ "$cmd0" = "git" ] || continue
   parse_git "$work_cwd" "${words[@]:1}"
   g1="${git_args[0]:-}"
   g2="${git_args[1]:-}"
