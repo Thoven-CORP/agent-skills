@@ -2,6 +2,7 @@
 """Runs claude.py against a throwaway HOME under /tmp; never touches the real ~/.claude."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -73,8 +74,30 @@ try:
     # The document size counter lands before and after each Linear whole-body save, and nowhere else.
     for event in ("PreToolUse", "PostToolUse"):
         found = [e.get("matcher") for e in data()["hooks"][event] for h in e["hooks"] if h["command"].endswith("/thoven-doc-size")]
-        assert found == ["mcp__plugin_linear_linear__save_document|mcp__plugin_linear_linear__save_issue"], (event, found)
+        assert len(found) == 1, (event, found)
+        for name in ("mcp__linear__save_document", "mcp__claude_ai_Linear__save_issue", "mcp__plugin_linear_linear__save_document"):
+            assert re.search(found[0], name), (event, name)
+        for name in ("mcp__linear__save_comment", "mcp__github__save_document", "mcp__linear__get_document"):
+            assert not re.search(found[0], name), (event, name)
     assert (tmp / ".claude" / "hooks" / "thoven-doc-size").stat().st_mode & 0o111, "thoven-doc-size is not executable"
+
+    # An installed doc-size hook under the old matcher is updated in place, once per event, and a second apply is a no-op.
+    old_matcher = "^mcp__plugin_linear_linear__save_(document|issue)$"
+    doc_cmd = f"{tmp / '.claude' / 'hooks'}/thoven-doc-size"
+    write({"hooks": {event: [{"matcher": old_matcher, "hooks": [{"type": "command", "command": doc_cmd, "timeout": 5}]}]
+                     for event in ("PreToolUse", "PostToolUse")}})
+    out = run()
+    assert "settings_entry[PreToolUse/^mcp__.*[Ll]inear.*__save_(document|issue)$]=update" in out, out
+    run("--apply")
+    for event in ("PreToolUse", "PostToolUse"):
+        blocks = [e for e in data()["hooks"][event] if any(h["command"] == doc_cmd for h in e["hooks"])]
+        assert len(blocks) == 1, (event, blocks)
+        assert blocks[0]["matcher"] == "^mcp__.*[Ll]inear.*__save_(document|issue)$", blocks
+        assert blocks[0]["hooks"][0]["timeout"] == 10, blocks
+        assert re.search(blocks[0]["matcher"], "mcp__claude_ai_Linear__save_document")
+    upgraded = settings.read_bytes()
+    out = run("--apply")
+    assert settings.read_bytes() == upgraded and "No changes." in out, out
 
     # A retired hook already installed is stripped; a live hook in the same block and on the same event stays.
     hooks_dir = tmp / ".claude" / "hooks"

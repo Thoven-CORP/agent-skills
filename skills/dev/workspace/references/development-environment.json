@@ -1562,12 +1562,6 @@
       "source": "mattpocock/skills",
       "skills": [
         {
-          "name": "ask-matt",
-          "skillPath": "skills/engineering/ask-matt/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "d6a0d9bf3cdc78cbfcbd6466ac5fd3deffb52877"
-        },
-        {
           "name": "code-review",
           "skillPath": "skills/engineering/code-review/SKILL.md",
           "installedFolderPresent": true,
