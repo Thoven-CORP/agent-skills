@@ -27,7 +27,7 @@ frameworks: [checklist-driven, few-shot-examples]
 6. **Exclusions** — What's explicitly out of scope
 
 ## Framework
-**Checklist-driven + `/swarm`.** On multi-file or codebase audits, pin a commit SHA and fan out disjoint read-only lenses via `/swarm` into one lossless strong synthesis pass (use `/api-design` for boundary audits with disproof-first and max ~6 findings per worker). When the goal is actively deleting dead concepts, state or indirection rather than read-only critique, run `/simplify`.
+**Checklist-driven + `/swarm`.** On multi-file or codebase audits, pin a commit SHA. When the audit splits into disjoint read-only lenses, `/swarm` fans them out into one lossless strong synthesis pass; `/api-design` runs boundary audits, disproof first. When the goal is actively deleting dead concepts, state or indirection rather than read-only critique, run `/simplify`.
 
 ## Example
 
