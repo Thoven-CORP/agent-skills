@@ -29,9 +29,9 @@ Catch today: run this on the dialog files you touched; every match inside a `foo
 
 ## Footers
 
-- The footer is the `footer` prop: `start` is the way back, `end` the secondaries, `main` the primary. It lays out through `ButtonRow`. Never hand-build a row of two ThovenButtons: `button-row-scan` fails it.
+- The footer is the `footer` prop, laid out by `ButtonRow` in one of two shapes (frontend `design/components.md`, ButtonRow). A decision: `start` is the way back, `end` the secondaries, `main` the primary. An equal group: `items` with `fill`, for buttons of equal weight, which split the row evenly. Pick the shape by the buttons' weight, not their count. Andres, 2026-12-10, on a footer that gave two equal choices a back-and-forward layout: equal buttons split the footer half and half, and a way back sits on the left. Never hand-build a row of two ThovenButtons: Oxlint `no-hand-row` and `button-row-scan` fail it.
 - Stacking on a phone is allowed. Andres, 2026-11-24: "footer button stacking is fine on mobile". Never shorten a label, change a width or add a width threshold to avoid it; `ButtonRow` stacks by CSS because a threshold guesses at label length.
-- Footer placement, phone layout, button height, the lone-button and two-3D-button cases, and overflow fades are Linear THV-1353 until `lib/dialog-tokens.ts` and `hooks/useScrollFadeMask.ts` carry them. Open the issue and point at it; never restate it.
+- The footer band's padding is `lib/dialog-tokens.ts` (FOOTER); the row's gap, stacking and lone-button padding are `lib/button-row-tokens.ts`; an overflowing body fades through `hooks/useScrollFadeMask.ts`. Read them and never restate them. Linear THV-1353 holds the footer rulings the modules do not carry yet.
 
 ## A confirmation is not an empty state
 
