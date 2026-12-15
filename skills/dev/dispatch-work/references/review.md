@@ -6,15 +6,13 @@ subagent runs by default.
 
 ## Main's checks
 
-Main runs each single-command check itself: lint and type-check on the touched files, and the
-narrowest test or command that measures an exit criterion, and `check-build`'s `thoven-check`, whose
-`THOVEN_CHECK pass` at the head SHA is a ticket branch's test proof. A check runs once per commit: one the
-build's thread shows passing at the head SHA (a `kind=check` reply) is cited by its reply id and
-pass line, never rerun. A later commit
-reruns only the checks whose files it touched. A full suite or full verify runs only when an
-integration branch lands in `main` or Andres asks (check-build `references/branch-lands.md`; law,
-"Check once; the first failure is a finding"). The first failure is a finding, never a rerun to
-green.
+Main runs each single-command check itself, under the law's "Check once; the first failure is a
+finding": lint and type-check on the touched files, the narrowest test or command that measures
+each exit criterion, and `check-build`'s `thoven-check`, whose `THOVEN_CHECK pass` at the head SHA
+is a ticket branch's test proof. A check the build's thread already shows passing at the head SHA
+(a `kind=check` reply) is cited by its reply id and pass line, not rerun; a later commit reruns
+only the checks whose files it touched. A full suite or full verify runs only when an integration
+branch lands in `main` or Andres asks (check-build `references/branch-lands.md`).
 
 The review cites the brief's CHECK lines beside the report's Checks row, value against value, and
 reads the Skills row for any skill in the Workflow's Steps or Moments left unloaded.
@@ -42,12 +40,12 @@ deletion is not a product bug. When Andres asks to review a PR in chat, walk him
    | Kind | What happens |
    |---|---|
    | User bug, broken ruling | Fixed in the fix round with a check at the class level: the earliest rung of the law's "A rule carries its check" that catches every instance, never a guard for one test |
-   | Edge case, taste | Walk Andres through each call via `/decisions` (one per message, with pick + hinge); nothing is built until he answers |
+   | Edge case, taste | Walk Andres through each call via `/decisions`; nothing is built until he answers |
    | Minor | One line in the PR's report; no fix round |
 
-3. **The fix round.** Main makes each easy fix on the spot. What is left goes to one fresh
-   subagent with the fix-round brief ([brief.md](brief.md), "Fix round": the Workflow narrowed to the blocks the items touch), split by
-   cause into subagents whose files do not overlap. Its proof per item is the class-level check
+3. **The fix round.** Main makes each easy fix on the spot. What is left goes to fresh builders with the fix-round brief ([brief.md](brief.md),
+   "Fix round": the Workflow narrowed to the blocks the items touch), one per cause; causes that
+   share a file go to one builder. Its proof per item is the class-level check
    going green after failing on the old code. The ticket stays In Review.
 4. **After the round,** main reads the fix diff and its checks only; no second review. A fix too
    big for the round is a sub-issue of the ticket, done before it closes (law, "Own what you
