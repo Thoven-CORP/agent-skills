@@ -1,16 +1,14 @@
-# Prompting Frameworks Catalog
+# Prompting frameworks
 
-Reference for choosing prompting patterns when improving a pasted prompt. Full Thoven skill routing lives in [orchestrate's skill index](../../orchestrate/references/skill-index.md). The patterns below suit current Claude models, which reason natively between tool calls and check their own work.
+Patterns for writing or improving a prompt for another session or agent. Skill routing is [orchestrate's skill index](../../orchestrate/references/skill-index.md). The patterns suit current Claude models, which reason natively between tool calls and check their own work.
 
-## Task-Type Decision Matrix
+## By task type
 
 | Task Type | Start With | Escalate To | Avoid |
 |-----------|-----------|-------------|-------|
 | API / module boundary design | `/api-design` (call sites + 6 lenses) | `/architect` | Scaffolding types before call sites |
-| Unproven tool, gem or platform limit | `/first-principles` (mechanism + spike + gate) | `/benchmark-checklist` | Shipping an unverified workaround |
+| Unproven tool, library, gem, browser or platform limit | `/first-principles` (mechanism + spike + gate) | `/benchmark-checklist` | Shipping an unverified workaround |
 | Codebase audit / parallel fan-out | `/swarm` | `/api-design` (SHA-pinned disproof) | Fixed sub-agent roles; a reviewer on every step |
-| Simplifying / deleting dead layers | `/simplify` | `/swarm` (40–50% deletion lens) | Cosmetic rewrites or `/deslop` alone |
-| Status catch-up / PR hand-back | `/catch-up` | `/pr-brief` + `/decisions` | Internal ledger dumps or bundled calls |
 | Code generation (simple) | Goal, reason and done-condition | Few-shot when the output shape is unusual | Step lists whose order does not matter |
 | Code generation (complex) | `/api-design` + `/architect` | `/simplify` after build | Coding before settling boundaries |
 | Code debugging | A red check the agent runs, with its specific failure fed back | `/debug` | Asking for step-by-step reasoning without a check |
@@ -24,7 +22,8 @@ Reference for choosing prompting patterns when improving a pasted prompt. Full T
 
 ## What a prompt for a current model holds
 
-- The goal, the reason behind it, and a done-condition a command or a reader checks on the finished work.
+- The goal first, the reason behind it, and a done-condition a command or a reader checks on the finished work.
+- For another session or agent: file pointers instead of pasted context, and the shape of the reply it sends back.
 - Steps only where their order or completeness matters.
 - Each rule it keeps says when it applies and why.
 - The real time and token limits, and whether to finish fast or use what is available. Hard limits stay as backstops, sized to the task.
@@ -39,7 +38,7 @@ Reference for choosing prompting patterns when improving a pasted prompt. Full T
 - Verification rituals: "double-check your work" and reviews of intermediate steps. Check the finished work once against the done-condition, send the specific failure back, and cap the retries.
 - Rules a current model follows unasked, and rules decided in advance where the codebase should decide.
 
-## Structural and Operational Techniques
+## Techniques
 
 - **CO-STAR** (Context, Objective, Style, Tone, Audience, Response format): professional writing and communications.
 - **CRISPE** (Capacity, Insight, Statement, Personality, Experiment): creative tasks needing multiple options.
