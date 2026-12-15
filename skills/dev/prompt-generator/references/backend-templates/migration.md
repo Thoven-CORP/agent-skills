@@ -33,7 +33,7 @@ Rollback Plan:
 - [Data preservation during rollback]
 
 Deployment:
-- Run in BOTH environments:
+- Run in both environments (repo-facts.md):
   - rails db:migrate (local helium DB)
   - RAILS_ENV=production rails db:migrate (Neon production DB)
 
