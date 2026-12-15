@@ -5,7 +5,7 @@ description: Use for Thoven emails, parent notices, in-app and component text, b
 
 # Thoven branding
 
-Every line a family reads says what Thoven is. Write it **clear over clever**. `BRANDING.md` holds what Thoven is, the voice, the words and their reasons; the lint holds the word list, so draft from `BRANDING.md` alone.
+Every line a family reads says what Thoven is. Write it **clear over clever**. `BRANDING.md` holds what Thoven is, the voice, the words and their reasons. The lint holds the retired-word list, so you never read `scripts/retired_words.json` to draft; step 3 runs it on the draft.
 
 **Branches.**
 - **Write** runs steps 1, 2, 3, 4.
@@ -49,7 +49,7 @@ python3 scripts/word_lint.py - <<'EOF'
 EOF
 ```
 
-For a dialog, notice or any single screen block, put one text node per line and add `--once`. It flags a word that sits on 3 or more lines, which is a fact stated more than once. A fact shown twice is the defect Andres sees first.
+For a dialog, notice or any single screen block, put one text node per line and add `--once`. It flags a word on 3 or more lines: a fact stated more than once, the repeat Andres catches first on a dialog (plain copy, "Once").
 
 ```bash
 python3 scripts/word_lint.py --once - <<'EOF'
