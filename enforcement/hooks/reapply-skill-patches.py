@@ -443,6 +443,89 @@ PATCHES = [
         "the names being moved, the behavior to hold)",
         "the names being moved, the contracts to hold)",
     ),
+    # Build-loop pass 2 (Andres, 2026-12-15): done is the outcome for every role and journey (law,
+    # "Done is the outcome"), other finds are Noticed lines ("Stay on the outcome"), proof fits the
+    # change (check-build), a subagent runs when it pays, and PR bodies come from /file-pr.
+    (
+        "poteto-mode",
+        "- The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.\n- With no bar stated, the change must be no worse than its base and pass its own tests.\n- Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.\n",
+        "- Done means the kickoff's outcome works for every role and journey it reaches; its criteria are examples, never the boundary (Thoven law, \"Done is the outcome\"). Add no gate, sign-off or review round above the kickoff's.\n- Hold or block only for a failing run at this head or a bug a user would hit. Anything else you find, a problem the base already has included, is a Noticed line in your report, never fixed in this change (law, \"Stay on the outcome\").\n",
+    ),
+    (
+        "poteto-mode",
+        "- PR title: `type(scope): subject`.\n- PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.\n",
+        "- PR title: `type(scope): subject`. Write the body with `/file-pr`.\n",
+    ),
+    (
+        "poteto-mode",
+        "Delegate investigation and the fix to subagents, stay in the lead. Pick each subagent's reasoning level for the job, per the Subagents section.",
+        "Hand investigation or the fix to a subagent when it pays (a fresh context, or hypotheses tested in parallel), and stay in the lead.",
+    ),
+    (
+        "poteto-mode",
+        "Delegate implementation to a subagent using your configured bug-fix model (default `claude-opus-5-5-xhigh-fast`) with a specific scope.",
+        "A delegated fix gets a specific scope.",
+    ),
+    (
+        "poteto-mode",
+        "5. Stage the commits so the failing repro lands before the fix in git history. See the **write-tests** skill for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.\n   This is the canonical **sequence-verifiable-units** principle skill, the failing test first and the fix on top.",
+        "5. A repro earns a committed test only for a core mechanism or a repeated failure. See the **write-tests** skill for the failing-test-first cadence; that test lands before the fix in git history (principle-sequence-verifiable-units). Otherwise step 4's repro output is the proof.",
+    ),
+    (
+        "poteto-mode",
+        "3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:\n   - **Blocking first steps.** Gates run before fan-out.\n   - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.\n   - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.\n   - **Smallest safe decomposition.** If one worker is best, name why.\n4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When a multi-surface implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No \"standing by\" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.\n5. Verify on the matching surface. \"Inconclusive\" or wrong-surface is not a pass. Flag it.\n",
+        "3. Decide what runs in parallel: gates before fan-out, disjoint files, services or layers in parallel, and shared writes split per the **separate-before-serializing-shared-state** principle skill, serialized only for a real invariant.\n4. Name the data shape and its organizing structure per **principle-model-the-domain** (a state machine over scattered booleans, a table or registry over branching, a typed model over repeated shape assumptions) before logic is written. Delegate code-writing to a subagent when it pays (a fresh context, or parallel slices), with a specific scope: file paths, that shape, and the outcome for each role it reaches. When a multi-surface implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.\n5. Prove the outcome on the matching surface for each role and journey it reaches (in Thoven, the **check-build** skill). \"Inconclusive\" or wrong-surface is not a pass. Flag it.\n",
+    ),
+    (
+        "poteto-mode",
+        "Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.\n\n**Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions.",
+        "Code-coupled work (one feature, one migration) goes to a single owner, which fans out after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Spawn a fresh owner rather than chaining interrupts.\n\n**Reply:** what you built, what you chose and why, the proof per journey, open decisions.",
+    ),
+    (
+        "poteto-mode",
+        "Delegate the mechanical edits to a subagent using your configured refactoring model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, the names being moved, the contracts to hold). Pick each subagent's reasoning level for the job, per the Subagents section.",
+        "Delegate the mechanical edits to a subagent when it pays, with a specific scope (file paths, the names being moved, the contracts to hold).",
+    ),
+    (
+        "poteto-mode",
+        "Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`.",
+        "Write the body with `/file-pr`, as `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md` \"PR body\" says.",
+    ),
+    (
+        "poteto-mode",
+        "One verifier per PR, each a Cursor cloud agent, runs the change the way a user would",
+        "One verifier per PR, an agent that did not write it, walks each journey the change reaches the way a user would",
+    ),
+    (
+        "poteto-mode",
+        "with `origin pr merge <pr>` or `gh pr merge <pr> --squash`.",
+        "with `origin pr merge <pr>` or `gh pr merge <pr> --auto` (bare: Thoven's `main` refuses `--squash`).",
+    ),
+    (
+        "poteto-mode",
+        "(tests green, repro fixed, all N PRs merged, pixel-diff zero)",
+        "(the outcome proven for each journey it reaches, repro fixed, all N PRs merged, pixel-diff zero)",
+    ),
+    (
+        "poteto-mode",
+        "the result you see, and its verification.",
+        "the result you see, and its verification. In Thoven, each section becomes a Linear sub-issue of the parent (the **prompt-generator** skill).",
+    ),
+    (
+        "poteto-mode",
+        "4. Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.",
+        "4. Each PR's verification names the proof that fits it, for each journey it reaches (the **check-build** skill): a walk on the real surface with a pass predicate for UI, a request and its response body for an API, a test at the seam for a core mechanism. A PR that claims a number adds the metric, the probe, the trunk baseline measured first, and the number that fails.",
+    ),
+    (
+        "poteto-mode",
+        "4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.\n",
+        "4. Fix what blocks the predicate. Anything else you find (a broken skill, a related bug, a flaky verifier, drift) is a Noticed line in the reply, never fixed in this run (Thoven law, \"Stay on the outcome\"). Do not park reversible work on the predicate for the human or use `AskQuestion`. Surface only irreversible actions, product calls no experiment can settle, or a real dead end.\n",
+    ),
+    (
+        "poteto-mode",
+        "2. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.\n3. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.\n4. Apply the **unslop** skill to the reply.",
+        "2. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.\n3. Apply the **unslop** skill to the reply.",
+    ),
 ]
 
 # Routers whose named skills must stay model-invocable. Each entry is a skill
