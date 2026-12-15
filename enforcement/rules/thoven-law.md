@@ -2,29 +2,33 @@
 
 <!-- Generated from agent-skills/enforcement/rules/thoven-law.md by enforcement/sync.sh. Edit the source, written to agent-skills AGENTS.md, "How we write". -->
 
+**Done is the outcome.** Done means the outcome works for every role and journey the change reaches (parent, adult learner, student, teacher), not that the listed criteria pass. Exit criteria are examples of the outcome and how it is measured, never its boundary and never steps: a role the change reaches that no criterion names is still in scope.
+
+**Stay on the outcome.** Fix what blocks the outcome. Anything else you find is a Noticed line in your report, never fixed in the ticket; main batches Noticed lines into one sweep ticket. Before scoping a data fix, name one real record (environment, id) that shows it.
+
+**Ask Andres for product only.** Ask him about user journeys, flows and product definitions. Architecture is your call within the seams the docs define, and an edge case is decided and stated in one line.
+
 **Shared worktrees.** Other sessions share this tree. Stage exact paths, check `git diff --cached --name-only`, then commit. Leave scratch unstaged, undo only paths you edited, and leave a stash that is not yours and name it in your hand-off. `thoven-guard-bash` refuses whole-tree undo and says why.
 
 **Branches and PRs.** Read `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md` before you cut a tree or touch a PR. One parent issue gets one branch and one PR per repo, and every fix is appended there. Production moves only through `publish`'s `promote.sh`. A new required request field stays optional until the frontend that sends it is live, because the backend deploys first (backend #278).
 
-**Records.** Linear holds the record; each fact has one home. An Active doc's line is settled and carries no name or date; the Session Index holds the history. Exit criteria say what done is and how it is measured, never steps. Docs follow `workspace`'s `references/writing-standard.md`.
+**Records.** Linear holds the record; each fact has one home. An Active doc's line is settled and carries no name or date; the Session Index holds the history. Docs follow `workspace`'s `references/writing-standard.md`.
 
 **Lexicon.** Use the product's nouns from frontend `design/lexicon/LEXICON.md`: a "Session" is one meeting, "Lessons" is the arrangement, and a surface goes by its component name.
 
-**Subtract before you add.** A change deletes what it replaces in the same diff. A new rule, test, doc or tool names what it replaces.
+**Subtract before you add.** A change deletes what it replaces in the same diff. A new test, doc or tool names what it replaces.
 
 **Authority.** Code on `main` outranks every doc and design; below it, Active docs (rules and logic) and Paper frames or labs (look and interaction) are equals, the newer winning on overlap; transcripts last. Before comparing a build with a source, read `main` and `git log` since the source's last edit: newer code wins and the source is reported stale; an undated source is a question to Andres. A new surface is built from its frame or a flow's main lab, then the token module, then `DESIGN.md`; a difference is a question to main. (THV-2587; gate: agent-skills `scripts/check-banned-phrases.sh`.)
 
-**Leave code healthier than you found it.** Money, privacy and sign-in invariants hold. Extend the module that owns the job; when its seam leaks internals (fake fields, string-matched errors, opt-out flags), ask main with the caller count and blast radius and fix its primitive; never route around it or a lint rule. A test pinning incidental structure is rewritten at its owner, the PR naming the line it replaces; a protected test (`config/merge-check-protected.txt`) changes only with Andres. Read `~/thoven/agent-skills/enforcement/rules/architecture-judgment.md` before you add a module, flag or shim, or change a seam.
+**Change code at its owner.** Money, privacy and sign-in invariants hold. Extend the module that owns the job; when its seam leaks internals (fake fields, string-matched errors, opt-out flags), ask main with the caller count and blast radius and fix its primitive; never route around it or a lint rule. A test pinning incidental structure is rewritten at its owner, the PR naming the line it replaces; a protected test (`config/merge-check-protected.txt`) changes only with Andres. Read `~/thoven/agent-skills/enforcement/rules/architecture-judgment.md` before you add a module, flag or shim, or change a seam.
 
-**A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job. Docs and skills teach how to do the work; checks live in code.
+**A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job.
 
 **Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees. Never restate a product flow in a unit test; QA covers flows, and the flow may change.
 
-**Check once; the first failure is a finding.** Prove a change with the narrowest check that fails if it is wrong, plus lint and type-check on the files you touched (`check-build`, the repo's `TESTING.md`). Paste each command with its result and name what you skipped. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when an integration branch lands in `main` or when Andres asks; a ticket branch's proof is `check-build`'s `thoven-check`. Heavy work runs on the mini, and the Bash guard routes it.
+**Check once; the first failure is a finding.** How a change proves its outcome is `check-build`, with the repo's `TESTING.md`. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when an integration branch lands in `main` or when Andres asks. Heavy work runs on the mini, and the Bash guard routes it.
 
 **User-facing work is checked as a user.** Before a parent lands, walk the change as Thoven's real users with `qa-product`.
-
-**Own what you find.** Done means a user can reach it. Make the edit the ticket asks for, then fix every problem in or touching that work on its branch in the same round. A product call goes to Andres; an edge case is decided and stated in one line. Work bigger than the brief stops and reports. A fix too big for the round is a sub-issue of its ticket, and a standalone ticket waits for his yes. Before scoping a data fix, name one real record (environment, id) that shows it.
 
 **Platform actions run on the laptop**, where Render, Vercel, Neon, Stripe, Mixpanel, Linear and Sentry are signed in. Keys stay on the laptop.
 
