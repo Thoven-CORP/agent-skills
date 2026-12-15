@@ -5,8 +5,8 @@ Every path and commit below is a stub the prompt supplies. The Linear document U
 ## Prompt
 
 > We finished THV-900 in Linear Project `Teacher: Settings`. The live read shows THV-900 open
-> at commit `abc123` with a clean working tree, and a matching QA receipt proves its exit
-> criteria. The Spec is `https://linear.app/thoven/document/teacher-settings`.
+> at commit `abc123` with a clean working tree, and its report's Proof rows show the outcome
+> working for every role it reaches. The Spec is `https://linear.app/thoven/document/teacher-settings`.
 > Log where we stopped in a Project Update: "THV-900 verified; next is keyboard QA."
 > Follow-up: "Keyboard QA for settings", exit criteria "all settings controls are
 > reachable and operable by keyboard", Writes to `this ticket`. Close the issue, log where we
