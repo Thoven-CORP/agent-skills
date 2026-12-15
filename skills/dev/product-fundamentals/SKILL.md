@@ -5,7 +5,7 @@ description: Andres's product thinking for brainstorms and grills. It settles wh
 
 # Product fundamentals
 
-AI product grills lose **altitude**. They dive ten steps ahead, into the acceptance email or four success states, before anyone has settled what matters or where the feature lives. Assumptions pile up, and the finished flow solves something nobody chose. This skill holds altitude: a question is asked at the highest level still open, and the assumptions stay in view every round. It runs in brainstorms and grills only, not during a build. Read `LEARNINGS.md` before editing this file.
+AI product grills lose **altitude**. They dive ten steps ahead, into the acceptance email or four success states, before anyone has settled what matters or where the feature lives. Assumptions pile up, and the finished flow solves something nobody chose. This skill holds altitude: a question is asked at the highest level still open, and the assumptions stay in view every round. It runs in brainstorms and grills only, not during a build.
 
 ## The ladder
 
@@ -23,7 +23,7 @@ The moves that generate each level's questions live in `references/sources/chesk
 
 ## Steps
 
-1. **Evidence pass.** Read the Project board, the Linear parent, the prior handoff, and every source linked from the brief or the Project. Pull one real record or count through a read-only subagent. Print a coverage table (source · how it was opened · or why it wasn't); sources unopened for the same reason share one row. Done when every linked source is accounted for.
+1. **Evidence pass.** Read the Project board, the Linear parent, the prior handoff, and every source linked from the brief or the Project. Pull one real record or count. Done when every linked source is opened, or named with why it wasn't.
 2. **Entry point.** A new feature enters at level 1. With no single idea yet, or several competing, level 1 runs [ideas and ranking](references/ideas-and-ranking.md) first. A journey pass enters at level 3. Hardening a designed flow enters at level 4. On a later entry, the first round re-checks each level above in one line ("Level 1: we care most about X. Still true?").
 3. **Rounds.** Run rounds as grill-with-docs, "Rounds", sets them; with no issue, skip its gate. This skill supplies the tree: only the open level's questions are on the frontier. A question from a lower level goes to a visible **Later** list, one line per item with its level, and waits there. The frameworks are drafted only to ask about them, and their names stay out of chat.
    - Level 1 questions show the evidence and two or three readings, with no recommendation. Andres's intent comes first. From level 2 down, each fork carries a recommendation, so a yes accepts it.
@@ -40,7 +40,7 @@ The moves that generate each level's questions live in `references/sources/chesk
   - Name the actor whose decision makes the feature worth building. Walk every other actor too.
 - **Level 2.**
   - Ask which storyboard frame of the user's journey this serves, and which high-emotion frames sit empty.
-  - The slot map comes from a read-only explorer over the frontend routes, not from Andres. Fewer new destinations feel native.
+  - The slot map comes from the frontend routes, not from Andres. Fewer new destinations feel native.
 - **Level 3.**
   - Tag each part Proven, Better or New. New gets one bet.
   - Split new users from existing ones.
@@ -57,7 +57,6 @@ The moves that generate each level's questions live in `references/sources/chesk
   - A blocked state names who can unblock it.
   - Every ask shows a payoff the user can preview.
   - Proof of completion is real behaviour, not a checkbox.
-  - Engineering error paths go to `product-advisor` HOLD SCOPE.
 
 ## The brief
 
