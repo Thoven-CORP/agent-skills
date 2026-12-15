@@ -5,7 +5,7 @@ description: The builder's check loop. Use while building, before saying work is
 
 # Check build
 
-The builder proves its change with the narrowest check that goes red when the change is wrong, plus lint and type-check on the files it touched (law, "Check once"). On a ticket branch that is the whole proof, ending in step 4's `THOVEN_CHECK pass`; a full suite or full verify runs only when an integration branch lands or Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify"). The repo's `TESTING.md` owns the commands; this file owns the order.
+The builder proves its change with the narrowest check that goes red when the change is wrong, plus lint and type-check on the files it touched (law, "Check once"). On a ticket branch that is the whole proof, ending in step 4's `THOVEN_CHECK pass`; the full suite and full verify are [references/branch-lands.md](references/branch-lands.md), "Full verify". The repo's `TESTING.md` owns the commands; this file owns the order.
 
 ## Pitfalls
 
@@ -28,9 +28,9 @@ Run the changed-file lint and type-check rows of the repo's `TESTING.md`. Whole-
 
 ## 3. Prove it, red then green
 
-Run the loop from step 1 after the change. A test proof was red before the change and is green after; a test that never went red proves the mock, not the fix. Writing that test follows `write-tests`.
+Rerun step 1's command after the change. A test that never went red proves the mock, not the fix; writing it follows `write-tests`.
 
-**Done when:** the loop is green and you have its red run.
+**Done when:** the command is green and you have its red run.
 
 ## 4. Run what the commit reaches, once
 
@@ -42,9 +42,9 @@ The first failure is a finding: fix its cause or raise it by name (law, "Check o
 
 ## 5. Report
 
-In a build, reply each as `--label kind=check` in its thread (command, host, result line, SHA); in main's own session, paste them in the reply. Name what you did not run.
+In a build, reply each check as `--label kind=check` in its thread; in main's own session, paste them in the reply.
 
-**Done when:** every command has its host and result line, and every check you skipped is named. Then stop.
+**Done when:** every command has its host, result line and SHA, and every check you skipped is named. Then stop.
 
 ## When the branch lands
 
