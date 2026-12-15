@@ -4,7 +4,7 @@ Run after the last journey. A finding is not a bug until its cause is known: a b
 
 ## Diagnose each finding
 
-Reproduce it once more, then name its cause from this table. A product bug's cause is a `file:line` found with `diagnosing-bugs`.
+The walk already saw each finding repeat once. Name its cause from this table, reproducing only what the "How you tell" column needs: a fresh seed, the SHA under test, or the cheap-phone profile. A product bug's cause is a `file:line` found with `diagnosing-bugs`.
 
 | Cause | How you tell | Where it goes |
 |---|---|---|
