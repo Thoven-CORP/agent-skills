@@ -24,9 +24,8 @@
 
 **A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job.
 
-**Tests come from decisions.** New domain decisions, changed critical contracts and repeated failure classes need executable protection at the user or caller boundary. Keep existing coverage that detects the regression. Otherwise write the test first. Static checks or product QA can cover ordinary presentation changes. Follow `write-tests`.
-**Check once and keep the first failure.** Use `check-build` and the repo's `TESTING.md` to select proof by risk, including applicable static and staged checks. Share only completed proof for the same base, snapshot, inputs and checks. Name an owner for each flaky test that leaves the gate. The coordinator owns combined verification. Review, staged checks, integration, queue and nightly gates remain independent. `thoven-check` rejects a changed base (THV-2635). Heavy work runs on the mini.
-
+**Tests come from decisions.** Follow `write-tests`. New domain decisions, critical contract changes and repeated failures need executable coverage. Keep tests that catch the regression or write one first at the user or caller boundary. Static checks or QA can cover presentation.
+**Keep the first failure.** Choose checks by risk with `check-build` and `TESTING.md`. Run heavy checks on the mini. `thoven-check` shares completed proof only for matching bases, snapshots, inputs and checks (THV-2635). One coordinator verifies integration. Staged, review, queue and nightly gates stay independent. Name an owner before removing flaky tests.
 **User-facing work is checked as a user.** Before a parent lands, walk the change as Thoven's real users with `qa-product`.
 
 **Platform actions run on the laptop**, where every vendor is signed in and the keys stay.
