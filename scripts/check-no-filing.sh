@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # check-no-filing.sh — find skill lines that teach filing a found problem instead of fixing it.
 #
-# The law's "Own what you find" fixes a problem in its round, makes it a
-# sub-issue, or takes it to Andres. On 2026-11-23 about twenty skill lines
-# still said "file it as a follow-up", so each fix in the law leaked back out.
+# The law's "Stay on the outcome" fixes what blocks the outcome and makes the
+# rest a Noticed line that main batches into one sweep ticket. On 2026-11-23
+# about twenty skill lines said "file it as a follow-up", one ticket per finding.
 #
 # Usage:
 #   check-no-filing.sh [--allow FILE] [PATH ...]
@@ -64,7 +64,7 @@ hits="$(grep -HnEi -- "$joined" "${files[@]}" | { if [[ -n "$allowed" ]]; then g
 
 if [[ -n "$hits" ]]; then
   printf '%s\n' "$hits" | sed "s#^$root/##"
-  echo "FAIL $(printf '%s\n' "$hits" | grep -c '') line(s) teach filing a found problem; point them at the law's \"Own what you find\" or allowlist a sanctioned case in ${allow#"$root/"}"
+  echo "FAIL $(printf '%s\n' "$hits" | grep -c '') line(s) teach filing a found problem; point them at the law's \"Stay on the outcome\" or allowlist a sanctioned case in ${allow#"$root/"}"
   exit 1
 fi
 echo "ok   ${#files[@]} files, $lines lines, no line teaches filing a found problem"
