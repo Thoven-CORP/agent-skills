@@ -5,7 +5,7 @@ type: testing
 description: "Prompt template for test creation, test strategy, and QA planning"
 triggers:
   - "write tests", "test strategy", "QA plan", "test coverage", "testing"
-frameworks: [least-to-most, structured-constraints]
+frameworks: [behaviour-at-a-seam, structured-constraints]
 ---
 
 # Testing Prompt Template
@@ -16,7 +16,7 @@ frameworks: [least-to-most, structured-constraints]
 - [ ] Success criteria
 - [ ] Output format specified
 - [ ] Test types required (unit, integration, e2e)
-- [ ] Coverage targets
+- [ ] The behaviour each test pins, and its seam
 - [ ] Edge cases and boundary conditions
 - [ ] Mock/stub requirements
 - [ ] Test data setup
@@ -25,26 +25,26 @@ frameworks: [least-to-most, structured-constraints]
 1. **Testing Goal** — What to test and why
 2. **Scope** — Which files/features/flows
 3. **Test Types** — Unit, integration, e2e, and their distribution
-4. **Coverage Target** — Minimum threshold
+4. **Behaviours to Pin** — The outcome each test asserts, at its seam
 5. **Key Scenarios** — Happy path + edge cases
 6. **Mocking Strategy** — What to mock, what to test real
 7. **Test Data** — Setup requirements
 
 ## Framework
-**Least-to-Most + structured constraints.** Test cases build sequentially — start with simple happy path, layer on edge cases, build to integration scenarios.
+**Behaviour at a seam + structured constraints.** Each test pins one outcome a user of the code can observe, at the seam `/write-tests` picks. A line-coverage target is not a goal: it rewards tests that assert nothing.
 
 ## Example
 
 ### Testing Goal
-Comprehensive test coverage for the booking cancellation flow (BookingContext + booking-api + CancelModal component).
+Tests that pin the booking cancellation flow (BookingContext + booking-api + CancelModal component).
 
 ### Scope
 - `lib/booking-api.ts` — cancelSession function
 - `contexts/BookingContext.tsx` — state updates on cancellation
 - `components/booking/CancelModal.tsx` — UI interaction
 
-### Coverage Target
-80% line coverage minimum across all three files.
+### Behaviours to Pin
+Each key scenario below has one test at the seam that owns it: the API module, the context, or the modal.
 
 ### Key Scenarios
 **Happy path:**
