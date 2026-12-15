@@ -38,7 +38,7 @@ One meaning per word.
 | Decision | A choice between real alternatives with its reason, kept only when it is hard to reverse, surprising, and a real trade-off | Spec or Architecture |
 | Term | A product noun | Lexicon or a CONTEXT file |
 | Shape | Modules, data and contract | Architecture |
-| Slice | One shippable vertical chunk | Plan, then tickets |
+| Slice | One journey, built end to end through both repos | Plan, then tickets |
 | Active, Shipped | A doc's status | The doc's first line |
 | Session | Type, TL;DR, artifacts, transcript path | Session Index |
 
