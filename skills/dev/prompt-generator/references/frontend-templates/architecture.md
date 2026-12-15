@@ -5,7 +5,7 @@ type: architecture
 description: "Prompt template for architecture design, system design, and technical planning"
 triggers:
   - "design", "architect", "system design", "technical plan", "data model"
-frameworks: [tree-of-thoughts, multi-option-evaluation]
+frameworks: [multi-option-evaluation]
 ---
 
 # Architecture Prompt Template
@@ -17,7 +17,7 @@ frameworks: [tree-of-thoughts, multi-option-evaluation]
 - [ ] Tradeoff dimensions and decision criteria
 - [ ] Integration points with existing systems
 - [ ] Migration/rollback considerations
-- [ ] Non-goals (what NOT to over-engineer)
+- [ ] Non-goals (what not to over-engineer)
 
 ## Recommended Sections
 1. **Goal** — What architectural decision needs to be made
@@ -27,11 +27,11 @@ frameworks: [tree-of-thoughts, multi-option-evaluation]
 5. **Evaluation Criteria** — How to compare approaches (weighted if possible)
 6. **Options to Explore** — Seed 2-3 approaches to evaluate
 7. **Integration Points** — How this connects to existing systems
-8. **Non-Goals** — What to explicitly NOT optimize for
+8. **Non-Goals** — What to explicitly not optimize for
 9. **Expected Output** — Architecture decision doc, diagrams, migration plan
 
 ## Framework
-**Tree of Thoughts + `/api-design`.** Start from real call sites and check the six lenses before scaffolding types or state. Challenge apparent library or platform ceilings with `/first-principles` instead of designing workarounds; walk open tradeoffs one per message with `/decisions`. Full routing: `../../orchestrate/references/skill-index.md`.
+**Options compared on named criteria + `/api-design`.** Start from real call sites and check the six lenses before scaffolding types or state. Challenge apparent library or platform ceilings with `/first-principles` instead of designing workarounds; walk open tradeoffs one per message with `/decisions`. Full routing: `../../orchestrate/references/skill-index.md`.
 
 ## Example
 
