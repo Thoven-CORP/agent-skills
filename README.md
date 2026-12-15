@@ -12,9 +12,8 @@ Anyone at Thoven who uses an AI coding agent on our repos. You need:
 2. Node.js so `npx` works.
 3. GitHub auth on your machine (`gh auth login` or SSH keys that can clone this repo).
 
-For a new Mac or remote mini, use the [full development-environment guide](skills/dev/workspace/references/remote-install.md)
-and its [sanitized inventory](skills/dev/workspace/references/development-environment.json).
-They cover Thoven development skills, third-party sources, project-local skills, agent helpers,
+For a new Mac or remote mini, the [sanitized inventory](skills/dev/workspace/references/development-environment.json)
+lists Thoven development skills, third-party sources, project-local skills, agent helpers,
 and user-scoped Claude plugins. Publish the reviewed revision first; updating Thoven alone does
 not install the third-party catalog on a new machine.
 
@@ -181,7 +180,6 @@ These detect which repo you are in and load only that side:
 |---|---|---|
 | `publish` | BE release | FE release |
 | `orchestrate` | BE routing | FE routing |
-| `prompt-generator` | BE prompts | FE prompts |
 
 If detection is ambiguous, the skill asks once.
 
@@ -199,7 +197,7 @@ If detection is ambiguous, the skill asks once.
 | `/dev` (GSD conductor) | retired — `/to-tickets`. `app/dev/` proto routes stay |
 | `codebase-memory` (`codebase-memory-mcp`) | `/graphify` + the `graphify` CLI (2026-08-21) |
 | `dialkit` | `/interface-craft` — it absorbed dialkit whole (2026-09-03) |
-| `future-improvements` | retired — law, "Own what you find" (2026-11-23) |
+| `future-improvements` | retired — law, "Stay on the outcome" (2026-11-23) |
 
 `email-writing` is unchanged — that is outbound email in Andres's voice, not Rails mailers.
 
@@ -223,7 +221,7 @@ Do **not** copy third-party or plugin skills in here. Those stay where they alre
 - `neondatabase/agent-skills`, `greensock/gsap-skills`, `heygen-com/hyperframes`
 - `cursor/plugins` (pstack, deslop, verification helpers and thermos)
 - `emilkowalski/skills`, `jakubkrehel/skills`, `t3dotgg/tstack`, `janestreet/agent_skills`
-- Claude Code plugins and their enabled state: see the [full installation guide](skills/dev/workspace/references/remote-install.md)
+- Claude Code plugins and their enabled state: see the [sanitized inventory](skills/dev/workspace/references/development-environment.json)
 
 One exception: `skills/dev/teach-course` is our renamed fork of `mattpocock/skills`' `teach`, adapted for the desktop app. Installing the original would overwrite pstack's `teach`, which has the same name.
 
