@@ -22,11 +22,11 @@ An artifact is a reading view. Decisions move to Linear or tldraw. The default d
    - Actual appearance → real screenshot; interaction → a recorded flow. For capture, read [QA recording](../dev/qa-product/references/walk.md#each-journey).
    - Quantities, trends or distributions → [references/data-visualisation.md](references/data-visualisation.md).
    - Exact records or repeated fields → a compact table. Explanations use a diagram, short prose or a list.
-4. **Keep it current.** Use the latest approved decisions and existing evidence. Correct stale copy or media you notice; label illustrative or outdated content where it matters. Use [references/delivery.md](references/delivery.md) for freshness and live-session proposals.
-5. **Finish lightly.** Run `node scripts/finish.mjs <file>` once from this skill's directory; rerun only after fixing an actual failure. It embeds CSS, renders Mermaid through Pele, prepares each live flow, adds workbook support for `data-workbook`, prints each section's visible words and fails a section over 150. Fix obvious wording or rendering problems as you work. Internal artifacts do not require a separate browser audit, capture run, verifier agent or multi-pass checklist. Go deeper only for a concrete problem or when Andres asks. Reuse existing feature QA; making the artifact does not restart it.
+4. **Keep it current.** Use the latest approved decisions and existing evidence. Correct stale copy or media you notice; label illustrative or outdated content where it matters. Freshness: [references/delivery.md](references/delivery.md).
+5. **Finish lightly.** Run `node scripts/finish.mjs <file>` once from this skill's directory; rerun only after fixing an actual failure. It embeds CSS, renders Mermaid through Pele, prepares each live flow, adds workbook support for `data-workbook`, prints each section's visible words and fails a section over 150. The finisher is the whole check for an internal page: look further only at a concrete problem or when Andres asks, and link existing QA evidence instead of rerunning it.
 6. **Deliver.** Follow [references/delivery.md](references/delivery.md): open a new completed artifact once; update an existing artifact in its known tab when control is available. Give its stable path and a short account of what changed in the reply.
 
-Done when: the file compiles, is saved at its canonical path, and is delivered. Keep the checks proportional to an internal document.
+Done when: the file compiles, is saved at its canonical path, and is delivered.
 
 ## The look
 
