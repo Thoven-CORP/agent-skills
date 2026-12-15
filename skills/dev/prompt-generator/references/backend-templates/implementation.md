@@ -17,25 +17,15 @@ Scope Out:
 - [Explicitly excluded concerns]
 
 Technical Context:
-- Framework: Rails 7.2 API-only, PostgreSQL with UUIDs
-- Auth: Devise + JWT (authenticate_user! for Users, authenticate_student! for Students)
-- Serializer: JSONAPI::Serializer pattern (see app/serializers/booking_serializer.rb)
-- Services: Initialize with named params → call/create → { success: true/false, ... } (see app/services/booking_request_service.rb)
-- Error format: render json: { error: "..." }, status: :unprocessable_entity
+- [Only the repo-facts.md rules this ticket needs: which auth system, the service result hash, the error shape]
 
 Pattern Files:
-- Controller: app/controllers/api/v1/parents/bookings_controller.rb
-- Service: app/services/booking_request_service.rb
-- Serializer: app/serializers/booking_serializer.rb
-- Model: app/models/booking.rb
-- Spec: spec/requests/api/v1/esa_leads_spec.rb
-- Factory: spec/factories/bookings.rb
+- [The controller, service, serializer, model, spec and factory this ticket extends, found by searching repo-facts.md's paths]
 
 Requirements:
-1. [Step-by-step ordered requirements]
-2. [Each step should be independently verifiable]
-3. [Include authorization: who can call this?]
-4. [Include which before_actions to use]
+1. [A behaviour the change must have, and why]
+2. [Authorization: who can call this, and who is refused]
+3. [An order only where it matters, such as a migration before the code that reads it]
 
 Database Considerations:
 - Migration needed? [yes/no — if yes, separate migration task]
