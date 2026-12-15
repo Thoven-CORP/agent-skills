@@ -108,9 +108,7 @@ def tool(name, root):
     return {'path': str(Path(path).resolve()), 'version_hash': digest(p.stdout.encode()),
             'file_hash': hash_file(path)}
 
-def identity(root, base):
-    snap = snapshot(root)
-    resolved = git(root, 'rev-parse', '--verify', '--end-of-options', base + '^{commit}')
+def identity(root, snap, resolved):
     merge = git(root, 'merge-base', resolved, snap['commit'])
     changed = git(root, 'diff', '--name-status', '-M', merge, snap['commit'])
     pair = 'FRONTEND' if (root / 'Gemfile').exists() else 'BACKEND'
@@ -179,6 +177,21 @@ def plan(root, base):
         return data
     except (ValueError, TypeError, KeyError) as exc:
         raise ValueError('feedback plan failed or is invalid: ' + str(exc)) from exc
+
+def capture(root, base):
+    """Pin selection and fingerprinting to the same clean checkout and base."""
+    def resolve():
+        return git(root, 'rev-parse', '--verify', '--end-of-options', base + '^{commit}')
+
+    initial = snapshot(root)
+    resolved = resolve()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        selection = pool.submit(plan, root, resolved)
+        inputs = identity(root, initial, resolved)
+        selected = selection.result()
+    if snapshot(root) != initial or resolve() != resolved:
+        raise ValueError('checkout or comparison base changed during selection')
+    return inputs, selected
 
 def validate_database_config(root):
     url = os.environ.get('TEST_DATABASE_URL')
@@ -333,12 +346,7 @@ def main():
         common = root / common
     store = Path(os.environ.get('THOVEN_CHECK_STORE', str(common / 'thoven-check'))).resolve()
     store.mkdir(parents=True, exist_ok=True)
-    initial = snapshot(root)
-    resolved_base = git(root, 'rev-parse', '--verify', '--end-of-options', args.base + '^{commit}')
-    selected = plan(root, resolved_base)
-    before = identity(root, resolved_base)
-    if before['snapshot'] != initial or snapshot(root) != initial or git(root, 'rev-parse', '--verify', '--end-of-options', args.base + '^{commit}') != resolved_base:
-        raise ValueError('checkout changed during selection')
+    before, selected = capture(root, args.base)
     request = {'identity': before, 'plan': selected}
     key = digest(encoded(request))
     prep = time.monotonic() - started
@@ -351,7 +359,7 @@ def main():
             waited = True
             fcntl.flock(lock, fcntl.LOCK_EX)
         wait = time.monotonic() - lock_started
-        if waited and (identity(root, args.base) != before or plan(root, before['base']) != selected):
+        if waited and capture(root, args.base) != (before, selected):
             raise ValueError('inputs changed while waiting for evidence')
         signing_key = secret(store)
         path = store / (key + '.json')
@@ -390,9 +398,9 @@ def main():
                    ' failures=' + ','.join(str(f['file']) + (':' + str(f['line']) if f['line'] else '') for f in failures) if failures else ''),
                   file=sys.stderr, flush=True)
         execution_seconds = time.monotonic() - execution
-        after = identity(root, args.base)
+        after, final_selection = capture(root, args.base)
         drift = [name for name in before if before[name] != after[name]]
-        if plan(root, after['base']) != selected:
+        if final_selection != selected:
             drift.append('selection')
         if drift:
             raise ValueError('inputs changed during execution (' + ', '.join(drift) + '); evidence discarded')

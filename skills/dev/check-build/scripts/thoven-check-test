@@ -71,6 +71,22 @@ class EvidenceTest(unittest.TestCase):
         self.commit('broken selector')
         self.assertEqual(self.run_check('--base', self.base).returncode, 2)
 
+    def test_base_moving_during_final_selection_discards_the_run(self):
+        self.git_wrapper(0)
+        self.git('branch', 'review-base', self.base)
+        selector = self.repo / 'scripts/verify/diff.mjs'
+        selector.write_text('''import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
+    execFileSync('git', ['branch', '-f', 'review-base', 'HEAD'])
+}
+''' + selector.read_text())
+        self.commit('move the base in postflight')
+        result = self.run_check('--base', 'review-base')
+        self.assertEqual(self.git('rev-parse', 'review-base').stdout, self.git('rev-parse', 'HEAD').stdout)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
+
     def test_first_failure_is_retained(self):
         counter = self.git_wrapper(0)
         (self.repo / 'a.md').write_text('bad whitespace  \n')
