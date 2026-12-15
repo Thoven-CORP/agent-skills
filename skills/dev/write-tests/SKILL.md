@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Decides whether a test earns its place, writes it first at an agreed seam, and prunes tests that do not. Use when writing, changing, auditing or deleting tests, or when a refactor touches tests.
+description: Decides whether a test earns its place, writes it first at an agreed seam, and prunes tests that do not. Use when writing, changing, auditing or deleting tests, when deciding whether a flaky or failing test is repaired, quarantined or deleted, or when a refactor touches tests.
 ---
 
 # Write tests
@@ -22,6 +22,7 @@ A test exists to catch a credible regression in a core mechanism or a repeated f
 |---|---|
 | A new or changed behaviour, or a bug fix | Write, below |
 | Auditing tests, pruning an area, or a refactor that touches tests | [references/prune.md](references/prune.md) |
+| One flaky or failing test: repair, quarantine or delete | [references/prune.md](references/prune.md), "Retention bar" |
 
 Both modes check every test against [references/junk-patterns.md](references/junk-patterns.md).
 
@@ -31,7 +32,7 @@ Both modes check every test against [references/junk-patterns.md](references/jun
 
 Answer all four; a missing answer means no test yet:
 
-1. What observable behaviour or contract does it protect: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract, or a failure that has happened more than once?
+1. What observable behaviour or contract does it protect: a core mechanism the law names ("Tests come from decisions"), or a failure that has happened more than once?
 2. What credible regression turns it red?
 3. Why does existing coverage miss that regression? Each contract has one owner test at the strongest boundary; extend its table or fixture before adding a near-duplicate.
 4. Does it need a production seam (export, flag, injection hook) no production caller needs? Then test at the real boundary instead.
