@@ -9,12 +9,12 @@ Build the loop first; everything after it is mechanical.
 
 ## Pitfalls
 
-- Before diagnosing a display bug, write down who should receive or see the item and confirm it, because a wrong label can be a routing bug. (LEARNINGS 2026-10-22)
-- For a named user's failure, pull that person's records from the prod DB, Render logs, Sentry, Mixpanel and Stripe before explaining it; the IDs each tool takes are in [references/vendor-access.md](references/vendor-access.md). (LEARNINGS 2026-11-05)
+- Before diagnosing a display bug, write down who should receive or see the item and confirm it, because a wrong label can be a routing bug.
+- For a named user's failure, pull that person's records from the prod DB, Render logs, Sentry, Mixpanel and Stripe before explaining it; the IDs each tool takes are in [references/vendor-access.md](references/vendor-access.md).
 - A long-running local puma serves stale code and a stale `secret_key_base` (silent 401s): restart it before trusting a repro.
 - Redact every secret in what you show; build loops on env vars so the credential stays out of the output.
-- When the cause sits in a vendor library, list a workaround at our own boundary among the fix options, and label a notice-only fix "user still blocked". (LEARNINGS 2026-11-30)
-- Reproduce a slow or phone-only symptom under the reporter's conditions, on `journey-map`'s cheap-phone profile, before you clear it or name its cause. (LEARNINGS 2026-12-03)
+- When the cause sits in a vendor library, list a workaround at our own boundary among the fix options, and label a notice-only fix "user still blocked".
+- Reproduce a slow or phone-only symptom under the reporter's conditions, on `journey-map`'s cheap-phone profile, before you clear it or name its cause.
 
 ## 1. Check the known patterns
 
@@ -48,11 +48,11 @@ Confirm the finding is a product bug. A bad seed, a stale import, a stale server
 
 **Done when:** the root cause is stated with its evidence, and either it is yours to fix or the report is sent.
 
-## 6. Fix with a regression test
+## 6. Fix at the cause
 
-At the correct seam (`write-tests`, step 2), turn the minimised repro into a failing test, watch it fail, fix the cause, watch it pass, then rerun the original loop.
+Fix the cause, then rerun the original loop. When the bug hit a core mechanism or has happened before, `write-tests` step 1 earns it a test: turn the minimised repro into that test at its seam and watch it go red, then green.
 
-**Done when:** the regression test went red then green, the original loop is green, and `rg '\[DEBUG-'` finds nothing.
+**Done when:** the original loop is green, any earned test went red then green, and `rg '\[DEBUG-'` finds nothing.
 
 ## 7. Record the pattern
 
