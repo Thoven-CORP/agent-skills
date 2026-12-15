@@ -121,10 +121,10 @@ def measure(title, body):
         if count > TICKET_LIMIT:
             problems.append(f"{n(count)} words; the limit is {n(TICKET_LIMIT)}. {CONSOLIDATE}")
         if lines > high:
-            problems.append(f"{lines} lines under Exit criteria; the limit is {high}. More means two tickets.")
+            problems.append(f"{lines} lines under Exit criteria; the limit is {high}. More means sub-issues of one parent.")
         elif lines < low:
             problems.append(f"{lines} lines under Exit criteria; a Build ticket has {low} to {high}, each an "
-                            "outcome, then \"Measured:\" and its one check.")
+                            "example of the outcome, then \"Measured:\" and its one check.")
         return line, (f"{title}: " + " ".join(problems)) if problems else None
     return None
 
