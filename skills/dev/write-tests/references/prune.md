@@ -6,7 +6,7 @@ For an audit, a pruning pass over one area (one feature or domain across both re
 
 Keep a test that alone enforces a public API, the FE↔BE contract (`contract/`, OpenAPI, a feature's `decisions/api.md`), config, a migration, storage, security, auth, money, COPPA and student privacy, a design lock held by a `lib/*-tokens.ts` module, a default, or an architecture contract. Also keep call ordering when order is observable, regressions with a credible failure mode, and a source inspection when it is the cheapest independent guard [`spec/architecture/owners_spec.rb`]. Static or slow is not a deletion reason. Where a kept test runs is `TESTING.md`, "What CI runs": its path decides the lane, so never delete a good test to get it out of CI.
 
-A kept test that fails on the baseline is a possible product bug: reproduce it and repair the owner.
+A kept test that fails on the baseline, or only sometimes, is a possible product bug: reproduce it on its seed and repair the owner. A pass on a rerun clears nothing (law, "Check once"); one that will not reproduce leaves the gate through the quarantine (`check-build`, Pitfalls).
 
 ## 1. Baseline
 
