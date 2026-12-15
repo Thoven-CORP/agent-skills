@@ -2,11 +2,7 @@
 
 How work is tracked at Thoven. Linear holds current requirements, accepted decisions, state and handoffs. Technical and design sources remain linked context.
 
-**A ticket links the Spec and Architecture headings it builds. Do not create a second current copy of a decision.**
-
-**Current records policy (2026-10-28, homes revised 2026-10-30).** `SKILL.md`, "Writing to Linear", names one home per kind of writing.
-No project file is a universal prerequisite. Retain existing technical and history material.
-Do not scaffold it to satisfy an example or require a bulk document sync.
+A ticket links the Spec and Architecture headings it builds, so a decision has one current copy. `SKILL.md`, "Writing to Linear", names one home per kind of writing.
 
 The rules on pointing at sources and on where a fact lives are in `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, "Records".
 
@@ -18,7 +14,7 @@ The rules on pointing at sources and on where a fact lives are in `~/thoven/agen
         └ Sub     write the failing test      a step
 ```
 
-⚠ **The audience goes in the Project's NAME**, as `<Audience>: <Feature>`. Linear gates
+**The audience goes in the Project's name**, as `<Audience>: <Feature>`. Linear gates
 sub-initiatives behind the Enterprise plan, verified 2026-08-18. A prefix groups the board by sort
 order, shows on every issue card without configuring a view, and needs no setup. A Project genuinely
 serving two audiences is named `Shared: <Feature>`.
@@ -57,8 +53,8 @@ screen. The unit of claiming and the unit of shipping.
 
 **Unit shape by phase.** A Build-phase Issue is a vertical slice cut from a finished spec.
 
-PRD and Design work is one **fat card** per stage. Surfaces and sweeps are ledger checkboxes
-or Work-tab names, not Issues.
+PRD and Design work is one **fat card** per stage. A surface or a sweep is a checklist line in its
+ticket, not an Issue.
 
 ### States
 
@@ -73,9 +69,9 @@ or Work-tab names, not Issues.
 | **Done** | In `main`. |
 | **Canceled** | Closed without shipping. Cancel rather than delete, so the id keeps resolving. |
 
-Done is in `main`, where a user can reach the work. `Ready` ("come look") is now `In Review`.
+Done is in `main`, where a user can reach the work.
 
-Claim is `In Progress`. A `Writes to:` line names the Linear record or deliberately selected technical artifact. It does not pick a second lane.
+Claim is `In Progress`.
 
 **Linear moves a ticket with its pull request; an agent sets `In Progress` when it claims, and corrects a status Linear missed after a merge** (workspace, `merged`).
 A draft PR sets In Progress. An opened PR, a review request and ready-to-merge set In Review. A
@@ -106,11 +102,11 @@ the same write if the parent reads Todo or Backlog.
 |---|---|
 | **Spec** | Current truth: what each surface shows and does. A native Linear document. |
 | **Architecture** | How it is built: data, payload fields, modules by path. A native Linear document. |
-| **Session Index** | One entry per session: type, TL;DR, artifacts and local transcript path (workspace SKILL.md, "Session Index"). A native Linear document that replaces the Log. |
+| **Session Index** | One entry per session: type, TL;DR, artifacts and local transcript path (workspace SKILL.md, "Session Index"). A native Linear document. |
 | **Plan** | A Project doc that holds its Slices, written when the Project needs one (`references/writing-standard.md`). A builder plans in its board thread, never in a file. |
 | **Proto** | A runnable HTML or React drawing. The contract for look and behaviour. Never markdown. A multi-screen flow has one main Proto, its lab (Thoven law, "Authority"). **It is deleted the day its component ships**, with the surface's row repointed at `<component>@<commit>`. A surface with two live artifacts has no contract. |
 | **Activity** | Issue comments and Project Updates: status events, progress, where work stopped. |
-| **Map** | The rendered view of the Project's live Linear read. Derived per invocation, never hand-edited or synchronized between skills. |
+| **Map** | The rendered view of the Project's live Linear read. Derived per invocation, never hand-edited. |
 
 ### Reserved words
 
@@ -205,11 +201,11 @@ The brief is the ticket plus its Workflow, copied verbatim but for its Main step
 - **Outcome.** One or two sentences: what a person can do when this ships, and why it matters to them. It links the Spec's "Done for the product" line it serves.
 - **What to build.** The pieces, one line each, each linked to its row in the Architecture's Units table. The builder plans its own steps.
 - **Build from.** Links only, each to its exact heading: the Spec rules, the screens, the Architecture units, the existing modules to extend, and the repo pattern files and rules `prompt-generator` adds, by path.
-- **Exit criteria.** The ticket's eval: three to ten criteria on a build ticket, one to five on other work ("Exit criteria", below).
+- **Exit criteria.** The ticket's eval ("Exit criteria", below).
 - **Workflow.** Build tickets only, under Exit criteria ("Workflow", below).
 - **Leave alone.** Optional. Named neighbouring screens or code this ticket does not change.
 
-The whole ticket is 400 words at most, its Workflow apart. More than ten criteria means two tickets. Project, milestone, assignee and blocking are native fields and relations; the body leaves them out. A subissue links its parent and holds only its own part.
+The whole ticket, its Workflow apart, fits the Build ticket limit in `SKILL.md`, "Writing to Linear". Project, milestone, assignee and blocking are native fields and relations; the body leaves them out. A subissue links its parent and holds only its own part.
 
 A Linear destination resolves with Linear access, not filesystem existence; a URL alone does not prove access. A technical artifact may name an existing repository path, and a required local path that does not resolve is an error. A new top-level folder is Andres's call. Do not rewrite an existing task's destination merely to orient a session.
 
@@ -253,7 +249,8 @@ Main steps
 
 ### Exit criteria
 
-Every ticket carries `## Exit criteria`: three to ten on a build ticket, one to five on other work.
+Every ticket carries `## Exit criteria`: three to ten on a build ticket, one to five on other work;
+more than ten means two tickets.
 They are the ticket's eval, the one target for the builder and the reviewer. Each criterion says
 what done is, then how it is measured. Done is one outcome a person sees or a caller observes.
 Measured is a number or a pass/fail a command returns (quantitative), a judgment against a named
@@ -359,14 +356,10 @@ screen: **Built**, **Next**, **Blocked**, **Needs Andres**. Whoever posts an Upd
 block in place in the same turn, so the state reads before any history. Purpose, scope and sources
 follow it (`$linear-project`).
 
-Keep the existing Git branches and PR route across hosts. Use a dedicated disposable test mirror
-for remote checks and separate worktrees for remote coding. See
-[handoff.md](handoff.md) and [run-on-mini](../../run-on-mini/SKILL.md).
-
 ### Pure skill boundary and synthesis
 
-`workspace` reads the Project live through the Linear MCP, synchronizes no hidden state and relies on
-no previous invocation. It owns orientation, lifecycle, capture, close, Map, and the Session Index.
+`workspace` reads the Project live through the Linear MCP on every invocation and relies on no
+earlier one.
 
 The main session owns synthesis. It personally reads the Project's live state, every blocker and
 unknown, semantic forks, bounded-agent receipts, and the exact proposed write set. Subagents inspect
@@ -381,9 +374,8 @@ A plan is never a Project document; a builder plans in its board thread. Work th
 
 ### Continuation
 
-Record task handoffs in the relevant Linear issue or Project Update; a dispatched build's handoff is its board thread. Existing `CONTINUE_HERE.md`
-files remain readable history. They are not required startup inputs and are not automatically
-trimmed, rewritten or synchronized. Use [handoff.md](handoff.md) for actual read content and host,
+Record task handoffs in the relevant Linear issue or Project Update; a dispatched build's handoff is its board thread. An old `CONTINUE_HERE.md`
+is readable history, never a startup input. Use [handoff.md](handoff.md) for actual read content and host,
 worktree, paired-repo and proof provenance.
 
 ---
@@ -421,7 +413,7 @@ alarm. A ticket cannot leave the inbox without a priority.
 claim it. When `/to-tickets` or `triage` speak of `needs-triage` or `ready-for-agent`,
 set that Status and leave the label off.
 
-⚠ **Casing is exact.** Linear rejects case-variant duplicates and cannot rename, so `follow-up` would
+**Casing is exact.** Linear rejects case-variant duplicates and cannot rename, so `follow-up` would
 create a second, unmergeable label. A new label is Andres's call, asked for before it is created.
 
 The repo is not a label either. It belongs in the build ticket's `Writes to:` line, where a
