@@ -6,7 +6,7 @@ For an audit, a pruning pass over one area (one feature or domain across both re
 
 Keep a test that alone enforces a public API, the FE↔BE contract (`contract/`, OpenAPI, a feature's `decisions/api.md`), config, a migration, storage, security, auth, money, COPPA and student privacy, a design lock held by a `lib/*-tokens.ts` module, a default, or an architecture contract. Also keep call ordering when order is observable, regressions with a credible failure mode, and a source inspection when it is the cheapest independent guard [`spec/architecture/owners_spec.rb`]. Static or slow is not a deletion reason. Where a kept test runs is `TESTING.md`, "What CI runs": its path decides the lane, so never delete a good test to get it out of CI.
 
-A kept test that fails on the baseline, or only sometimes, is a possible product bug: reproduce it on its seed and repair the owner. A pass on a rerun clears nothing (law, "Check once"); one that will not reproduce leaves the gate through the quarantine (`check-build`, Pitfalls).
+A kept test that fails on the baseline, or only sometimes, is a possible product bug: reproduce it on its seed and repair the owner. One that will not reproduce leaves the gate through the quarantine (`check-build`, Pitfalls).
 
 ## 1. Baseline
 
@@ -25,7 +25,7 @@ Read every test in full with its production owner, callers, overlapping tests, C
 
 Judge by assertions, not names. Each `D` names its test, what it can detect, the stronger proof left, and the production or test-only seam its deletion unlocks.
 
-**Done when:** every declaration has a mark and an evidence line, and Andres has seen the candidate list.
+**Done when:** every declaration has a mark and an evidence line.
 
 ## 3. Layer plan
 
@@ -35,7 +35,7 @@ From the ledger, find the redundant layer: suites that replay one contract throu
 
 ## 4. Cutover
 
-Edit lane by lane, serialising shared harness changes through one owner. Delete in the same batch the dead production code whose only callers are tests and the test-only seams the batch unlocks (Andres, 2026-11-23). Any other production change waits for his yes (THV-1008: "I wanted tests audited, not actual code audited"). Register moved suites in CI routing, and run `pnpm run check:test-collection` after deleting a frontend file.
+Edit lane by lane, serialising shared harness changes through one owner. Delete in the same batch the dead production code whose only callers are tests and the test-only seams the batch unlocks (Andres, 2026-11-23). Any other production change is a Noticed line (law, "Stay on the outcome"; THV-1008). Register moved suites in CI routing, and run `pnpm run check:test-collection` after deleting a frontend file.
 
 **Done when:** every lane plan is applied and its keepers pass.
 
