@@ -1,8 +1,7 @@
 # Install the full Thoven development environment on another Mac
 
 Use this guide to reproduce Andres's development skills and user-scoped Claude plugins on the
-Mac mini. Include the third-party catalog and project-local skills. The earlier minimal-skill
-selection is superseded. Keep Codex sign-in deferred.
+Mac mini. Include the third-party catalog and project-local skills. Keep Codex sign-in deferred.
 
 ## Read the inventory and release gate
 
@@ -45,7 +44,8 @@ the destination setup request; it does not authorize publication from the MacBoo
 5. Reconcile every `globalSkillsWithoutLock` entry. For vendor-installed skills, use the vendor's
    destination installer and compare its result. For custom skills, obtain reviewed skill assets
    separately from credentials. If provenance remains unknown, name the pending row and continue
-   independent installation.6. Restore `projectSkills` at their original scope when preparing the selected repositories.
+   independent installation.
+6. Restore `projectSkills` at their original scope when preparing the selected repositories.
    This includes root HyperFrames, frontend GSAP, and backend Neon. Preserve unlocked project
    skills and resolve their provenance. Project-local copies can shadow global names, so compare
    overlapping `prototype`, Neon, and design skills before declaring parity.
@@ -210,9 +210,7 @@ permissions on that Mac. MacBook browser control stays on the MacBook unless a s
 connection is deliberately configured. Keep CDP and preview ports private.
 
 Reconcile related shared instructions with the released Linear-first policy using host-local
-paths. Preserve unrelated edits and historical runbooks. Linear contains project authority;
-tldraw and Paper are optional design aids. Read the governing document content before a handoff.
-Missing local STATE.md or project folders must not block orientation.
+paths. Preserve unrelated edits and historical runbooks.
 
 The manifest's `destinationOptions` defers both the Claude session-start patch hook and Codex's
 visibility edits. Neither is required for the initial Claude install. Do not register that hook or
@@ -249,7 +247,7 @@ model-visible subset separately using the reviewed visibility procedure in the r
 Read this guide and its companion inventory at the approved published Thoven revision. Reproduce
 the full development catalog, all recorded third-party development skills, project-local skills
 at their original scopes, required helper agents, all twenty-nine user plugins with their recorded
-states, and the requested tstack and design additions. This replaces the earlier minimal selection.
+states, and the requested tstack and design additions.
 
 Reuse the host setup already completed. Keep Codex sign-in deferred. Continue independent work
 when one login or source cannot be resolved. Report the named gap instead of stopping the entire
