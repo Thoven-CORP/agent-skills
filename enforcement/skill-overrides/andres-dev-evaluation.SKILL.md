@@ -19,7 +19,7 @@ Transcripts. Claude Code writes one JSONL per session under `~/.claude/projects/
 
 Skills. `~/.claude/skills`, `~/.agents/skills`, `~/.agents/skills-on-demand`, `~/.cursor/skills`, `~/.codex/skills`. `~/.agents` is the shared tree the others symlink into, so one edit there can cover several harnesses, and a fix applied to one tree is shadowed in whichever harness reads another.
 
-Two files keep a fix alive through `npx skills update`. A whole-file rewrite goes in `~/.claude/skill-overrides/`. A skill that must stay model-invocable goes in `~/.claude/skills-invocable.txt`.
+A fix survives `npx skills update` only from its source in `~/thoven/agent-skills/enforcement/`: a whole-file rewrite in `skill-overrides/`, a string fix in the patch table of `hooks/reapply-skill-patches.py`, and a skill that must stay model-invocable in `config/skills-invocable.txt`. `sync.sh` installs them.
 
 ## Step 1. Measure
 
@@ -44,7 +44,7 @@ Account for every lever with a nonzero finding. Each one lands on a named cause 
 
 **Lever B. The model may choose it and never does.** A skill typed often and self-invoked never has a description that misses how the ask gets phrased. Compare its triggers against how the request actually lands, in `prompts.tsv`. Front-load the words that trigger, and keep one trigger per branch, since synonyms for one case are one branch written twice.
 
-**Lever C. Heavy edit sessions with no cleanup pass.** Subagent sessions are excluded, because the parent owns the diff. A main session that edits thirty files and runs nothing after means the follow-through is advisory, and advisory loses in a long session.
+**Lever C. Heavy edit sessions that proved nothing.** Subagent sessions are excluded, because the parent owns the diff. A main session that edits thirty files and runs nothing after skipped its proof (`check-build`). A cleanup pass is a menu item, so its absence is no gap.
 
 **Lever D. Carried in context and never called.** Every configured MCP server spends context every turn. One never called is the wrong tool or a missing pointer. Remove it, or name it where the work happens.
 
