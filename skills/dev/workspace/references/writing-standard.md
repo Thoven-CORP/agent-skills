@@ -17,7 +17,7 @@ flowchart LR
 - **One home per fact.** Every other page links to it.
 - **Plain words.** Present tense, one thought per sentence, the real screen, file or field name, one name per thing.
 - **Lexicon nouns.** Product nouns come from the Lexicon; a new or doubled-up word goes through `domain-modeling`.
-- **Diagram first.** A Mermaid diagram or chart leads each page; prose explains it.
+- **Diagram first.** A Mermaid diagram or chart leads each page; prose explains it (andres-mode, "Documents default to visual").
 
 ## Status line
 
@@ -63,7 +63,6 @@ One entry per session, in the Project's Session Index document. Newest first.
 
 ## Linear docs
 
-- A Mermaid diagram leads.
 - Link issues live; never copy their status into a doc.
 - Tables are for lookup only.
 - Agent detail goes in a collapsible section: `>>> Agent notes` on its own line, the detail, then `>>>` on its own line.
