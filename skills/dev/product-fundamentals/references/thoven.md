@@ -26,5 +26,4 @@ There were about 27 paying families in October 2026. An A/B test or a dashboard 
 ## Where things live
 
 - The Project's `.tldraw` board is the design record. Find it with `tldraw-offline` (`api.getDocs()`) and reuse it rather than starting a new one.
-- Decisions live in the Linear parent and arrive through the usual ruling flow.
-- An HTML page is only a view (`visual-artifacts`), and it opens in Dia.
+- Decisions are written through `workspace`'s Ruling. An HTML page is only a view (`visual-artifacts`).
