@@ -48,7 +48,7 @@ Open every row the task touches, not the first.
 3. Write each finding as: what is visible, what in the composition causes it, how it affects the task, the concrete change and its tradeoff. Keep observation apart from inferred feeling.
 4. Make the scoped change and keep what works. Then run [check](references/check.md) on the result.
 
-Sources before drawing: atmosphere in `DESIGN.md` "Brand atmosphere" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Composing a screen", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards and new hues or type roles need Andres.
+Sources before drawing: atmosphere in `DESIGN.md` "Feel" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Composing a screen", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards and new hues or type roles need Andres.
 
 ## Report
 
