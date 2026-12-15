@@ -19,7 +19,7 @@ Test Distribution:
 - Request specs: [count] — endpoint behavior, auth, response shapes
 - Job specs: [count] — enqueueing, execution, error handling
 
-Coverage Target: [e.g. 90% line coverage for new code]
+Behaviours to Pin: [the outcome each test asserts, at its seam (write-tests); not a line-coverage number]
 
 Owner specs to extend:
 - Request spec: spec/requests/api/v1/esa_leads_spec.rb
@@ -59,7 +59,7 @@ Test Scenarios:
 ## Example: Test Strategy for Booking Cancellation
 
 ```
-Testing Goal: Comprehensive test coverage for booking cancellation feature
+Testing Goal: Pin the booking cancellation behaviours parents and teachers rely on
 
 Scope:
 - Service: app/services/cancellation_service.rb
@@ -71,7 +71,7 @@ Test Distribution:
 - Service specs: 8 — happy path, insufficient credits, already cancelled, transaction rollback
 - Request specs: 6 — auth, happy path, error cases, response shape
 
-Coverage Target: 95% line coverage on new code
+Behaviours to Pin: the refund, the rollback on a failed refund, and one winner when two cancels race
 
 Owner specs to extend:
 - Request spec: spec/requests/api/v1/esa_leads_spec.rb
