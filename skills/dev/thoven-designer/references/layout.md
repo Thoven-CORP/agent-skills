@@ -20,10 +20,10 @@ Catch: none yet (gap, ticket THV-2137). Read the card's left edge and the contro
 
 ## Vertical rhythm and type
 
-Where no Paper frame sets them, check every vertical gap and line height against Linear THV-1389's rhythm rule, and every text block against its wrapping, tracking, measure, punctuation and truncation rules. Done when each gap is on the rhythm or listed as a finding with `file:line`. Open the issue and point at it; never restate it. It lands in `design/layout.md` "Vertical rhythm" and the type tests; when it does, repoint this section at the file.
+Where no Paper frame sets them, every vertical gap, line height and control height sits on frontend `design/layout.md` "Vertical rhythm" (THV-1389 landed there), and every text block follows `design/typography.md` "Roles" and "Wrapping". Done when each gap is on the rhythm or listed as a finding with `file:line`. Read the files; never restate them.
 
-Every spacing or size value reaches code through `rem()` in `lib/density-tokens.ts`, so the 90% desktop scale (THV-1333) applies. A raw px vertical value is a defect. A signed-in frame's values are already at 90%: divide each by 0.9 for the code number (`DESIGN.md`).
+Every spacing or size value reaches code through `rem()` in `lib/density-tokens.ts`, so the 90% desktop scale (THV-1333) applies; the design `px` scan refuses a raw px value. A signed-in frame's values are already at 90%: divide each by 0.9 for the code number (`DESIGN.md` "Steady and readable").
 
 ## One screen
 
-Write one-screen acceptance as "fits without scrolling at every desktop viewport" and shrink the content until it does. Phones may scroll the page.
+Write one-screen acceptance as "fits without scrolling at every desktop viewport" and shrink the content until it does: an inner scroll hides what sits below its edge, and Andres rejected exactly that on THV-903 (2026-09-28). Phones may scroll the page.
