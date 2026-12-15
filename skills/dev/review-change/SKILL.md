@@ -43,7 +43,7 @@ diff stops here with a one-line report.
 ## 3. Pick the lenses
 
 Read the changed lines, then fire each lens whose "Fires when" is true of what they do, plus any lens
-the change's purpose plainly calls for (a new signup step fires Measurable even when its hunks look like
+the change's purpose plainly calls for (a new signup step fires Instrumented even when its hunks look like
 logic). A diff of only tests, docs or dependency bumps fires Outcome alone.
 
 | Lens | North-star question | Fires when the change | Judged against |
@@ -57,7 +57,7 @@ logic). A diff of only tests, docs or dependency bumps fires Outcome alone.
 | Guard | Is the rule on who may see, do or pay enforced on every path, on the server, and kept as strict? | Changes or removes a predicate on access, a person's data, consent, payment, credit or sign-in, adds an entry point to an action that has one, or shows a person's data on a new surface | The law's money, privacy and sign-in rules |
 | Fit | With the longest real content, at 390px, with every layer that can be open, and by keyboard alone, does it fit, stay usable and keep focus visible and in place? | Changes how an element is sized, positioned, layered, scrolled, focused or animated, moves a page onto another shared layout, builds class names at runtime, or overrides a shared component's styles | Frontend `DESIGN.md` and its rulings, the frame, `break-ui`, `mobile-native` |
 | Words | In every state and count, does each line a user reads or hears tell the truth and say what happens next? | Adds or changes text a user reads or hears: strings, templates, accessible names, live regions, emails, notices | `thoven-branding`, `DESIGN.md`, the Lexicon |
-| Measurable | Could Andres answer the ticket's question from events: does each new step fire an event that says who, which path and the result? | Adds a user-facing step, action or flow, or the ticket names something to measure | Frontend `docs/Analytics` tracking plan, the ticket's measure |
+| Instrumented | Once this ships, can Andres see it working and see it failing? Each new step fires a Mixpanel event that says who, which path and the result, declared in `contract/analytics-events.json` and described in the Mixpanel Lexicon. Each real failure reaches Sentry once, with its trace and context; each expected one (a validation error, a cancelled request) is handled without a report | Adds or changes a user-facing step, action or flow, an event or its properties, or a failure path (an error state, a catch or rescue, an external call), or the ticket names something to measure | Both repos' `contract/analytics-events.json`, frontend `docs/Analytics`, the Mixpanel Lexicon (`mixpanel:manage-lexicon`), the Sentry setup (frontend `instrumentation-client.ts`, backend `config/initializers/sentry.rb`) |
 
 Comments, names and dead code are not findings: `/deslop` and `/simplify` fix them in the fix round.
 
@@ -66,7 +66,7 @@ Comments, names and dead code are not findings: `/deslop` and `/simplify` fix th
 ## 4. Run the lenses in parallel
 
 Launch one fresh `general-purpose` subagent per group that has a fired lens, all in one message, on the model and effort
-`~/.claude/pstack-models.md` sets for substantive reviews: **Journey** (Outcome, Key states, Words, Measurable), **Code** (One owner,
+`~/.claude/pstack-models.md` sets for substantive reviews: **Journey** (Outcome, Key states, Words, Instrumented), **Code** (One owner,
 Contract, History, Failure, Guard) and **Screen** (Fit). A diff of one file under about 10 lines runs every fired lens in one subagent.
 Each prompt carries the diff command, the commit list, the written rules, its fired lenses' rows from step 3 with their sources by path,
 and the builder's `kind=report` reply, which main pastes into the prompt whole: a subagent is refused the board CLI. Fired Guard, or Failure on money,
