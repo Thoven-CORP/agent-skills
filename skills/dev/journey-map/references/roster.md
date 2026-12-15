@@ -17,8 +17,6 @@ Thoven's users, by the shape production holds: a platform built for under-13 lea
 
 The prospective family's device, and the profile `qa-product`'s walk.md applies to a phone persona's landing, conversion and dashboard journeys. Its viewport, Slow 3G network, CPU slowdown and in-app user agent are the `phone` and `slow3g` profile in the frontend's `scripts/perf/lib.mjs`, and its budgets are `scripts/perf/budget.json`; take the values from there. Send the throttles over the page's CDP endpoint (`agent-browser get cdp-url`) before the entry URL loads.
 
-Names are real length: the snapshot scrubber cuts every name to 17 characters, which hides layout bugs, so a seed gives some people long names.
-
 ## Seeds
 
 Staging households, from `~/thoven/.secrets/staging.env` (load in the shell that logs in; never print a value):
@@ -32,7 +30,7 @@ Staging households, from `~/thoven/.secrets/staging.env` (load in the shell that
 | Families with a teacher and student login | `STAGING_TOP1_*` to `STAGING_TOP5_*`, `STAGING_KERI_*` |
 | Families mid-onboarding | `STAGING_WALK_FAMILY_A_*` to `STAGING_WALK_FAMILY_D_UNASKED_*`, `STAGING_WALK_TEACHER_*` |
 
-Read a household's rows before the walk: a household whose shape does not match its persona is a bad seed, fixed before walking. A persona with no household gets a seed built for the run and named in the journeys reply. A real production case to reproduce takes `qa-product`'s `references/prod-snapshot.md`.
+The snapshot scrubber cuts every name to 17 characters, which hides layout bugs, so a seed gives some people long names. Read a household's rows before the walk: a household whose shape does not match its persona is a bad seed, fixed before walking. A persona with no household gets a seed built for the run and named in the journeys reply. A real production case to reproduce takes `qa-product`'s `references/prod-snapshot.md`.
 
 ## Refreshing the roster
 
