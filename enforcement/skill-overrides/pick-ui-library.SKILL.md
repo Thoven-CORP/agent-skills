@@ -20,22 +20,6 @@ first; the curated list below covers the jobs it does not name.
    request asks for that. A job neither the stack nor the list covers: say so, then recommend from your
    own knowledge as outside the list.
 
-## Thoven's stack in brief
-
-DESIGN.md is the source; these rows are what it says on 2026-12-02, so re-read it when they disagree.
-
-- **Unstyled interactive parts** (dialog, menu, popover, select, sheet, slider, tabs, tooltip):
-  Base UI (`@base-ui/react`), wrapped as a Thoven component. The frontend is moving off Radix: a
-  Radix part moves to Base UI in the change that next fixes it, and `design/components.md` marks
-  those parts `on Radix`. React Aria stays on the date widgets already using it.
-- **Drawers and bottom sheets**: Base UI `Drawer`, through `ThovenSheet`
-  (`components/ui/thoven-sheet.tsx`).
-- **Toasts**: Sonner, through `lib/toast`.
-- **Loading placeholders**: skullet (`Skeleton` from `skullet/react`).
-- **Text that changes while on screen**: torph, through `MorphText` (`components/ui/morph-text.tsx`).
-- **Springs, enter and exit, layout animation**: motion, with the presets in `lib/motion-config.ts`.
-  CSS does a plain hover or fade. GSAP is for scroll-triggered, scrubbed or pinned sequences only.
-
 ## The curated list
 
 For a job the stack does not name. These are deliberate, taste-driven picks from Emil Kowalski's
@@ -78,7 +62,7 @@ The split: if data points arrive live and the chart scrolls with time, use Livel
 
 | Task | Library |
 | --- | --- |
-| State management | React Context, as the frontend's `CLAUDE.md` sets; [zustand](https://zustand.docs.pmnd.rs) only when Andres rules on it |
+| State management | React Context, as the frontend's `CLAUDE.md` sets |
 | Constructing `className` strings conditionally | [clsx](https://github.com/lukeed/clsx) |
 | Type-safe, variant-driven styling for Tailwind | [cva](https://cva.style) |
 | Theme switching / dark mode (no flash on load) | [next-themes](https://github.com/pacocoursey/next-themes) |
@@ -87,10 +71,7 @@ The styling split: clsx for ad-hoc conditional classes; cva when a component has
 
 ## Common mismatches to catch
 
-- **Toasts built by hand or with a modal library** → Sonner, through `lib/toast`.
-- **A `<div>`-based dropdown/dialog with manual focus handling** → Base UI, which handles accessibility, focus trapping, and dismissal. A new Radix import → its Base UI part.
-- **Text or a count swapped by re-rendering** → `MorphText` (torph); digits that roll → NumberFlow.
-- **Grey bars or a pulsing block drawn by hand** → skullet.
+A job built against DESIGN.md's stack is its row's mismatch: a hand-built toast, a `<div>` dropdown with manual focus, a new Radix import, a hand-drawn skeleton. From the list:
+
 - **Rendering a 1,000+ row list directly** → Virtuoso before reaching for pagination hacks.
-- **A `useState`-per-component web of props for shared state** → a React Context.
 - **Template-literal className ternaries three conditions deep** → clsx (or cva if it's variant-shaped).
