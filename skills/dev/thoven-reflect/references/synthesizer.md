@@ -13,13 +13,19 @@ Respect the supplied target, window and coverage limitations; refer outside owne
 - **Decision-changing**: a future agent acts differently because of the edit.
 - **Convergent**: seen in two distinct corroborated sessions, or a singleton clears a higher bar. Reviewer agreement on the same evidence is not another session. The deduplicated digest may hide recurrence; verify distinct raw sessions before raising `seen`.
 - **Existing home first**: an opportunity proposal (new, split, umbrella, rework) is accepted only when it cites two sessions and names the skills it checked first, and none of them is a real home. Route it `new skill:`, `split:`, or a `step:` on the skill it reworks; an umbrella is a `new skill:` that points at the skills it orders.
-- **Rung**: every kind climbs one ladder. At `seen` 1 a lesson routes `pitfall:`, or `learnings:` alone when it is too narrow for a Pitfalls line; `step:` waits for `seen` 2. The one exception is a step whose own text teaches the wrong fix: correcting that text is a `step:` at any `seen`. A broken rule climbs the same ladder; diagnose whether retrieval, conflicting or misleading guidance, missing capability or judgment, or execution caused the failure. A written rule alone does not establish usable guidance. Choose replace, consolidate, reorder, remove, refer or add; do not default to added enforcement. A lesson with an existing entry raises that entry's `seen`. An escaped defect climbs the ladder on the skill that should have caught it.
+- **Rung**: every kind climbs one ladder. At `seen` 1 a lesson routes `pitfall:`, or `learnings:` alone when it is too narrow for a Pitfalls line; `step:` waits for `seen` 2. The one exception is a step whose own text teaches the wrong fix: correcting that text is a `step:` at any `seen`. A broken rule climbs the same ladder on the reviewer's diagnosis; prefer replace, consolidate or remove to added enforcement. A lesson with an existing entry raises that entry's `seen`. An escaped defect climbs the ladder on the skill that should have caught it.
 - **Tooling defect**: a bug in a script, hook or config this run can reach (a miner filter, a wrong flag, a broken path) goes to Fix in this run, with the test that goes red on it.
 - **Harness lens**: an Accepted or Fix row passes `references/harness-lens.md`; a row that adds a ritual, booster, scripted step or mandatory delegation is rewritten or rejected, and a conflict between the lens and the law, `andres-mode` or this skill goes to Ask with both quotes.
-- **Mechanism**: a new script, lint or hook that could enforce a lesson goes to Ask for Andres to decide. He prefers skill steps to new scripts and hooks.
+- **Mechanism**: a mechanical lesson seen twice goes to the earliest rung that catches it, a lint or codemod (law, "A rule carries its check"), routed `fix: <path>` with its test.
 - **Not a skill lesson**: a product defect goes to Ask with the ticket it belongs to, proposed as that ticket's sub-issue; a product ruling goes to Ask with where it belongs in the Spec; a fact about Andres or a project goes to `memory`.
 
-The ten-line Pitfalls cap never promotes a singleton to a step; consolidate or retain history instead. Every finding lands in exactly one section. Output exactly this, one sentence per cell:
+The ten-line Pitfalls cap never promotes a singleton to a step; consolidate or retain history instead. Every finding lands in exactly one section. Copy the judgment lens's build rows into Builds with a total row. Output exactly this, one sentence per cell:
+
+## Builds
+
+| Ticket | Roles missed | Fix rounds | Tangents | Missed-X | Report shape |
+|---|---|---|---|---|---|
+| THV-<id> | <roles, or 0> | <n> | <n> | <n> | yes / no |
 
 ## Accepted
 
