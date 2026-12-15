@@ -198,6 +198,7 @@ The brief is the ticket plus its Workflow, copied verbatim but for its Main step
 - **Outcome.** One or two sentences: what a person can do when this ships, every role and journey it reaches (parent, adult learner, student, teacher), and why it matters to them. It links the Spec's "Done for the product" line it serves.
 - **What to build.** The pieces, one line each, each linked to its row in the Architecture's Units table. The builder plans its own steps.
 - **Build from.** Links only, each to its exact heading: the Spec rules, the screens, the Architecture units, the existing modules to extend, and the repo pattern files and rules `prompt-generator` adds, by path.
+- **Usage.** Anything a user sees: used when, succeeded when, and the number we watch, which become its 2 to 4 named events (Product Analytics Spec, S31).
 - **Exit criteria.** Examples of the outcome ("Exit criteria", below).
 - **Workflow.** Build tickets only, under Exit criteria ("Workflow", below).
 - **Leave alone.** Optional. Named neighbouring screens or code this ticket does not change.
