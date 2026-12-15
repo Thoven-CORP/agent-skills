@@ -1,6 +1,6 @@
 # Publish: production ("deploy to production", a hotfix, a rollback)
 
-Production moves only through `~/thoven/agent-skills/skills/dev/publish/scripts/promote.sh`, called `promote.sh` below. It is not on `PATH`: type the full path every time, including for the commands it prints. Run it with no arguments for its usage. It needs `render login` done, and `vercel`, `neonctl`, `jq` and `ruby` installed. A refusal about `autoAssignCustomDomains` is Andres's to fix in Vercel. It moves thoven.co (Vercel `thoven`) and api.thoven.co (Render `thoven-api`, then `thoven-worker`) to SHAs already on `main`, and it holds the checks: the lock, the pinned SHAs, the migration policy, the Neon snapshot, the API health gate, and the build it promotes. Staging is not part of a release: each SHA goes from `main` straight to production once its CI is green, on the mini or the laptop alike (Andres, 2026-11-16: "skip staging on mini, and skip stagin in gernal striaght to production"). `references/staging.md` runs only when Andres asks for staging by name.
+Production moves only through `~/thoven/agent-skills/skills/dev/publish/scripts/promote.sh`, called `promote.sh` below. It is not on `PATH`: type the full path every time, including for the commands it prints. Run it with no arguments for its usage. It needs `render login` done, and `vercel`, `neonctl`, `jq` and `ruby` installed. A refusal about `autoAssignCustomDomains` is Andres's to fix in Vercel. It moves thoven.co (Vercel `thoven`) and api.thoven.co (Render `thoven-api`, then `thoven-worker`) to SHAs already on `main`, and it holds the checks: the lock, the pinned SHAs, the migration policy, the Neon snapshot, the API health gate, and the build it promotes. Staging is not part of a release: each SHA goes from `main` straight to production once its CI is green. `references/staging.md` runs only when Andres asks for staging by name.
 
 `plan` pins every SHA in a release file and prints a release ID. Every later step names that ID, so a go on a step binds exactly what `plan` printed. Only one release is open at a time.
 
@@ -118,7 +118,7 @@ The fix goes into `main` as a PR and reaches production through a normal promote
 
 ## Changelog
 
-Production stamps no version. Release notes live on GitHub Releases, one per `prod/` tag in each repo, written by step 11 with `gh release create`. Step 1 synthesises the list from the merged PRs and their Linear tickets. Neither repo keeps a `CHANGELOG.md`: when every PR edited its `[Unreleased]` block it was in 25 of 43 merge conflicts from 2026-10-08 to 2026-11-08, and once only `/publish` wrote it, each release still cost a docs-only PR and a merge-queue run (Andres, 2026-11-09). The retired files point at Releases; their history stays in git.
+Production stamps no version. Release notes live on GitHub Releases, one per `prod/` tag in each repo, written by step 11 with `gh release create`. Step 1 synthesises the list from the merged PRs and their Linear tickets. Nothing writes to either repo's `CHANGELOG.md`, a retired file that points at Releases: a shared changelog conflicted on most merges and cost each release a docs-only PR.
 
 ## Straight through
 
