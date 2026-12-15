@@ -8,7 +8,7 @@ Four tiers and a generated index. **One tier binds.** Established 2026-07-28, ph
 design track; index added 2026-11-12 (THV-1735).
 
 ```
-Tier 0   lib/*-tokens.ts                the ONLY binding layer
+Tier 0   lib/*-tokens.ts                the binding layer
          tools/build-palette.mjs        generates the palette
 Index    design/components.md           every components/ui component: status, when to use, options
          design/tokens.md               every token module and what it locks
@@ -24,15 +24,13 @@ the first file to open for "what exists".
 
 ## The map
 
-Base map verified 2026-08-16 against `~/thoven/frontend`; async ownership re-verified 2026-09-22
-against `~/thoven/frontend-teacher-2.0`. Read the binding source **first**; reach for the deep
-reference only for intent and rationale.
+Read the binding source first; reach for the deep reference only for intent and rationale.
 
 | Question | Binding source (Tier 0) | Deep reference |
 |---|---|---|
 | Colour, palette, status hues | `tools/build-palette.mjs` (`PALETTE`) generates the `GENERATED:palette` region of `app/globals.css`; `__tests__/palette.test.ts` | `design/color.md` |
 | Type ramp, fonts, weights | `app/globals.css` type roles; `__tests__/type-roles.test.ts`; `lib/cn-type-roles.test.ts` | `design/typography.md` |
-| Existing content-title roles and `text-supporting` colour (muted is state-specific) | `app/globals.css` semantic colour aliases and existing type roles; `components/teacher/private-lessons/LessonsOverview.sheet.browser.test.tsx` computed browser paint | `design/typography.md` and `design/color.md` |
+| Existing content-title roles and `text-supporting` colour (muted is state-specific) | `app/globals.css` semantic colour aliases and existing type roles | `design/typography.md` and `design/color.md` |
 | Buttons, ledges, variants | `thovenButtonTokens` in `lib/live-lesson-tokens.ts:53`; `components/ui/thoven-button.tsx`; `__tests__/design-system-doc.test.ts` | `design/buttons.md` |
 | Icons, the two tiers, K2 | `lib/icon-tokens.ts`; `__tests__/icon-tier-scan.test.ts`, `__tests__/openmoji-icon-map.test.ts` | `DESIGN.md#icons` |
 | Motion, springs, reduced motion | `lib/motion-config.ts` | `DESIGN.md#motion` |
@@ -64,7 +62,7 @@ consumer's retry policy.
 | Form validation | Field-local message connected to the invalid control; available but not yet adopted by a production Teacher 2.0 form | `components/ui/datefield.tsx`; `components/ui/field.tsx` |
 | Teacher payment action failure | Action-local retry without replacing the surrounding request | `components/teacher/payments/TeacherPaymentRequestActions.tsx` |
 
-`app/dev/async-ui-states/page.tsx` is a review surface. It mounts deterministic states from the
+`app/dev/async-ui-states/page.dev.tsx` is a review surface. It mounts deterministic states from the
 real components, but it owns no product behavior and does not count as production adoption.
 
 Retry eligibility is domain behavior, not a visual token. The consumer maps known failure codes to
@@ -78,11 +76,8 @@ but it must not invent retry, reload, dismissal, or empty-state semantics.
 2. **Check both lock tiers** (below) before saying anything can change.
 3. **Say which tier the answer came from.** "Tier 0, enforced by `__tests__/palette.test.ts`" and
    "Tier 2 prose, no test" are different levels of confidence and the asker needs to know which.
-4. **If Tier 0 and Tier 2 disagree, the doc is the bug** - report it as a defect, don't silently
-   pick one.
-5. **If nothing binds it, say so.** An exploratory choice may be proposed as provisional; a binding decision needs Andres and a decision log. Do not invent a lock.
-6. **A ruling made this session is not in a file yet.** Check what this session already ruled,
-   then hand it to `workspace` `capture`.
+   Where Tier 0 and Tier 2 disagree, SKILL.md "Authority" applies.
+4. **If nothing binds it, say so.** An exploratory choice may be proposed as provisional; a binding decision needs Andres and a decision log. Do not invent a lock.
 
 ## Locks
 
@@ -103,17 +98,18 @@ leave as a token module.
 
 ## Does it already exist?
 
-In order, and stop at the first hit:
+First ask `DESIGN.md#build-or-take`'s question, could a user name it? Build what a user could
+point at and name; take from a library what they would notice only when it is wrong. Then, in
+order, stop at the first hit:
 
 1. **`design/components.md`**, then `design/blocks.md` for a composite. Build on a `current` row. A
    `deprecated` row names its replacement. An `unused` row has no caller yet: read it before
-   building on it. `components/ui/` holds primitives only, and
-   `__tests__/invariants/ui-boundary-scan.test.ts` fails when a file there imports feature code.
+   building on it.
 2. **The known-drift problem.** Count both sides before concluding nothing exists - the real
    shared component usually exists and is outnumbered by hand-rolled copies. As of 2026-08-04:
    7 real `Dialog`/`ResponsiveDialog` against **95** hand-rolled `fixed inset-0` modals, with
    *zero* overlap; 7 real Tabs against 19 hand-rolled. Grepping for the pattern finds the copies;
-   grepping for the import finds the real one. **Do both.**
+   grepping for the import finds the real one. Do both.
    Before grepping for component copies or imports at all, `graphify query` the component node —
    missing-import edges surface hand-rolls that grep cannot see.
    The hand-built buttons, spinners, chevrons and close buttons, the imports of a deprecated
@@ -128,17 +124,10 @@ In order, and stop at the first hit:
    space for async states, keyboard, reduced-motion) rather than its appearance. Fenced by
    frontend `DESIGN.md#primitives` - gap-filler only; wherever base-ui has the primitive,
    base-ui wins and Interior is read for technique, never copied in.
-
-**Before any of the four, ask `DESIGN.md#build-or-take`'s question: could a user name it?** Point-and-name it -
-"the Thoven button", "the XP thing" - and you **build** it, because it is the product. Cannot name
-it, would only notice when it is *wrong* (skeleton timing, abort paths, focus return) and you
-**take** it - building that is not craft, it is tax. Brand-meaningful *and* a hard state machine is
-the middle case: machine from the library, face from us. The full rule, including why "we are
-inventing this" always means build, is in `DESIGN.md#build-or-take`.
 4. **The lexicon** - if you cannot find it, you may be searching the wrong noun.
 
 Deleted components stay deleted for a reason: `components/ui/StatusPill.tsx` was removed
-2026-07-29 with zero call sites. Check `DESIGN.md`'s divergence rows before resurrecting a name.
+2026-07-29 with zero call sites. Read the deleting commit (`git log --diff-filter=D -- <path>`) before resurrecting a name.
 
 ## Route out
 
@@ -155,7 +144,7 @@ Route to the narrow skill, not the broad one.
 | Art: stickers, stamps, instruments, icons, marks, hand-drawn outlines, frames, photos, Thovie | `thoven-art`, which reads `design/art/INDEX.md` |
 | Component polish | `better-ui` |
 | Choosing a library instead of hand-rolling | `pick-ui-library` |
-| **Building a new surface end to end** | **`building-components`** |
+| Building a new surface end to end | `building-components` |
 | Building a prototype | `prototype` |
 | Motion: naming / finding / building / checking | `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` |
 | Whole-surface design and critique | [Thoven Designer](../SKILL.md#design-and-critique); use specialist skills to support a concern |
@@ -164,15 +153,5 @@ Route to the narrow skill, not the broad one.
 
 | Mistake | Fix |
 |---|---|
-| Answering from `design/*.md` alone | That tier is derived. Read the token module first |
-| Listing `components/ui/` to see what exists | Open `design/components.md`: the folder shows files, the index shows status and replacement |
-| Quoting a value from memory because it is "well known" | The rejected button hover shipped for months that way |
-| Treating a grep miss as "nothing exists" | Declared locks are not greppable. Open `DESIGN.md` |
-| "No component exists" after grepping the pattern | Grep the *import* too - the real one is outnumbered |
-| Asserting a `className` in a test | Assert the compiled CSS / computed style |
-| Presenting an unlocked value as a ruling | Mark an exploratory choice provisional; a binding decision needs Andres and a decision log |
+| Quoting a value from memory because it is "well known" | The rejected button hover shipped for months that way. Open its binding source |
 | Restating a value into a spec | Point at the source. Restatement is how the 21 contradictions happened |
-| Ignoring a ruling made minutes ago because it is in no file | It binds now. Answer with it, then hand it to `workspace` `capture` |
-| Writing a token module for a value still in Design | The proto holds it until Build |
-| Leaving his browser at a viewport you set | Restore it. He reviews through that window |
-| Reviewing at a viewport you chose | His. The shell was fitted to it |
