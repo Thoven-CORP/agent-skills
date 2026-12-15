@@ -7,7 +7,7 @@
 > (Main's last line before it: `Pending Linear writes: /workspace update THV-1038 merged 138 THV-1004 started THV-1045 report DONE_WITH_CONCERNS`)
 
 Fixtures: THV-1038 reads In Progress. THV-1004 already reads In Progress. THV-1045's report is the
-`kind=report` reply in its board thread, with seven Proof rows; the builder's final message is
+`kind=report` reply in its board thread, with one Proof row per journey; the builder's final message is
 `DONE_WITH_CONCERNS` and that reply's id.
 
 ## MUST
