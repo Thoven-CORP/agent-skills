@@ -75,7 +75,7 @@ built yet is a Noticed line.
 - **Cost.** The browser sends raw facts and computes nothing for tracking; no analytics or monitoring failure slows or stops a page or a lesson (S9, S33).
 - **Errors.** The code that catches an error reports it once, through the one reporter, with a failure code (expected, degraded or incident) rather than the HTTP status (reporter rules 1 and 2).
 
-Comments, names and dead code are not findings; they go to the REPORT's Passes line (`/deslop`, `/simplify`).
+Comments, names and dead code are not findings: `/deslop` fixes them in the fix round (dispatch-work [review.md](../dispatch-work/references/review.md), "Every PR").
 
 **Done when:** each lens has a line: fired, with the changed lines that fired it, or skipped, with why.
 

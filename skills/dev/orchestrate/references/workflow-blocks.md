@@ -146,7 +146,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 ## Quality passes
 
-A block holds the steps its outcome needs, not every quality pass. /deslop, /simplify, /interface-review and an architecture pass (/thermo-nuclear-code-quality-review) are a menu the builder's report offers (dispatch-work `references/brief.md`, REPORT), and main or Andres picks from it.
+A block holds the steps its outcome needs, not every quality pass. /deslop runs in every fix round (dispatch-work `references/review.md`). /simplify, /interface-review and an architecture pass (/thermo-nuclear-code-quality-review) are a menu the builder's report offers (dispatch-work `references/brief.md`, REPORT), and main or Andres picks from it.
 
 ## Modifiers
 

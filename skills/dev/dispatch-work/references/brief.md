@@ -69,7 +69,7 @@ REPORT    The last reply, --label kind=report, once the whole dispatch is built 
             SHA; then each CHECK line with its value; then the gate check reply ids
   Not done  what you did not build, and each check or Workflow skill you skipped, with why
   Noticed   one line per problem outside the outcome, with file:line; you fixed none of them
-  Passes    which of deslop, simplify, interface-review or an architecture pass would pay off
+  Passes    which of simplify, interface-review or an architecture pass would pay off
             here, one line each, or none
   Problems  the id of each kind=problem reply, or none
           Your final message to main is the Status line and the report reply's id, nothing else.
