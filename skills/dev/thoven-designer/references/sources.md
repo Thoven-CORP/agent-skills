@@ -4,8 +4,7 @@ For lookup and compliance, read this file when `classify` returns `undecided` or
 
 ## Where the system lives
 
-Four tiers and a generated index. **One tier binds.** Established 2026-07-28, phase 3 of the 2.0
-design track; index added 2026-11-12 (THV-1735).
+Four tiers and a generated index. **One tier binds.**
 
 ```
 Tier 0   lib/*-tokens.ts                the binding layer
@@ -23,8 +22,6 @@ writes it from the code and `__tests__/design-catalogue.test.ts` fails when it i
 the first file to open for "what exists".
 
 ## The map
-
-Read the binding source first; reach for the deep reference only for intent and rationale.
 
 | Question | Binding source (Tier 0) | Deep reference |
 |---|---|---|
@@ -71,8 +68,7 @@ but it must not invent retry, reload, dismissal, or empty-state semantics.
 
 ## Answering a design-system question
 
-1. **Read the binding source first.** A Tier 2 doc alone is never a sufficient answer - it is
-   derived, and this repo has a demonstrated history of prose the code ignores at scale.
+1. **Read the binding source first**; the deep reference gives intent and rationale. A Tier 2 doc alone is derived, and this repo has prose the code ignores at scale.
 2. **Check both lock tiers** (below) before saying anything can change.
 3. **Say which tier the answer came from.** "Tier 0, enforced by `__tests__/palette.test.ts`" and
    "Tier 2 prose, no test" are different levels of confidence and the asker needs to know which.
@@ -92,10 +88,6 @@ but it must not invent retry, reload, dismissal, or empty-state semantics.
 file listing. Declared ones do not, so *check `DESIGN.md` explicitly even when a grep came back
 empty.* The 2026-06-12 system lock (amber-500, the button families, sky/emerald/rose) lives only
 in prose, as do all sprint locks.
-
-**Converting declared to enforced is a contribution.** Any declared lock a sprint touches should
-leave as a token module.
-
 ## Does it already exist?
 
 First ask `DESIGN.md#build-or-take`'s question, could a user name it? Build what a user could
