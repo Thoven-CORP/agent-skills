@@ -14,7 +14,7 @@ Show what exists and how a person uses it.
 4. **Other roles and effects:** show the teacher, friend, operator or email path only where it adds information; use a swimlane or sequence for the handoffs.
 5. **Evidence and limits:** one footer line: what was checked, what is unproved, and links to the records.
 
-Keep the implementation plan and running status in chat. Technical state-by-state QA records remain linked evidence rather than the main reading experience.
+State-by-state QA records stay linked evidence, not the reading experience.
 
 ## Explainer
 
