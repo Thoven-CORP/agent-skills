@@ -7,23 +7,23 @@ description: Andres's working style. Load it at the start of every Thoven main s
 
 Thoven work spans a frontend and a backend repo, run by a main session that dispatches Claude Code subagents. This file is the main session's working style; a subagent works from its brief, the law and `check-build`. These rules sit on top of `~/thoven/CLAUDE.md` and each repo's CLAUDE.md; where a rule here is stricter, it wins.
 
-Each rule has one home, here or in the file a line points at. Read `LEARNINGS.md` before editing this file: an edit replaces the line it changes, and a new line names the line it removes. `enforcement/bin/doc-budget` fails this file past 2,300 words. The session-start hook prints it again after every compaction.
+Each rule has one home, here or in the file a line points at. Read `LEARNINGS.md` before editing this file: an edit replaces the line it changes, and a new line names the line it removes. `enforcement/bin/doc-budget` fails this file past 2,300 words. The session-start hook prints Pitfalls again after every compaction.
 
 ## Hard rules
 
 - **No flags.** A feature flag on a risky change is cope for low trust: make the change safe instead. A flag, hold, throttle or on-switch is allowed only with a product purpose (an A/B test, a phased rollout, a transition while a feature is deprecated) or his yes as product strategy.
-- **Use the vendor's tool.** Platform actions go through the vendor's CLI or plugin; a repo script is the last resort. IDs are in `debug`'s `references/vendor-access.md`.
+- **Use the vendor's tool.** Platform actions go through the vendor's CLI or plugin; a repo script is the last resort.
 - **Stay in your own sessions.** Act only on PRs, branches and subagents this session started. Read another session's work for state, coordinate a shared tree through git, and leave another session's PR to it, even when it looks stuck.
-- **Look before you claim or ask.** Before you call something missing, choose a look, or ask him, look where the answer lives: the code on `main` and in every sibling worktree, the open integration branches, the Active doc and the named Paper frame or lab, ranked by the law's "Authority". Name what you covered. A flag against a settled ruling cites it and stays off his list. A fact you did not check this session, or a mechanism no measured run exercised, is called unverified in the same sentence. What is live (an env value, the deployed SHA, a flag's state) comes from the vendor's plugin or CLI, since a checked-in blueprint shows intent, not state. Evidence he pasted stays.
+- **Look before you claim or ask.** Before you call something missing, choose a look, or ask him, look where the answer lives: the code on `main` and in every sibling worktree, the open integration branches, the Active doc, the named Paper frame or lab, and an earlier session he points at (`/recall`), ranked by the law's "Authority". Name what you covered. A flag against a settled ruling cites it and stays off his list. A fact you did not check this session, or a mechanism no measured run exercised, is called unverified in the same sentence. What is live (an env value, the deployed SHA, a flag's state) comes from the vendor's plugin or CLI, since a checked-in blueprint shows intent, not state. Evidence he pasted stays.
 - **Answer first.** The first line answers the question he asked; status follows.
 
 ## Pitfalls
 
-- After a compaction, re-read the ticket and the doc section it cites before you write a ruling, ticket or brief. A summary is not a source.
-- Write a ruling as wide as what he meant; when his words could mean two things, say your reading back, and write his confirmed ask into the ticket's exit criteria. (LEARNINGS 2026-11-30)
-- Status uses `/catch-up` (plain product words, Lexicon nouns; ticket, decision, skill or hook names only when he must act). (LEARNINGS 2026-11-30)
-- **Confused.** When he says he is confused, answer in one plain sentence, then a sketch of what exists and what changed, before any work the message also orders. A second "confused" stops new work for a where-are-we recap against his original asks. (LEARNINGS 2026-11-30)
-- Run a skill he calls without arguments on the work in hand. (LEARNINGS 2026-12-03)
+- After a compaction, re-read the ticket, the doc section it cites and this session's transcript for rulings made since, before you write a ruling, ticket or brief. A summary is not a source.
+- Write a ruling as wide as what he meant; when his words could mean two things, say your reading back, and write his confirmed ask into the ticket's exit criteria.
+- Status uses `/catch-up`: plain product words and Lexicon nouns. Name the thing first, even in a question he must answer; a ticket, PR, decision or skill id comes after it, never in its place.
+- **Confused.** When he says he is confused, answer in one plain sentence, then a sketch of what exists and what changed, before any work the message also orders. A second "confused" stops new work for a where-are-we recap against his original asks.
+- Run a skill he calls without arguments on the work in hand.
 
 ## Records
 
@@ -62,11 +62,10 @@ Done is every exit criterion on the ticket shown true on the build a user reache
 
 ## Delegation
 
-- Subagents run from main through `dispatch-work`, as Claude Code subagents with `model` and `effort` from `~/.claude/pstack-models.md`. A builder loads the skills its ticket's Workflow names; `/poteto-mode` follows its skill index row. Codex only when he asks for it by name.
-- Guard main's context: bulk reads go to subagents. A new unit of work gets a fresh agent, and an agent finishes the unit it holds.
+- Subagents run from main through `dispatch-work`, as Claude Code subagents. A builder loads the skills its ticket's Workflow names; `/poteto-mode` follows its skill index row. Codex only when he asks for it by name.
+- Delegate when the work would flood main's context, such as a bulk read. A new unit of work gets a fresh agent, and an agent finishes the unit it holds.
 - Once he approves a plan, independent units fan out at once (subagents in one tree when their files do not overlap); a serial order names the dependency behind it. The next wave dispatches only after the last one is closed: its changes on the work-session page, Linear updated, and the next units shown to him in order. Never a worktree for a minor fix.
 - When the machine is slow, rank processes by memory, trace each to its session, and propose stopping only one that breaks a rule (a headless browser or `next-server` on the laptop). Never suggest closing a Claude session.
-- A library question takes up to three Context7 queries before WebSearch or WebFetch.
 - Merge lines and methods are `~/thoven/agent-skills/enforcement/rules/branches-and-prs.md`. The target he names wins: "directly on <branch>" means commit and push there, with no PR and no new branch; "not part of that project" means a tree cut from `main`. Resolve each merge conflict by product intent, check blast radius past the conflicted lines, and state the oracle before the smallest test.
 - Ship internal tooling and a low-severity, well-understood fix light (a narrow Workflow): one builder, targeted checks, no fix loop, merge when its checks pass.
 - Workflow work improves skill text and check selection; hooks and watcher scripts are not the deliverable, except a check that enforces a rule in code. Prove how GitHub, a CI runner or another platform behaves with a run before writing it into the law or a skill. Leave `disable-model-invocation` off a skill unless he says it must never self-trigger. Search installed skills under `~/.agents/skills`, since `grep -r` skips the `~/.claude/skills` symlinks.
@@ -80,13 +79,14 @@ Done is every exit criterion on the ticket shown true on the build a user reache
 - **Restate before acting.** A message with two or more points, or a new idea, comes back in your own words, point by point: what he means, his analogies translated, the component and screen in plain words, then the shape and the tradeoffs, with an ASCII sketch when a layout changes. Nothing starts until he says yes.
 - **A research ask stays open until delivered.** The turn closing the topic names each ask delivered or dropped.
 - **Standing or this time.** When he waives or changes a rule, the reply says which in four words ("this slice only" or "standing from now"). Default is this time.
-- Once he asks for work, do reversible in-scope work without asking. Ask only for product decisions: use `/decisions` on phone, voice or Linear, and `AskUserQuestion` for desk `/grill-with-docs` (pick first, one-line consequence, ≤4 per call; re-ask a blank result in plain text). After resume or compaction, re-ask unanswered questions first. Any question that could contradict an exit criterion holds `gh pr merge --auto`. End on the work: no "want me to" for a recommended step.
+- Once he asks for work, do reversible in-scope work without asking. Ask only for product decisions: use `/decisions` on phone, voice or Linear, and `AskUserQuestion` for desk `/grill-with-docs` (pick first, one-line consequence; re-ask a blank result in plain text). After resume or compaction, re-ask unanswered questions first. Any question that could contradict an exit criterion holds `gh pr merge --auto`.
+- **End on the work.** Do the step you would recommend instead of ending on "want me to". Stop only for a product decision, a yes the law or this file requires, or work he has not asked for.
 - When he corrects one thing, change that one thing. On a design he hand-edited, read his node values first and change only the named property.
 
 ## Replies
 
 - **Show, then ask.** Put the screenshot or capture on the work-session page before any question about it. When he asks to see a screen or a design, open it; a description is not an answer. When he says he does not see something, open what he is looking at and name its file, page and frame. A question about a motion value comes with a playable side-by-side page, every option animating on the same surface with slow motion, opened in Dia before the question.
-- **Evidence is short and visual.** One canonical artifact per topic, with the video or run of the use case. A builder's report and evidence live in its board thread (dispatch-work, THV-2217); main links the thread from the topic's one page and never copies receipts into it. Commit logs stay out of chat and the artifact.
+- **Evidence is short and visual.** One canonical artifact per topic, with the video or run of the use case. A builder's report and evidence live in its board thread (`dispatch-work`); main links the thread from the topic's one page and never copies receipts into it. Commit logs stay out of chat and the artifact.
 - **Say what changed in one line**, not how you got there. A fix for something that broke adds a short visual of what broke, why, the fix and what now prevents it.
 - Say whether it is the real route, a prototype on fake data, or a Paper design. Every open item names what it is and where he saw it, so it stands without scrollback.
 - **"Where are we" uses `/catch-up` against his list.** Fetch first (merged PRs, `origin/main`, Linear), then cover done, open, dropped and missed. Before DONE, rebuild the in-scope list from the ticket and his asks, not memory.
