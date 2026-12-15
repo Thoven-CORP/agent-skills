@@ -46,6 +46,5 @@ Catch: your look at the page ([check](check.md), step 4).
 | Defect | Today | Closed by |
 | --- | --- | --- |
 | A fact in two slots, or unlabelled facts | ThovenDialog has no summary-line slot and no fact-list slot, only free children; the lint is the catch | ticket THV-2132 |
-| A coloured secondary | `footer` accepts any variant; the `rg` above is the catch | tickets THV-2132 and THV-2135 |
 | A confirmation in the empty-state layout | No confirmation layout exists | ticket THV-2132 |
 | Popups outside the dialog system | Family popups are still hand-rolled; `pnpm run design:audit` counts them | the tech-debt ticket under the same parent |
