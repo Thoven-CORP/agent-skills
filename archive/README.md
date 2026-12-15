@@ -11,7 +11,8 @@ Retired Thoven-custom skills. **History, not an install source.**
 | `dev` (GSD conductor) | retired. Slices are `/to-tickets`. `app/dev/` proto routes are unrelated |
 | `session-memory` | `/workspace` Session Index |
 | `meta` | retired 2026-12-13 (THV-2596): `/workspace` reads the Project live through the Linear MCP |
-| `future-improvements` | retired 2026-11-23: a found problem is fixed, a sub-issue, or a question to Andres (law, "Own what you find") |
+| `future-improvements` | retired 2026-11-23: a found problem outside the outcome is a Noticed line (law, "Stay on the outcome") |
+| `workspace/references/remote-install.md` | retired 2026-12-15: `skills/dev/workspace/references/development-environment.json` lists what a new Mac installs |
 
 Do not move these folders back under `skills/dev/`. Do not rename `SKILL.md.archived` to `SKILL.md`. A merge from an old branch that restores a retired live `SKILL.md` will make `npx skills add --skill '*'` install it again for everyone.
 
