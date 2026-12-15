@@ -1,6 +1,6 @@
 # Prompting Frameworks Catalog
 
-Reference for choosing prompting patterns when improving a pasted prompt. Full Thoven skill routing lives in [orchestrate's skill index](../../orchestrate/references/skill-index.md).
+Reference for choosing prompting patterns when improving a pasted prompt. Full Thoven skill routing lives in [orchestrate's skill index](../../orchestrate/references/skill-index.md). The patterns below suit current Claude models, which reason natively between tool calls and check their own work.
 
 ## Task-Type Decision Matrix
 
@@ -8,43 +8,43 @@ Reference for choosing prompting patterns when improving a pasted prompt. Full T
 |-----------|-----------|-------------|-------|
 | API / module boundary design | `/api-design` (call sites + 6 lenses) | `/architect` | Scaffolding types before call sites |
 | Unproven tool, library or browser limit | `/first-principles` (mechanism + spike + gate) | `/benchmark-checklist` | Shipping an unverified workaround |
-| Codebase audit / parallel fan-out | `/swarm` (4-stage + lossless strong pass) | `/api-design` (SHA-pinned disproof) | Single-pass sequential scan |
-| Simplifying / deleting dead layers | `/simplify` (deletion lenses + verify green) | `/swarm` (40–50% deletion lens) | Cosmetic rewrites or `/deslop` alone |
-| Status catch-up / PR hand-back | `/catch-up` (plain-English overview) | `/pr-brief` + `/decisions` | Internal ledger dumps or bundled calls |
-| Code generation (simple) | Zero-shot + requirements | Few-shot with examples | Over-specified CoT |
+| Codebase audit / parallel fan-out | `/swarm` | `/api-design` (SHA-pinned disproof) | Fixed sub-agent roles; a reviewer on every step |
+| Simplifying / deleting dead layers | `/simplify` | `/swarm` (40–50% deletion lens) | Cosmetic rewrites or `/deslop` alone |
+| Status catch-up / PR hand-back | `/catch-up` | `/pr-brief` + `/decisions` | Internal ledger dumps or bundled calls |
+| Code generation (simple) | Goal, reason and done-condition | Few-shot when the output shape is unusual | Step lists whose order does not matter |
 | Code generation (complex) | `/api-design` + `/architect` | `/simplify` after build | Coding before settling boundaries |
-| Code debugging | Reflexion loop + red check | ReAct with execution | CoT without feedback |
-| Agentic / multi-tool | ReAct | `/swarm` (4-stage) + gates | Monolithic prompt |
-| Complex problem-solving | Tree of Thoughts | Least-to-Most | Single-pass |
-| Logic / causal reasoning | CoT (few-shot) | Self-Consistency | Over-instructing reasoning models |
-| Multi-step math / data analysis | PAL (executable code) | CoT + structured output | Free-form prose reasoning |
-| Document Q&A / research | RAG + context placement | `/swarm` scouts + synthesis | Single monolithic prompt |
+| Code debugging | A red check the agent runs, with its specific failure fed back | `/debug` | Asking for step-by-step reasoning without a check |
+| Agentic / multi-tool | Goal, general tools (shell, SQL), the real time and token limits | `/swarm` when the work splits by the context each part needs | Mandatory delegation; overlapping single-purpose tools |
+| Competing paths | `/arena` or `/prototype` | `/benchmark-checklist` for the measure | Tree-of-Thoughts branches scripted into the prompt |
+| Logic / causal reasoning | Higher effort | A check the answer must pass | Chain-of-Thought or Self-Consistency instructions |
+| Multi-step math / data analysis | Executable code (PAL) | Structured output | Free-form prose reasoning |
+| Document Q&A / research | Context placed before the question, every claim cited | `/swarm` scouts + synthesis | Single monolithic prompt |
 | Classification / extraction | Few-shot with diverse labels | Explicit output schema | Role prompting alone |
 | Writing / copy | CO-STAR or CRISPE | Prompt chaining (outline-draft-refine) | Unstructured single prompts |
 
-## Thoven Skill Pairings
+## What a prompt for a current model holds
 
-Point prompts at the owning skill instead of re-explaining its workflow:
+- The goal, the reason behind it, and a done-condition a command or a reader checks on the finished work.
+- Steps only where their order or completeness matters.
+- Each rule it keeps says when it applies and why.
+- The real time and token limits, and whether to finish fast or use what is available. Hard limits stay as backstops, sized to the task.
+- When delegation pays (work that splits by the context each part needs), never a mandate or a fixed role list.
+- In an unattended run: the stops to avoid, the approvals that stay, and where to report a broken environment (a missing file, a failing credential, a tool that fails without an error).
+- When work comes back shallow, raise effort before adding instructions.
 
-- **Builder / engineering prompts:** `/api-design` (call-site ergonomics and 6-lens boundaries), `/first-principles` (evidence-based breakthrough when blocked by a tool/API/library ceiling), `/simplify` (active deletion of dead layers, duplicate state and indirection), `/swarm` (optional pre-scout, parallel cheap breadth, one lossless strong synthesis pass, optional spikes).
-- **Main-session hand-back prompts:** `/catch-up` (3-second plain-English orientation), `/pr-brief` (one-screen PR walkthrough before merge/review calls), `/decisions` (strictly one open call per message).
+## What to cut
 
-## Reasoning Techniques
-
-- **Chain of Thought (CoT):** Step-by-step reasoning before the final answer; use few-shot examples for hard logic or causal troubleshooting.
-- **Self-Consistency:** Run 3–5 independent chains and compare; use when accuracy outweighs cost.
-- **Tree of Thoughts (ToT):** Explore 2–3 competing branches, evaluate tradeoffs, backtrack; best for architecture and design.
-- **ReAct (Reasoning + Acting):** Interleave search, tool calls and reasoning loops; best for agentic research and debugging.
-- **Reflexion:** Evaluate failures against a real check and feed the reflection into the next attempt.
-- **PAL (Program-Aided Language):** Offload math, data analysis and symbolic checks to executable code.
-- **Least-to-Most:** Decompose into ordered subproblems and solve sequentially.
-- **Step-Back Prompting:** State the governing principle or constraint before answering the specific case.
+- Boosters: IMPORTANT, MUST, CRITICAL, alarm bold, "be extra careful". Effort sets how hard the model works.
+- Scripted reasoning: "think step by step", brainstorm tags, Chain-of-Thought, Self-Consistency or Tree-of-Thoughts scaffolds. Current models reason natively, and Opus 5.5 may decline a request that asks it to write out its reasoning.
+- Verification rituals: "double-check your work" and reviews of intermediate steps. Check the finished work once against the done-condition, send the specific failure back, and cap the retries.
+- Rules a current model follows unasked, and rules decided in advance where the codebase should decide.
 
 ## Structural and Operational Techniques
 
 - **CO-STAR** (Context, Objective, Style, Tone, Audience, Response format): professional writing and communications.
 - **CRISPE** (Capacity, Insight, Statement, Personality, Experiment): creative tasks needing multiple options.
-- **Few-Shot Prompting:** 3–5 diverse input/output examples after testing zero-shot.
-- **Prompt Chaining + Gates:** Sequential stages with explicit validation gates between them.
-- **Evaluator-Optimizer:** Generate, verify against a real check or critic, and iterate until the bar holds.
-- **XML Tag Structuring (Claude):** Separate `<context>`, `<instructions>` and `<examples>`; place context before the task and be direct.
+- **Few-Shot Prompting:** 3–5 diverse input/output examples when the output shape is hard to describe.
+- **Prompt Chaining:** sequential stages, each with a check on its finished output.
+- **Evaluator-Optimizer:** generate, check the finished output against a real check, send the specific failure back, and stop after a set number of rounds.
+- **Executable code (PAL):** offload math, data analysis and symbolic checks to code.
+- **XML Tag Structuring (Claude):** separate `<context>`, `<instructions>` and `<examples>`; place context before the task and be direct.
