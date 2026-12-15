@@ -9,8 +9,8 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 ## Pitfalls
 
-- Read mini-side logs and screenshots yourself over the ssh host in `~/.config/thoven/host.json`. (LEARNINGS 2026-10-31)
-- "could not read Username for 'https://github.com'" on the mini means a clone's origin is https with an expired `gh` token. Fix it with ssh remotes: `ssh <host> git -C ~/thoven/<repo> remote set-url origin git@github.com:Thoven-CORP/<repo>-remote.git`. `remote-verify` checks the fetch first and exits 5 with that fix. If `gh` itself is needed there, `! ssh -t <host> gh auth login -h github.com`, and put the one-time code and `https://github.com/login/device` in the reply. (2026-11-17)
+- Read mini-side logs and screenshots yourself over the ssh host in `~/.config/thoven/host.json`.
+- "could not read Username for 'https://github.com'" on the mini means a clone's origin is https with an expired `gh` token. Fix it with ssh remotes: `ssh <host> git -C ~/thoven/<repo> remote set-url origin git@github.com:Thoven-CORP/<repo>-remote.git`. `remote-verify` checks the fetch first and exits 5 with that fix. If `gh` itself is needed there, `! ssh -t <host> gh auth login -h github.com`, and put the one-time code and `https://github.com/login/device` in the reply.
 - On the 8 GB mini, run one check or browser at a time, and free space first when `df -h /` is under 15 GiB.
 
 ## Pick the route
@@ -24,7 +24,7 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 ## remote-verify
 
-`remote-verify` is the full verify: it runs when an integration branch lands in `main` or Andres asks (check-build `references/branch-lands.md`). A ticket branch runs `check-build`'s `thoven-check` instead, on the laptop, and its whole suite runs nowhere. From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/enforcement/bin/remote-verify --base <integration branch>`. It ships HEAD, the uncommitted patch and untracked files (never secrets, `node_modules` or build output) to a throwaway worktree on the mini and runs `bin/verify` there. HEAD must be on an origin branch. `--help` lists the flags and exit codes. Paste its `THOVEN_VERIFY` block verbatim, `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END`; `concurrency: 1` in it means the mini was busy. When the mini is unreachable, report verify blocked.
+`remote-verify` is the full verify, run only when check-build's `references/branch-lands.md` calls for it. From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/enforcement/bin/remote-verify --base <integration branch>`. It ships HEAD, the uncommitted patch and untracked files (never secrets, `node_modules` or build output) to a throwaway worktree on the mini and runs `bin/verify` there. HEAD must be on an origin branch. `--help` lists the flags and exit codes. Paste its `THOVEN_VERIFY` block verbatim, `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END`; `concurrency: 1` in it means the mini was busy. When the mini is unreachable, report verify blocked.
 
 **Done when:** the block is in your report, with each FAIL row fixed or raised by name.
 
