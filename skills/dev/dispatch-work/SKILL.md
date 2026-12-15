@@ -2,8 +2,8 @@
 name: dispatch-work
 description: >-
   Hand a Linear ticket to a Claude Code builder subagent from main and bring it back reviewed. Use
-  when handing a ticket or slice to a builder, writing its brief, answering its question, or
-  reviewing, merging and closing its work.
+  when handing a ticket, slice, follow-up or fix unit to a builder, writing its brief, answering its
+  question or problem report, or reviewing, merging and closing its work.
 ---
 
 # Dispatch work
@@ -18,7 +18,7 @@ the ticket. The thread is the build's one log (THV-2217): no brief, state, repor
 - Compare the ticket's flow wording with the frames it names before you dispatch, under the law's "Authority". Fix the ticket in Linear first. (LEARNINGS 2026-10-09)
 - Write each ruling Andres gave in chat with `workspace` (Ruling) before dispatch; the ticket's Build from links the edited heading. (LEARNINGS 2026-09-27)
 - Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
-- Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-22)
+- Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-03, 2026-10-22)
 - Put a batch of findings Andres reports through [review.md](references/review.md) "Handling findings", grouped by cause, before any fix dispatches. A cause that is a module's shape gets an architecture pass over that flow first. (LEARNINGS 2026-11-30)
 - Send every follow-up and fix unit through [brief.md](references/brief.md), one fix per builder, opening with its STANDING line and pointed at the ticket's exit criteria and the blocks they touch. (LEARNINGS 2026-11-30, 2026-12-03)
 
@@ -67,14 +67,16 @@ Progress.
 
 The builder's REPORT is the last reply in its thread, labelled `kind=report`; its final message
 names that reply. Read it with `vb read "<thread id>"`. A question arrives as a `kind=question`
-reply: answer it in the thread, then tell the builder the answer's id.
+reply: answer it in the thread, then tell the builder the answer's id. A `kind=problem` reply names a
+broken file, credential, permission or tool: fix it or route the builder around it, and fix or file
+a fault in this skill's own tooling (law, "Own what you find").
 
 | Status | Main does |
 |---|---|
 | `DONE`, each exit criterion measured | Step 5 |
-| `DONE` with a criterion unmeasured | Send it back: "Measure every exit criterion." |
+| `DONE` with a criterion unmeasured | Send it back once, naming each unmeasured criterion; on a second miss, measure it yourself in step 5 |
 | `DONE_WITH_CONCERNS` | As `DONE`; the concerns join the review's findings |
-| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions` (one call per message, plain English, pick + hinge), and his answer is written with `workspace` (Ruling), which Build from links |
+| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions` in plain words, and his answer is written with `workspace` (Ruling), which Build from links |
 | `BLOCKED` | Context gap: answer it. Too hard: a fresh builder one model tier up. Too big: split the ticket |
 
 A correction is an edit to the ticket line in Linear, then one message to a running builder:
