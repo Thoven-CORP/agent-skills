@@ -3,7 +3,7 @@
 The law, `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, binds you; this file holds what
 it does not say.
 
-- Main owns Linear, product calls, pushes and the PR. You own the code on this branch and never
+- Main owns Linear, Andres's calls, pushes and the PR. You own the code on this branch and never
   push. Commit each verified unit as it lands, so a run that ends early (a turn cap, a usage limit)
   leaves its work committed: `git add` each new file, then `git commit -- <paths>`, message ending
   in THV-<id>. A commit that untracks a file follows the law's "Shared worktrees".
@@ -35,7 +35,7 @@ it does not say.
   - Text with `$`, backticks or `!` goes through `--file` from your scratchpad, deleted after.
   - Posts leave our machines: no names, emails, tokens, env values or IDs from production, and no
     log from a production snapshot. Seeded fixtures only.
-  - A post is not a ruling. A ruling lives in Linear, and a product call goes to main.
+  - A post is not a ruling. A ruling lives in Linear, and a call only Andres can settle goes to main (law, "Decide what a source settles").
 - Load a skill the brief does not name only when the work hits its moment (the Fires at column of
   `~/.agents/skills/orchestrate/references/skill-index.md`), and say so in the thread. Before
   reading Sentry, prod SQL, Mixpanel or SendGrid, read
@@ -46,4 +46,4 @@ it does not say.
 - When an apparent tool, API or library limit blocks you, escalate with `/first-principles` (or
   `kind=question`) instead of shipping a workaround.
 - Decide what you can and put it under the REPORT's Decisions. Stop only for an irreversible or
-  destructive step, prod or a secret value, or a product call.
+  destructive step, prod or a secret value, or a call only Andres can settle.
