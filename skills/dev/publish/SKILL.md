@@ -16,11 +16,10 @@ description: Use when Andres asks to publish, deploy, release, promote or hotfix
 
 ## Pitfalls
 
-- Describe production as "thoven.co runs `main` at <sha>, tagged prod/<date>-<n>; this merge reaches it at the next publish". A tag name alone reads as a branch. (LEARNINGS 2026-10-22)
-- Open a hotfix PR as soon as `check-build`'s `thoven-check` passes; the PR review (dispatch-work `review.md`, "Every PR") follows, the merge queue is its first CI run, and gate repairs go on their own branch. A hotfix runs no full verify. (LEARNINGS 2026-10-22)
-- Build the release plan's post-promote list from the range's merged tickets and a mem0 search, and run every backfill or rake task they owe as a numbered step before the production harness. (LEARNINGS 2026-10-22)
-- Start every production release with the changelog list (`references/production.md` step 1), built from the range's merged PRs and their Linear tickets, and publish it as a GitHub Release on the tag (step 11), never as a PR. (LEARNINGS 2026-10-22, 2026-10-31, 2026-11-08, 2026-11-09)
-- Hold any prod change that stops or resumes a service (API, worker, Redis) for a quiet window and Andres's go naming that change, then redeploy the pinned SHA explicitly, because a Render resume builds the newest commit. (LEARNINGS 2026-11-05)
+- Describe production as "thoven.co runs `main` at <sha>, tagged prod/<date>-<n>; this merge reaches it at the next publish". A tag name alone reads as a branch.
+- Open a hotfix PR as soon as `check-build`'s `thoven-check` passes; the PR review (dispatch-work `review.md`, "Every PR") follows, the merge queue is its first CI run, and gate repairs go on their own branch. A hotfix runs no full verify.
+- Build the release plan's post-promote list from the range's merged tickets and a mem0 search, and run every backfill or rake task they owe as a numbered step before the production harness.
+- Hold any prod change that stops or resumes a service (API, worker, Redis) for a quiet window and Andres's go naming that change, then redeploy the pinned SHA explicitly, because a Render resume builds the newest commit.
 
 ## Route
 
@@ -50,9 +49,7 @@ description: Use when Andres asks to publish, deploy, release, promote or hotfix
 ## Rules on every path
 
 - Production moves only through `scripts/promote.sh`.
-- Every other look at a host goes through that vendor's plugin MCP and skills first (`debug/references/vendor-access.md`), falling back to CLI only when plugin OAuth is unavailable or an action requires CLI:
-  - **Vercel** (env vars, build state or commit, deployment logs, project inspection): prefer the `vercel` plugin MCP (`mcp__plugin_vercel_vercel__*`) and `vercel:*` skills targeting team `andres-3203s-projects`, project `thoven` or `thoven-staging`. Fall back to `vercel` CLI (`/vercel-cli`) for protected `vercel curl --deployment <url>`, `vercel env ls <env> --json` `updatedAt`, or local preview deploys (`VERCEL_PROJECT_ID` pinned to `thoven` and `VERCEL_ORG_ID=$(vercel api /v2/teams/andres-3203s-projects --scope andres-3203s-projects | jq -r .id)` so `.vercel`, `.env.local`, and `.gitignore` stay untouched).
-  - **Render** (service deploy status, logs, health, metrics, one-off job output): prefer the `render` plugin MCP (`mcp__plugin_render_render__*` after `select_workspace`) and `render:render-monitor`; fall back to `render` CLI when needed.
+- Every other look at a host reads through that vendor's plugin MCP first and its CLI second, with the scopes and IDs in `debug/references/vendor-access.md`. A local Vercel preview deploy pins `VERCEL_PROJECT_ID` to `thoven` and `VERCEL_ORG_ID=$(vercel api /v2/teams/andres-3203s-projects --scope andres-3203s-projects | jq -r .id)`, so `.vercel`, `.env.local` and `.gitignore` stay untouched.
 - Every report ends with a **Checks** table, one row per check that ran or should have: the check, how it ran (the command, or the host skill that ran it), and its result (pass, fail, or not run and why). A check missing from the table did not happen.
 - A label that starts with "Stop" waits. Show Andres the exact command, or the blocker, and wait for Andres's "go". A go covers only the command shown with it.
 - A go given before the command was shown covers nothing: "you have my go, don't wait" still stops at the first Stop. The one exception is the straight-through path. There, Andres's request is the go for every Stop of that one release, and the section's own stop conditions still bind.
