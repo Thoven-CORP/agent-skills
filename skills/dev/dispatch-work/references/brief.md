@@ -5,9 +5,8 @@ the filled brief as the root of the build's thread on the team board (THV-2217),
 the build's one log: brief, claims, check results, questions, evidence and REPORT. No brief, state,
 report or evidence file is written anywhere.
 
-Fill each `<<…>>` slot on one line, writing `none` where nothing applies. Posts leave our
-machines, so the brief holds no user data: no names, emails or IDs from production, only seeded
-fixtures.
+Fill each `<<…>>` slot on one line, writing `none` where nothing applies. The brief is a post, so it
+holds no user data, as standing.md "The thread" says for every post.
 
 ## Post it
 
@@ -43,13 +42,18 @@ CHECK     One line per exit criterion, from the Workflow's Checks: the command o
           it must return. Measure each once, at the head SHA.
 <<each Check line, copied from the Workflow>>
 
-LOG       This thread is your log. Reply in it as you go (standing.md, "The thread"): a claim per
-          commit, each check with command, host, result line and SHA, each question, and evidence
-          attached. Write no notes, briefs, state, report or evidence files.
+LOG       This thread is your log, kept as standing.md "The thread" says.
 
 ASK       Only when blocked on what only main or Andres can answer: reply in this thread with
           --label kind=question, "the question, the options, your default", tell main the reply's
           id with SendMessage when you have it, and keep building what it does not touch.
+
+PROBLEM   When the task or its environment is broken (a file the brief names is missing, a
+          credential or permission is refused, a tool fails or hangs without an error, a check
+          cannot run): reply --label kind=problem with the command, its output and what it
+          blocks, tell main the id with SendMessage, and keep building what it does not touch.
+          When the board itself refuses, put the same in your final message. Main fixes these;
+          a workaround you invent hides them.
 
 REPORT    The last reply in this thread, --label kind=report, once the whole dispatch is built or
           you are blocked:
@@ -64,17 +68,19 @@ REPORT    The last reply in this thread, --label kind=report, once the whole dis
   Commits   SHAs and git diff --stat against base
   Rulings   what you decided that the ticket did not, and why
   Noticed   one line per problem outside this ticket, with file:line
+  Problems  the id of each kind=problem reply, or none
           Your final message to main is the Status line and the report reply's id, nothing else.
 ```
 
 ## Launch prompt
 
-The Agent call's prompt is three lines; the thread holds the rest:
+The Agent call's prompt is four lines; the thread holds the rest:
 
 ```text
 Read ~/.claude/skills/poteto-mode/worker.md before anything else.
 Your brief is board thread <<message id>>. Read it with
 vb() { npx -y @vercel/board@0.75.0 "$@" --scope andres-3203s-projects; }; vb read "<<message id>>"
+If that read fails, stop: your final message is the command and its error.
 ```
 
 ## Fix round
