@@ -32,13 +32,12 @@ diff stops here with a one-line report.
 - **Written rules every lens reads:** `~/thoven/agent-skills/enforcement/rules/thoven-law.md` and each touched repo's
   `CLAUDE.md` and `TESTING.md`. A Ruling in the report that supersedes a test or rule is not a breach; a test that pins the old structure beside
   the new design, a new suppression, or a workaround that exists to satisfy a rule is.
-- **Checks already run:** the thread's `kind=check` replies and the REPORT's Proof rows, each with its SHA and reply id. A check that passed
+- **Checks already run:** the thread's `kind=check` replies and the REPORT's Proof rows, each with its SHA and reply id. Reuse completed evidence only if the resolved base, snapshot, relevant inputs and checks match; a check that passed
   at the head SHA is cited, never rerun. `THOVEN_CHECK pass` at the head SHA is the gate on the tests the
-  diff reaches; the PR enqueue check runs no tests (THV-2412). A PR built with no build thread has its body and the ticket's comments as the
+  diff reaches; the PR enqueue check runs no tests (THV-2412). Review credit is separate. A PR built with no build thread has its body and the ticket's comments as the
   builder's claims and the PR's own checks as the checks already run; a green CI whose test jobs were skipped ran no tests.
   The Outcome lens ends with one line on whether the proof per journey (`check-build`) fits this diff's risk:
-  a docs change needs none, and a diff that fires Guard or History names the one check that would fail if it were wrong. Thin evidence asks for that proof or for `thoven-check` at
-  the head, never a full suite or full verify, which the Bash guard refuses (THV-1721).
+  a docs change needs none, and a diff that fires Guard or History names the one check that would fail if it were wrong. Thin evidence asks for that proof or focused `thoven-check --base <comparison ref>` results, never a full suite or full verify, which the Bash guard refuses (THV-1721).
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 
@@ -90,7 +89,7 @@ also launches a `thermo-nuclear-review-subagent` in the same message, over the l
 
 Every prompt ends with: "Under 400 words. Each finding gives file:line, its lens, what is wrong, the
 source line it departs from (quoted, with its file and heading), whether that line shows what right looks like, and its kind from the table below.
-One root cause is one finding with every location. Change no file and rerun no check step 2 found already run at this SHA. Missing evidence names
+One root cause is one finding with every location. Change no file. Reuse only completed matching evidence found already run at this SHA. Missing evidence names
 the proof that would fail, never a full suite. Leave out a finding you can tie to neither a quoted source line nor a path a real user takes."
 
 | Kind | Means |

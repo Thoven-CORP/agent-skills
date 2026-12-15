@@ -5,7 +5,7 @@ description: Decides whether a test earns its place, writes it first at an agree
 
 # Write tests
 
-A test is written only where it pins a core mechanism or a failure that has already happened more than once (law, "Tests come from decisions"). Every other outcome is proven per journey by `check-build`. The repo's `TESTING.md` owns layers and commands.
+Use existing coverage when it detects the regression. New domain decisions, changes to critical contracts and repeated failures need executable protection at the caller boundary. For an ordinary presentation change, a static guarantee or product QA can suffice. `check-build` owns proof per journey. `TESTING.md` owns layers and commands.
 
 ## Pitfalls
 
@@ -32,7 +32,7 @@ Both modes check every test against [references/junk-patterns.md](references/jun
 
 Answer all four; a missing answer means no test yet:
 
-1. Which core mechanism or repeated failure does it pin?
+1. Which domain decision, critical contract or repeated failure does it protect?
 2. What credible regression turns it red?
 3. Why does existing coverage miss that regression? Each contract has one owner test at the strongest boundary; extend its table or fixture before adding a near-duplicate.
 4. Does it need a production seam (export, flag, injection hook) no production caller needs? Then test at the real boundary instead.

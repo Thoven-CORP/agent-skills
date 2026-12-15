@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Run an uncached command against a frozen pair, then require postflight proof."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+MIRRORS = Path(os.environ.get('THOVEN_MIRRORS', str(Path.home() / 'thoven/mirrors')))
+RUNS = Path(os.environ.get('THOVEN_RUNS', str(Path.home() / 'thoven/runs')))
+EXCLUDED = {'.git', '.ssh', '.aws', '.gnupg', '.docker', 'node_modules', '.next', '.turbo', 'coverage', 'playwright-report', '__artifacts__', '.cache', 'tmp', 'log', 'storage', '.bundle', '.netrc', '.npmrc', '.pgpass', '.envrc', 'master.key'}
+SECRET = re.compile(r'(secret|password|token|credential|api[_-]?key|private[_-]?key)', re.I)
+
+
+def excluded(name):
+    return (name in EXCLUDED or name.startswith(('test-results', '.env.', 'id_rsa', 'id_ed25519', 'id_ecdsa', 'credentials', 'secrets.'))
+            or name == '.env' or name.endswith(('.env', '.key', '.pem', '.p12', '.pfx', '.sqlite', '.sqlite3', '.log', '.secret')))
+
+
+def safe_env(run):
+    env = {k: os.environ[k] for k in ('HOME', 'USER', 'TMPDIR', 'LANG', 'TZ', 'TERM') if k in os.environ}
+    home = Path.home()
+    env.update(PATH=f'{home}/.local/share/mise/shims:{home}/.local/bin:/opt/homebrew/bin:{os.defpath}',
+               CI='true', BUNDLE_FROZEN='true', THOVEN_RUN_DIR=str(run),
+               THOVEN_ARTIFACTS=str(run / 'artifacts'), THOVEN_CHECK_STORE=str(run / 'quarantine'))
+    for repo in ('frontend', 'backend'):
+        for suffix in ('PATH', 'REPO'):
+            env[f'THOVEN_{repo.upper()}_{suffix}'] = str(run / repo)
+    return env
+
+
+def source_root(sessions):
+    # Only a VCS-free sibling pair under a designated mirror root is a valid capture.
+    paths = [Path(path).expanduser() for _, path in json.loads(sessions)]
+    root = paths[0].parent
+    if paths != [root / 'frontend', root / 'backend']:
+        raise ValueError('mirror targets do not match frontend and backend')
+    if root.resolve() != MIRRORS.resolve():
+        home = Path.home()
+        if root.resolve() != home / 'thoven-test-mirrors' and not (
+                root.resolve().parent == home / 'thoven' and re.fullmatch(r'mirrors[-._\w]*', root.name)):
+            raise ValueError('not a test mirror directory')
+    if root.is_symlink() or any(p.is_symlink() or not p.is_dir() or (p / '.git').exists() for p in paths):
+        raise ValueError('expected a VCS-free mirror pair')
+    return root.resolve()
+
+
+def fingerprint(root):
+    h = hashlib.sha256()
+    def visit(directory, rel):
+        for item in sorted(os.scandir(directory), key=lambda e: os.fsencode(e.name)):
+            if excluded(item.name): continue
+            path = rel / item.name
+            encoded = os.fsencode(str(path))
+            if item.is_symlink():
+                target = os.readlink(item.path)
+                resolved = (Path(item.path).parent / target).resolve()
+                if os.path.isabs(target) or not resolved.is_relative_to(root.resolve()):
+                    raise ValueError('mirror contains a symlink outside its copy')
+                data = os.fsencode(target); kind = b'L'
+            elif item.is_dir(follow_symlinks=False):
+                h.update(b'D' + len(encoded).to_bytes(8, 'big') + encoded)
+                visit(item.path, path)
+                continue
+            elif item.is_file(follow_symlinks=False):
+                kind = b'F'
+                with open(item.path, 'rb') as f:
+                    digest = hashlib.sha256()
+                    for chunk in iter(lambda: f.read(1048576), b''): digest.update(chunk)
+                data = digest.digest() + str(os.stat(item.path).st_mode & 0o777).encode()
+            else:
+                raise ValueError('unsupported mirror entry')
+            h.update(kind + len(encoded).to_bytes(8, 'big') + encoded + len(data).to_bytes(8, 'big') + data)
+    visit(root, Path())
+    return h.hexdigest()
+
+
+def pair(root):
+    return {name: fingerprint(root / name) for name in ('frontend', 'backend')}
+
+
+def save(path, data):
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix='.record-')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, sort_keys=True); f.flush(); os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name): os.unlink(name)
+
+
+def run_dir(path):
+    root = RUNS.resolve()
+    run = Path(path).resolve()
+    if run.parent != root or not run.name.startswith('remote-check-') or not run.is_dir():
+        raise ValueError('invalid run directory')
+    return run
+
+
+def cleanup(run, keep):
+    if not keep:
+        for name in ('frontend', 'backend'):
+            shutil.rmtree(run / name, ignore_errors=True)
+
+
+def scrub(data):
+    for k, value in os.environ.items():
+        if (SECRET.search(k) or k in ('DATABASE_URL', 'TEST_DATABASE_URL')) and len(value) >= 4:
+            data = data.replace(value.encode(), b'[redacted]')
+    return re.sub(rb'(?i)(password|secret|token|api[_-]?key)(\s*[=:]\s*)([^\s,;]+)', rb'\1\2[redacted]', data)
+
+
+def prepare_copy(source, target):
+    shutil.copytree(source, target, symlinks=True,
+                    ignore=lambda p, names: [n for n in names if excluded(n)])
+
+
+def invoke(cmd, cwd, env):
+    child = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        output, _ = child.communicate()
+    except BaseException:
+        try: os.killpg(child.pid, signal.SIGTERM)
+        except ProcessLookupError: pass
+        child.wait()
+        raise
+    return child.returncode, scrub(output)
+
+
+def run_command(cmd, cwd, env):
+    if cwd.name != 'backend' or not (cwd / 'bin/rails').is_file():
+        return invoke(cmd, cwd, env)
+    name = 'neondb_test_mirror_' + secrets.token_hex(12)
+    url = 'postgresql://127.0.0.1/' + name
+    env.update(RAILS_ENV='test', TEST_DATABASE_URL=url, DATABASE_URL=url, PGHOSTADDR='127.0.0.1',
+               SOLID_QUEUE_EMBEDDED_DISABLED='1')
+    code, output = invoke(['createdb', '-h', '127.0.0.1', name], cwd, env)
+    if code:
+        return code, output
+    try:
+        code, output = invoke(['bin/rails', 'db:test:prepare'], cwd, env)
+        return (code, output) if code else invoke(cmd, cwd, env)
+    finally:
+        status, _ = invoke(['dropdb', '-h', '127.0.0.1', '--if-exists', name], cwd, env)
+        if status:
+            raise ValueError('failed to remove isolated mirror database ' + name)
+
+
+def verify(path, mirrors, sessions):
+    run = run_dir(path)
+    data = json.loads((run / 'run.json').read_text())
+    if data.get('complete') is not True or not isinstance(data.get('exit_code'), int) or data.get('postflight') != 'PENDING':
+        raise ValueError('run is incomplete or already finalized')
+    output = (run / 'output.log').read_bytes()
+    if hashlib.sha256(output).hexdigest() != data.get('output_sha256'):
+        raise ValueError('captured output is missing or changed')
+    if (data.get('sessions') != sessions or data.get('fingerprints') != pair(mirrors)
+            or data.get('fingerprints') != pair(run)):
+        data['postflight'] = 'CHANGED'; save(run / 'run.json', data)
+        cleanup(run, data.get('keep_tree') is True)
+        print('remote-check: CHANGED', file=sys.stderr)
+        return 90
+    data['postflight'] = 'STABLE'; save(run / 'run.json', data)
+    cleanup(run, data.get('keep_tree') is True)
+    sys.stdout.buffer.write(output)
+    sys.stdout.buffer.flush()
+    print('remote-check: STABLE', file=sys.stderr)
+    return data['exit_code']
+
+
+def main(args):
+    if len(args) == 2 and args[0] == '--discard':
+        run = run_dir(args[1])
+        data = json.loads((run / 'run.json').read_text())
+        if data.get('postflight') != 'PENDING':
+            raise ValueError('capture already finalized')
+        data['postflight'] = 'DISCARDED'
+        save(run / 'run.json', data)
+        cleanup(run, False)
+        return 0
+    if len(args) >= 2 and args[0] == '--pair':
+        sessions, args = args[1], args[2:]
+    elif 'THOVEN_MIRRORS' in os.environ:
+        sessions = json.dumps([[name, str(MIRRORS / name)] for name in ('frontend', 'backend')])
+    else:
+        raise ValueError('mirror session pair required')
+    mirrors = source_root(sessions)
+    if args == ['--validate']:
+        return 0
+    if len(args) == 2 and args[0] == '--verify':
+        return verify(args[1], mirrors, sessions)
+    directory = 'frontend'; keep = False
+    while args and args[0] != '--':
+        if args[0] == '--in' and len(args) >= 2 and args[1] in ('frontend', 'backend'):
+            directory = args[1]; args = args[2:]
+        elif args[0] == '--keep-tree': keep = True; args = args[1:]
+        elif args[0] in ('--label', '--meta') and len(args) >= 2:
+            args = args[2:]  # Never persist command arguments or caller metadata.
+        else: raise ValueError('invalid argument')
+    if not args or len(args) < 2: raise ValueError('command required after --')
+    RUNS.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix='remote-check-', dir=RUNS))
+    started = time.monotonic()
+    before = pair(mirrors)
+    save(run / 'run.json', {'complete': False, 'postflight': 'PENDING', 'fingerprints': before, 'keep_tree': keep})
+    try:
+        for name in ('frontend', 'backend'): prepare_copy(mirrors / name, run / name)
+        if before != pair(mirrors) or before != pair(run): raise ValueError('mirror changed during capture')
+        env = safe_env(run)
+        (run / 'artifacts').mkdir()
+        prep = time.monotonic()
+        for name, lock, cmd in [('frontend', 'pnpm-lock.yaml', ['pnpm', 'install', '--frozen-lockfile']), ('backend', 'Gemfile.lock', ['bundle', 'check'])]:
+            if (run / name / lock).is_file():
+                code, output = invoke(cmd, run / name, env)
+                if code:
+                    (run / 'output.log').write_bytes(output)
+                    raise ValueError('dependency preparation failed in ' + name)
+        prep_seconds = time.monotonic() - prep
+        if before != pair(mirrors) or before != pair(run): raise ValueError('inputs changed during preparation')
+        command_start = time.monotonic()
+        code, output = run_command(args[1:], run / directory, env)
+        code = code if code >= 0 else 128 - code
+        (run / 'output.log').write_bytes(output)
+        data = {'complete': True, 'sessions': sessions, 'exit_code': code, 'fingerprints': before, 'postflight': 'PENDING', 'keep_tree': keep,
+                'output_sha256': hashlib.sha256(output).hexdigest(), 'prepare_s': round(prep_seconds, 3),
+                'execute_s': round(time.monotonic() - command_start, 3), 'elapsed_s': round(time.monotonic() - started, 3)}
+        save(run / 'run.json', data)
+        print(run)
+        return code
+    except BaseException:
+        cleanup(run, keep)
+        raise
+
+
+def interrupted(signum, _frame):
+    raise InterruptedError('cancelled')
+
+
+if __name__ == '__main__':
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT): signal.signal(sig, interrupted)
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, KeyError, json.JSONDecodeError, InterruptedError) as exc:
+        print('remote-check: ' + str(exc), file=sys.stderr)
+        sys.exit(91)

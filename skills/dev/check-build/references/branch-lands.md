@@ -2,8 +2,8 @@
 
 Once per branch, before its PR into `main`:
 
-- **Callers.** When the diff changes copy a user reads, `rg` the old sentence across `spec/` and `__tests__/` in both repos and run every file it hits. For a changed job, scope, model method or association, `rg -l '<ClassName>|<method>' spec` (with `spec/integration` and every `receive(:method)` stub), because the files you edited are not the files that call them (2026-11-05, 2026-11-18).
-- **Full verify.** Only for an integration branch landing in `main`, or when Andres asks; a ticket branch's proof is check-build's, and the queue runs the protected list (`TESTING.md`: backend "Diff verification", frontend "Verification gates"). `bin/verify --base <integration branch>` on the mini; from the laptop that is `remote-verify` (`run-on-mini`). Paste its `THOVEN_VERIFY` block verbatim. Mutation runs on GitHub; locally only when Andres asks.
+- **Callers.** Inspect the owners and consumers in the feedback plan. For a changed product promise, search both repositories for its old wording. For a job, scope, model method or association, follow its callers, including integration specs and stubs. Widen the check for uncovered behavior and report remaining gaps.
+- **Full verify.** Run once for the combined integration branch landing in `main`, or when Andres asks. Compare the integrated commit to `origin/main` with `bin/verify --base origin/main` on the mini or `remote-verify --base origin/main` from the laptop. Paste the `THOVEN_VERIFY` block verbatim. The queue still runs the protected list. Mutation runs on GitHub and locally only when Andres asks.
 - **The user's view.** User-facing work is walked as its users by `qa-product`.
 - **Into the queue.** In the PR's tree, follow `enforcement/rules/branches-and-prs.md`, "Merge gate", then wait with `enforcement/bin/pr-queue-wait <owner/repo> <n>`.
 

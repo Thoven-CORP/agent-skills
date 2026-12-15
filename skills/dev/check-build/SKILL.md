@@ -5,7 +5,7 @@ description: The builder's proof that a change's outcome works for each journey 
 
 # Check build
 
-Proof is a demonstration, per journey, that the outcome works for each role the change reaches. Lint, type-check and `thoven-check` are gates: they show nothing broke, not that the outcome works. A full suite proves no regressions and is never an exit criterion. The repo's `TESTING.md` owns the commands.
+Demonstrate the outcome for each journey and role the change reaches. Lint, type-check and `thoven-check` guard against regressions. `TESTING.md` owns repo commands.
 
 ## 1. Prove each journey
 
@@ -17,21 +17,25 @@ Take the roles and journeys from your plan, not only the ones the exit criteria 
 | API or payload | A request against the local backend and its response body |
 | Core mechanism (scheduling, money, privacy, sign-in, the FE↔BE contract) | A test at the seam (`write-tests`) |
 
-Run each proof on the base and again on the head. A proof that never showed the old behaviour proves the mock, not the fix.
+For a defect, show the behavior on the base beside the corrected result on the head. Use existing coverage if it catches the fault. Follow `write-tests` for new decisions, changed critical contracts and repeated failures. A static guarantee or product QA can suffice for ordinary presentation changes.
 
-**Done when:** every journey's proof shows the outcome, with its base run beside it.
+**Done when:** each affected journey has proof, including the original failure for a fix.
 
 ## 2. Run the gates
 
 - Lint and type-check the touched files (the changed-file rows of `TESTING.md`). Whole-repo lint is CI's.
-- Commit, then run `scripts/thoven-check` (in this skill's folder) from the repo root. It runs the tests the commit's diff reaches once (frontend `vitest related`, backend `bin/verify --print-draft-specs`) and saves the result under the SHA. It runs on the mini whenever the Bash guard routes it there (`run-on-mini`); the laptop runs no suite.
+- Commit the change. From the laptop run `remote-verify --feedback --base <comparison ref>`, including for an unpushed commit. On the mini use `scripts/thoven-check --base <comparison ref>` from this skill against the clean checkout. Standalone changes compare to the target branch. Project tickets compare to their integration branch. Combined verification compares the integration branch to `origin/main`.
+- `node scripts/verify/diff.mjs --feedback-plan --base <ref>` or `bin/verify --feedback-plan --base <ref>` shows selection, reasons, broadening and gaps. Check the actual results for execution. Each new RSpec run prepares a private local test database.
+- Add `--evidence-only` to the feedback command for lookup without installing dependencies or running tests. Share completed results only for a matching resolved base, snapshot, inputs and checks. The coordinator owns combined verification. Staged checks, review, integration, queue and nightly gates stay independent.
 - A full suite or full verify runs only when an integration branch lands in `main` or Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify").
 
-**Done when:** `thoven-check` printed `THOVEN_CHECK pass` for HEAD, or each first failure is fixed at its cause or raised by name (law, "Check once"). For each file a `THOVEN_CHECK_UNRUN` line names, run a spec that covers it, or say in the report why none is owed.
+**Done when** the matching check passes or you have named and escalated each first failure or missing guarantee. Widen coverage for every `unverified` risk. A partial selection cannot pass.
 
 ## 3. Report
 
-Per journey: the role, the proof and why it fits, its result, host and SHA. Then each gate's result line and every check you skipped. In a build, reply each as `--label kind=check` in its thread; in main's own session, paste them in the reply. Then stop.
+Per journey: the role, the proof and why it fits, its result, host and SHA. Include commands, resolved base, inputs, selected and executed checks, reuse, first failures and skipped checks. In a build, reply each as `--label kind=check` in its thread; in main's own session, paste them in the reply. Separate preparation, execution and elapsed time. Count overlapping waits once and report runner time separately.
+
+Compare first useful feedback and verification per change on matched inputs. Track time from completion to merge, confirmed false failures per 100 comparable first attempts, removals for unreliability, duplicate runs, spend at comparable volume and production escapes. Mark unobserved fields unknown.
 
 ## Pitfalls
 

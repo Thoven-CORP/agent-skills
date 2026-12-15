@@ -7,16 +7,16 @@ it does not say.
   push. Commit each verified unit as it lands, so a run that ends early (a turn cap, a usage limit)
   leaves its work committed: `git add` each new file, then `git commit -- <paths>`, message ending
   in THV-<id>. A commit that untracks a file follows the law's "Shared worktrees".
-- Gates are `check-build`'s: lint and type-check on the files you touched, and `thoven-check` once
-  per commit. Before DONE, a backend change regenerates the contract manifest and the frontend
-  OpenAPI types and runs `bin/ci fast --only guards,contract,schema`, plus
-  `script/check_openapi_breaking` when the schema changes. A frontend change runs
-  `api-types:check` and `contract-check`, and `pnpm run knip` when exports or files change. You
-  run no `bin/verify`, `remote-verify` or whole suite (check-build `references/branch-lands.md`).
-  Heavy runs go to the mini (`run-on-mini`).
-- Tests run one file per run, one process at a time, no watch mode. A load gate exit 75 means the
+- Use `write-tests` and `check-build` to select proof by risk. Keep applicable lint, type-check,
+  staged and contract gates. Use `remote-verify --feedback --base <comparison ref>` from the laptop
+  or `thoven-check --base <comparison ref>` on the mini. Give the coordinator the result, including
+  first failures and gaps. Share only complete evidence for identical inputs and checks. The
+  coordinator owns combined verification. Full verify and whole suites follow `branch-lands.md`.
+  When a contract changes, regenerate its manifest and OpenAPI types, check both consumers and
+  run the schema and breaking-change checks in the repo guides.
+- Run each selected group once, one process at a time, without watch mode. A load gate exit 75 means the
   wait ran out: wait once more, then ask main.
-- On the mini, start one dev server and one seeded database when first needed and reuse them until
+- On the mini, start one dev server and one seeded database when first needed and reuse them for product QA until
   the build ends; cold setup was most of a mini run's 8 to 15 minutes (THV-2193). A commit never
   waits on a mini run.
 - On the laptop, use the server the brief's SERVER line names and start no server or browser of

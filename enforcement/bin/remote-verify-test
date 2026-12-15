@@ -50,12 +50,19 @@ L="$T/laptop"
 mkdir -p "$L/bin" "$L/src"
 cat > "$L/bin/verify" <<'SH'
 #!/usr/bin/env bash
+if [ "${1-}" = --check-evidence ]; then
+  [ ! -f PARTIAL ] && cmp -s - "$REMOTE_VERIFY_TEST_DIR/receipt"
+  exit $?
+fi
 echo "stub verify running"
 printf '%s\n' "$@" > "$REMOTE_VERIFY_TEST_DIR/verify.args"
 pwd > "$REMOTE_VERIFY_TEST_DIR/verify.pwd"
 files=$(find . -path ./.git -prune -o -type f -print | sed 's|^\./||' | sort | while read -r f; do printf '%s=%s ' "$f" "$(git hash-object "$f")"; done)
 echo THOVEN_VERIFY_BEGIN
-echo "{\"head\":\"$(git rev-parse HEAD)\",\"files\":\"$files\"}"
+base=''
+while [ $# -gt 0 ]; do if [ "$1" = --base ]; then base="$2"; shift 2; else shift; fi; done
+[ -n "$base" ] || base=$(git rev-parse HEAD)
+echo "{\"version\":1,\"head\":\"$(git rev-parse HEAD)\",\"base\":\"$base\",\"mergeBase\":\"$base\",\"fingerprint\":\"fixture\",\"status\":\"PASS\",\"rows\":[{\"id\":\"fixture\",\"status\":\"PASS\"}],\"files\":\"$files\"}" | tee "$REMOTE_VERIFY_TEST_DIR/receipt"
 echo THOVEN_VERIFY_END
 [ -f FAIL ] && exit 1
 exit 0
@@ -79,6 +86,8 @@ g -C "$T/mini/frontend" reset -q --hard "$(g -C "$L" rev-parse main)"
 g -C "$T/mini/frontend" update-ref -d refs/remotes/origin/feature
 
 export TMPDIR="$T" REMOTE_VERIFY_ROOT="$T/mini" REMOTE_VERIFY_INSTALL=none REMOTE_VERIFY_TEST_DIR="$T"
+export REMOTE_VERIFY_FEEDBACK_CACHE="$T/feedback-cache"
+unset THOVEN_BACKEND_PATH THOVEN_BACKEND_REPO THOVEN_FRONTEND_PATH THOVEN_FRONTEND_REPO
 NOPROFILE=(--profile "$T/no-such-profile.json")
 run() { (cd "$L" && "$TOOL" "$@") > "$T/out" 2> "$T/err"; }
 worktrees_clean() { # worktrees_clean <label>
@@ -116,6 +125,12 @@ mkdir -p "$L/config" "$L/node_modules/x"
 echo 'deadbeef' > "$L/config/master.key"
 echo 'PRIVATE' > "$L/id_ed25519"
 echo 'cached' > "$L/node_modules/x/index.js"
+: > "$T/ssh.stdin"
+run "${NOPROFILE[@]}"; expect_rc "c) excluded tracked changes make the snapshot incomplete" $? 4
+lacks "c) omitted tracked content cannot pass" "$T/out" THOVEN_VERIFY_BEGIN
+if [ -s "$T/ssh.stdin" ]; then fail "c) excluded tracked change" "sent an incomplete snapshot"; else pass "c) incomplete snapshot stayed local"; fi
+has "c) tracked exclusion named" "$T/err" ".env.example"
+g -C "$L" show HEAD:.env.example > "$L/.env.example"
 run "${NOPROFILE[@]}"; expect_rc "c) dirty tree passes" $? 0
 for f in src/a.ts src/logo.png src/new.png src/a.test.ts; do
   has "c) mini saw laptop's $f" "$T/out" "$f=$(g -C "$L" hash-object "$f")"
@@ -133,7 +148,6 @@ lacks "c) tracked .env.example change not in patch" "$T/sent/patch" ".env.exampl
 if grep -rqF do-not-send "$T/sent" "$T/mini"; then fail "c) secret value never transferred" "found under sent or mini"
 else pass "c) secret value never transferred"; fi
 has "c) skipped .env.local named" "$T/err" "skipped .env.local"
-has "c) skipped tracked .env.example named" "$T/err" "skipped .env.example"
 worktrees_clean "c)"
 
 # Arguments: --base resolves to a SHA here, other args pass through, --host reaches ssh.
@@ -152,7 +166,7 @@ has "e) gate runs bin/verify" "$T/gate.args" bin/verify
 # Failure inside verify and failure during setup both remove the worktree.
 touch "$L/FAIL"
 run "${NOPROFILE[@]}"; expect_rc "f) verify failure passes its exit code through" $? 1
-has "f) block still printed" "$T/out" THOVEN_VERIFY_END
+lacks "f) a failed command cannot return a passing block" "$T/out" THOVEN_VERIFY_BEGIN
 worktrees_clean "f) after verify failure"
 rm -f "$L/FAIL"
 REMOTE_VERIFY_INSTALL=false run "${NOPROFILE[@]}"; expect_rc "f) install failure exits 4" $? 4
@@ -193,8 +207,10 @@ mkdir -p "$B/bin"
 echo 'source "https://rubygems.org"' > "$B/Gemfile"
 cat > "$B/bin/verify" <<'SH'
 #!/usr/bin/env bash
+if [ "${1-}" = --check-evidence ]; then cat >/dev/null; exit 0; fi
 printf '%s\n' "${TEST_DATABASE_URL-unset}" > "$REMOTE_VERIFY_TEST_DIR/verify.db"
-echo THOVEN_VERIFY_BEGIN; echo '{}'; echo THOVEN_VERIFY_END
+head=$(git rev-parse HEAD)
+echo THOVEN_VERIFY_BEGIN; echo "{\"version\":1,\"head\":\"$head\",\"base\":\"$head\",\"mergeBase\":\"$head\",\"fingerprint\":\"fixture\",\"status\":\"PASS\",\"rows\":[{\"id\":\"fixture\",\"status\":\"PASS\"}]}"; echo THOVEN_VERIFY_END
 SH
 cat > "$B/bin/rails" <<'SH'
 #!/usr/bin/env bash
@@ -244,6 +260,68 @@ has "k) the failure is named" "$T/err" "could not prepare test database"
 if [ -e "$T/verify.db" ]; then fail "k) verify does not run" "it ran"; else pass "k) verify does not run"; fi
 has "k) the half-made database is dropped" "$T/dropped" "neondb_test_rv_"
 rm -f "$T/PREP_FAIL"
+
+# Invalid bases and incomplete evidence cannot produce a successful result.
+rm -f "$T/ssh.args"
+run "${NOPROFILE[@]}" --base does-not-exist; expect_rc "l) invalid base rejected" $? 2
+if [ -e "$T/ssh.args" ]; then fail "l) invalid base never sent" "ssh was called"; else pass "l) invalid base never sent"; fi
+run "${NOPROFILE[@]}" --base main --base HEAD; expect_rc "l) duplicate base rejected" $? 2
+run "${NOPROFILE[@]}" --base ""; expect_rc "l) empty base rejected" $? 2
+touch "$L/PARTIAL"
+run "${NOPROFILE[@]}"; expect_rc "m) a plausible block missing a required row fails the owner check" $? 4
+lacks "m) incomplete block not returned" "$T/out" THOVEN_VERIFY_BEGIN
+rm -f "$L/PARTIAL"
+cp "$L/bin/verify" "$T/verify.original"
+printf '%s\n' '#!/usr/bin/env bash' 'echo THOVEN_VERIFY_BEGIN' 'echo "not json"' 'echo THOVEN_VERIFY_END' > "$L/bin/verify"
+run "${NOPROFILE[@]}"; rc=$?
+if [ "$rc" -ne 0 ]; then pass "m) malformed evidence rejected"; else fail "m) malformed evidence rejected" "exit 0"; fi
+printf '%s\n' '#!/usr/bin/env bash' 'echo no-evidence' > "$L/bin/verify"
+run "${NOPROFILE[@]}"; rc=$?
+if [ "$rc" -ne 0 ]; then pass "m) missing evidence rejected"; else fail "m) missing evidence rejected" "exit 0"; fi
+cp "$T/verify.original" "$L/bin/verify"
+
+# Feedback accepts an unpushed committed HEAD with a resolved base, but rejects dirty input.
+# These calls run on the mini with temporary primary clones; they never modify the primary clone.
+REMOTE_VERIFY_INSTALL='touch "$REMOTE_VERIFY_TEST_DIR/installed-on-lookup"' brun --host local --feedback --evidence-only --base main
+expect_rc "cold backend evidence lookup misses" $? 2
+if [ -e "$T/installed-on-lookup" ]; then fail "read-only lookup" "installed dependencies"; else pass "no install on a backend lookup"; fi
+mkdir -p "$L/scripts/verify"
+cat > "$L/scripts/verify/diff.mjs" <<'JS'
+console.log(JSON.stringify({checks:[{kind:'static',files:['feedback.md'],reason:'fixture documentation'}],unverified:[],broadened:[]}))
+JS
+echo feedback > "$L/feedback.md"
+g -C "$L" add scripts/verify/diff.mjs feedback.md bin/verify
+g -C "$L" commit -q -m feedback-unpushed
+feedback_head=$(g -C "$L" rev-parse HEAD)
+feedback_primary=$(g -C "$T/mini/frontend" rev-parse HEAD)
+run --host local --feedback --base main "${NOPROFILE[@]}"; rc=$?
+expect_rc "n) clean unpushed feedback succeeds" "$rc" 0
+has "n) feedback names checked head" "$T/out" "$feedback_head"
+if [ "$(g -C "$T/mini/frontend" rev-parse HEAD)" = "$feedback_primary" ]; then pass "n) primary clone unchanged"; else fail "n) primary clone unchanged" "HEAD moved"; fi
+run --host local --feedback --evidence-only --base main "${NOPROFILE[@]}"; rc=$?
+expect_rc "n) matching evidence is reusable" "$rc" 0
+has "n) reuse is reported" "$T/out" '"reuse": true'
+run --host local --feedback --evidence-only --base does-not-exist "${NOPROFILE[@]}"; rc=$?
+if [ "$rc" -ne 0 ]; then pass "n) invalid feedback base rejected"; else fail "n) invalid feedback base rejected" "exit 0"; fi
+run --host local --feedback --evidence-only --base HEAD "${NOPROFILE[@]}"; rc=$?
+if [ "$rc" -ne 0 ]; then pass "n) different base has no reusable proof"; else fail "n) different base has no reusable proof" "exit 0"; fi
+echo 'next' >> "$L/feedback.md"
+g -C "$L" commit -qam second-feedback
+run --host local --feedback --base main; expect_rc "n) subsequent unpushed change checks in place" $? 0
+has "n) new head checked" "$T/out" "$(g -C "$L" rev-parse HEAD)"
+has "n) new head does not reuse" "$T/out" '"reuse": false'
+[ "$(find "$T/feedback-cache" -name .git | wc -l | tr -d ' ')" = 1 ] && pass "n) one private checkout" || fail "n) one private checkout" "one install per head"
+echo 'fixture-only' > "$L/.env.sample"
+g -C "$L" add .env.sample
+g -C "$L" commit -qm excluded
+g -C "$L" rm -q .env.sample
+g -C "$L" commit -qm removed
+run --host local --feedback --base main; expect_rc "n) excluded files in intermediate commits cannot travel" $? 4
+lacks "n) rejected pack does not print pass" "$T/out" "THOVEN_CHECK pass"
+echo dirty >> "$L/src/a.ts"
+run --host local --feedback --base main "${NOPROFILE[@]}"; rc=$?
+if [ "$rc" -ne 0 ]; then pass "n) dirty feedback rejected"; else fail "n) dirty feedback rejected" "exit 0"; fi
+lacks "n) dirty feedback does not print pass" "$T/out" "THOVEN_CHECK pass"
 
 if [ "$failures" -eq 0 ]; then echo "all cases passed"; exit 0; fi
 echo "$failures case(s) failed"; exit 1

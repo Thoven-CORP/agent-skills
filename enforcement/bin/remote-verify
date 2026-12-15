@@ -10,7 +10,9 @@ usage() {
 usage: remote-verify [--host HOST] [--repo frontend|backend] [--profile PATH] [--base REF]
                      [verify args...]
 
-  Run from inside a frontend or backend checkout. HEAD must be on an origin branch.
+  Run from inside a frontend or backend checkout. Full verification requires a pushed HEAD.
+  --feedback       run focused checks on a clean, possibly unpushed commit. Requires --base.
+  --evidence-only  with --feedback, read only a completed matching result.
   --host HOST      ssh destination (default thoven-mini-ssh, env REMOTE_VERIFY_HOST);
                    "local" runs the mini half on this machine without ssh
   --repo NAME      clone under ~/thoven on the mini (default: backend when the tree has a
@@ -173,13 +175,129 @@ serve() {
   trap 'kill_tree "$child"; wait "$child" 2>/dev/null; cleanup; exit 130' INT TERM HUP
   wait "$child"; status=$?
   trap - INT TERM HUP
+  # Validate inside the checkout while the authoritative receipt still exists.
+  # A nonzero run keeps its log and exit code but can never publish a pass block.
+  if [ "$status" -eq 0 ] && ! python3 - "$run/verify.log" "$wt" "$base_sha" "$sha" "${args[@]}" <<'PY'
+import json, subprocess, sys
+
+log, tree, base, head, *args = sys.argv[1:]
+lines = open(log, encoding='utf-8').read().splitlines()
+try:
+    if lines.count('THOVEN_VERIFY_BEGIN') != 1 or lines.count('THOVEN_VERIFY_END') != 1:
+        raise ValueError('expected one complete evidence block')
+    start, end = lines.index('THOVEN_VERIFY_BEGIN'), lines.index('THOVEN_VERIFY_END')
+    payload = '\n'.join(lines[start + 1:end])
+    evidence = json.loads(payload)
+    if not isinstance(evidence, dict) or evidence.get('status') != 'PASS' or evidence.get('base') != base or evidence.get('head') != head:
+        raise ValueError('missing pass for requested input')
+    # The owner validates every expected row, command, snapshot and invocation.
+    # It also permits opt-in skips, which cannot count for an explicit request.
+    for row in evidence['rows']:
+        if row['status'] == 'SKIPPED' and (
+            ('--full' in args and row.get('reason') == 'CI runs it; --full to run locally') or
+            (row['id'] == 'mutation' and ('--mutation' in args or '--mutation-only' in args))
+        ):
+            raise ValueError('requested check was skipped')
+    subprocess.run(['bin/verify', '--check-evidence', *args], cwd=tree, input=payload + '\n',
+                   text=True, stdout=subprocess.DEVNULL, check=True)
+except (KeyError, ValueError, TypeError, subprocess.CalledProcessError) as exc:
+    sys.exit('remote-verify: invalid proof: ' + str(exc))
+print('\n'.join(lines[start:end + 1]))
+PY
+  then
+    status=4
+  fi
   cleanup
-  printf '\n' >&2
-  sed -n '/^THOVEN_VERIFY_BEGIN$/,/^THOVEN_VERIFY_END$/p' "$run/verify.log"
-  grep -qx THOVEN_VERIFY_BEGIN "$run/verify.log" || say "bin/verify printed no THOVEN_VERIFY block"
   say "exit $status; log $run/verify.log on $(hostname -s)"
   return "$status"
 }
+
+# Feedback runs in a private persistent clone; flock serializes setup and checking.
+clean_tree() {
+  local state
+  state=$(git -C "$1" status --porcelain --untracked-files=all) && [ -z "$state" ]
+}
+
+feedback_locked() {
+  local bundle="$1" repo sha base cache tree install rc stamp mise lookup
+  repo=$(sed -n 's/^repo=//p' "$bundle/meta")
+  sha=$(sed -n 's/^sha=//p' "$bundle/meta")
+  base=$(sed -n 's/^base=//p' "$bundle/meta")
+  clone="${REMOTE_VERIFY_ROOT:-$HOME/thoven}/$repo"
+  cache="${REMOTE_VERIFY_FEEDBACK_CACHE:-$HOME/.cache/thoven/remote-verify}/$repo"
+  tree="$cache/tree"
+  lookup=$(sed -n 's/^evidence_only=//p' "$bundle/meta")
+  if [ ! -d "$tree/.git" ]; then
+    [ "$lookup" != 1 ] || return 2
+    git clone -q --shared --no-checkout "$clone" "$tree" >&2 || return 4
+  else
+    clean_tree "$tree" || return 4
+  fi
+  git -C "$tree" unpack-objects -q < "$bundle/objects.pack" || return 4
+  git -C "$tree" cat-file -e "$base^{commit}" || return 4
+  git -C "$tree" checkout -q --detach "$sha" >&2 || return 4
+  clean_tree "$tree" || return 4
+  mise=$(command -v mise || ls "$HOME/.local/bin/mise" 2>/dev/null)
+  if [ -n "$mise" ]; then eval "$(cd "$tree" && "$mise" env -s bash 2>/dev/null)"; fi
+  install="${REMOTE_VERIFY_INSTALL-}"
+  if [ -z "$install" ]; then
+    if [ -f "$tree/pnpm-lock.yaml" ]; then install='pnpm install --frozen-lockfile --prefer-offline --silent'
+    elif [ -f "$tree/Gemfile.lock" ]; then install='BUNDLE_FROZEN=true bundle check >/dev/null || BUNDLE_FROZEN=true bundle install --quiet'
+    else install=none; fi
+  fi
+  stamp=$(git -C "$tree" ls-tree -r HEAD -- package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs patches Gemfile Gemfile.lock .ruby-version .node-version .tool-versions mise.toml .mise.toml | git hash-object --stdin) || return 4
+  if [ "$install" != none ]; then
+    if [ "$(cat "$cache/installed" 2>/dev/null)" != "$stamp" ] ||
+       { [ "$repo" = frontend ] && [ ! -d "$tree/node_modules" ]; } ||
+       { [ "$repo" = backend ] && [ "$lookup" != 1 ]; }; then
+      [ "$lookup" != 1 ] || return 2
+      # Interrupted installs must not leave a valid stamp for the previous revision.
+      : > "$cache/installed" || return 4
+      (cd "$tree" && eval "$install") >&2 || return 4
+      printf '%s\n' "$stamp" > "$cache/installed" || return 4
+    fi
+  fi
+  # The checker only prepares a private database on a genuine RSpec miss.
+  export THOVEN_CHECK_STORE="$cache/store"
+  local -a args=(--base "$base")
+  [ "$lookup" = 1 ] && args+=(--evidence-only)
+  (cd "$tree" && python3 "$bundle/thoven-check" "${args[@]}") > "$bundle/result"
+  rc=$?
+  [ "$(git -C "$tree" rev-parse HEAD)" = "$sha" ] && clean_tree "$tree" || return 4
+  cat "$bundle/result"
+  return "$rc"
+
+}
+
+if [ "${1-}" = "--feedback-locked" ]; then feedback_locked "$2"; exit $?; fi
+if [ "${1-}" = "--feedback-serve" ]; then
+  bundle="$2"
+  repo=$(sed -n 's/^repo=//p' "$bundle/meta")
+  sha=$(sed -n 's/^sha=//p' "$bundle/meta")
+  base=$(sed -n 's/^base=//p' "$bundle/meta")
+  case "$repo" in frontend|backend) ;; *) exit 4 ;; esac
+  for value in "$sha" "$base"; do
+    case "$value" in ''|*[!0-9a-f]*) exit 4 ;; esac
+    [ "${#value}" -eq 40 ] || exit 4
+  done
+  cache="${REMOTE_VERIFY_FEEDBACK_CACHE:-$HOME/.cache/thoven/remote-verify}/$repo"
+  umask 077
+  mkdir -p "$cache/store" || exit 4
+  python3 - "$cache/tree.lock" "$0" "$bundle" <<'PYLOCK'
+import fcntl, os, signal, subprocess, sys
+with open(sys.argv[1], 'a') as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    child = subprocess.Popen(['bash', sys.argv[2], '--feedback-locked', sys.argv[3]], start_new_session=True)
+    def stop(signum, frame):
+        try: os.killpg(child.pid, signal.SIGTERM)
+        except ProcessLookupError: pass
+        child.wait()
+        sys.exit(128 + signum)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(sig, stop)
+    sys.exit(child.wait())
+PYLOCK
+  exit $?
+fi
 
 if [ "${1-}" = "--serve" ]; then
   [ $# -eq 2 ] || exit 2
@@ -194,13 +312,17 @@ repo=""
 profile=""
 base=""
 verify_args=()
+feedback=0
+evidence_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help) usage; exit 0 ;;
     --host) [ $# -ge 2 ] || { usage >&2; exit 2; }; host="$2"; shift 2 ;;
     --repo) [ $# -ge 2 ] || { usage >&2; exit 2; }; repo="$2"; shift 2 ;;
     --profile) [ $# -ge 2 ] || { usage >&2; exit 2; }; profile="$2"; shift 2 ;;
-    --base) [ $# -ge 2 ] || { usage >&2; exit 2; }; base="$2"; shift 2 ;;
+    --feedback) feedback=1; shift ;;
+    --evidence-only) evidence_only=1; shift ;;
+    --base) [ $# -ge 2 ] && [ -n "$2" ] && [ -z "$base" ] || { usage >&2; exit 2; }; base="$2"; shift 2 ;;
     *) verify_args+=("$1"); shift ;;
   esac
 done
@@ -214,7 +336,7 @@ case "$repo" in frontend | backend) ;; *) say "--repo must be frontend or backen
 
 sha=$(git rev-parse --verify HEAD) || { say "no HEAD commit"; exit 2; }
 branch=$(git symbolic-ref --short -q HEAD || true)
-if [ -z "$(git for-each-ref --contains "$sha" --format='%(refname)' refs/remotes/origin)" ]; then
+if [ "$feedback" -eq 0 ] && [ -z "$(git for-each-ref --contains "$sha" --format='%(refname)' refs/remotes/origin)" ]; then
   if [ -n "$branch" ]; then
     say "HEAD ${sha:0:12} on branch '$branch' is not pushed to origin; the mini can only fetch pushed commits. Run: git push -u origin $branch"
   else
@@ -224,8 +346,9 @@ if [ -z "$(git for-each-ref --contains "$sha" --format='%(refname)' refs/remotes
 fi
 
 base_sha=""
+if [ "$feedback" -eq 0 ] && [ -z "$base" ]; then base=origin/main; fi
 if [ -n "$base" ]; then
-  base_sha=$(git rev-parse --verify -q "$base^{commit}") || { say "cannot resolve --base $base"; exit 2; }
+  base_sha=$(git rev-parse --verify -q --end-of-options "$base^{commit}") || { say "cannot resolve --base $base"; exit 2; }
   verify_args=(--base "$base_sha" "${verify_args[@]+"${verify_args[@]}"}")
 fi
 
@@ -234,7 +357,7 @@ fi
 # origin needs the mini's gh token, and an ssh origin needs its key; an unreachable host or a missing
 # clone falls through to the normal failure path (2026-11-17: the token check alone refused runs the
 # ssh fetch would have served, so this tests the fetch, not the token).
-if [ "$host" != local ]; then
+if [ "$host" != local ] && [ "$feedback" -eq 0 ]; then
   fetch_state=$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" "c=\"\$HOME/thoven/$repo\"; [ -e \"\$c/.git\" ] || exit 0; url=\$(git -C \"\$c\" remote get-url origin 2>/dev/null); GIT_TERMINAL_PROMPT=0 git -C \"\$c\" ls-remote origin HEAD >/dev/null 2>&1 && echo FETCH_OK || case \"\$url\" in https://*) echo FETCH_BAD_HTTPS ;; *) echo FETCH_BAD ;; esac" </dev/null 2>/dev/null) || fetch_state=""
   case "$fetch_state" in
     FETCH_BAD_HTTPS)
@@ -246,6 +369,42 @@ if [ "$host" != local ]; then
   esac
 fi
 
+if [ "$feedback" -eq 1 ]; then
+  [ -n "$base" ] || { say '--feedback requires --base'; exit 2; }
+  [ ${#verify_args[@]} -eq 2 ] || { say 'unexpected feedback arguments'; exit 2; }
+  clean_tree "$top" || { say 'feedback requires a clean committed tree'; exit 2; }
+  checker="$(cd "$(dirname "$0")/../../skills/dev/check-build/scripts" 2>/dev/null && pwd)/thoven-check"
+  [ -f "$checker" ] || { say 'local thoven-check owner missing'; exit 4; }
+  stage=$(mktemp -d "${TMPDIR:-/tmp}/remote-feedback.XXXXXX") || exit 4
+  trap 'rm -rf "$stage"' EXIT
+  merge=$(git merge-base "$sha" "$base_sha") || exit 4
+  git rev-list "$merge" > "$stage/ancestors" || exit 4
+  probe='c="${REMOTE_VERIFY_ROOT:-$HOME/thoven}/'"$repo"'"; while IFS= read -r x; do if git -C "$c" cat-file -e "$x^{commit}" 2>/dev/null; then echo "$x"; break; fi; done'
+  if [ "$host" = local ]; then common=$(bash -c "$probe" < "$stage/ancestors"); else common=$(ssh -o BatchMode=yes "$host" "$probe" < "$stage/ancestors"); fi
+  case "$common" in ''|*[!0-9a-f]*) say 'no known common commit on mini'; exit 4 ;; esac
+  git merge-base --is-ancestor "$common" "$merge" || exit 4
+  # A pack includes intermediate trees, even if a later commit deleted the path.
+  git log -m --root --no-renames --name-only --format= -z "$sha" "$base_sha" "^$common" > "$stage/paths" || exit 4
+  while IFS= read -r -d '' path; do
+    [ -z "$path" ] && continue
+    [ -z "$(blocked_path "$path")" ] || { say "refusing excluded path in unpushed history: $path"; exit 4; }
+  done < "$stage/paths"
+  printf '%s\n%s\n^%s\n' "$sha" "$base_sha" "$common" | git pack-objects --revs --stdout > "$stage/objects.pack" || exit 4
+  cp "$0" "$stage/remote-verify" && cp "$checker" "$stage/thoven-check" || exit 4
+  printf 'repo=%s\nsha=%s\nbase=%s\nevidence_only=%s\n' "$repo" "$sha" "$base_sha" "$evidence_only" > "$stage/meta"
+  [ "$(git rev-parse HEAD)" = "$sha" ] && [ "$(git rev-parse --verify -q --end-of-options "$base^{commit}")" = "$base_sha" ] && clean_tree "$top" || { say 'feedback inputs changed during capture'; exit 4; }
+  remote_feedback='d=$(mktemp -d "${TMPDIR:-/tmp}/remote-feedback-in.XXXXXX") && tar -xf - -C "$d" && trap '\''rm -rf "$d"'\'' EXIT && bash "$d/remote-verify" --feedback-serve "$d"'
+  if [ "$host" = local ]; then
+    tar -cf - -C "$stage" remote-verify thoven-check meta objects.pack | bash -c "$remote_feedback" > "$stage/result"; rc=$?
+  else
+    tar -cf - -C "$stage" remote-verify thoven-check meta objects.pack | ssh -o BatchMode=yes "$host" "$remote_feedback" > "$stage/result"; rc=$?
+  fi
+  [ "$(git rev-parse HEAD)" = "$sha" ] && [ "$(git rev-parse --verify -q --end-of-options "$base^{commit}")" = "$base_sha" ] && clean_tree "$top" && cmp -s "$checker" "$stage/thoven-check" || { say 'feedback inputs changed during verification'; exit 4; }
+  cat "$stage/result"
+  exit "$rc"
+fi
+[ "$evidence_only" -eq 0 ] || { say '--evidence-only requires --feedback'; exit 2; }
+
 stage=$(mktemp -d "${TMPDIR:-/tmp}/remote-verify-out.XXXXXX") || exit 4
 trap 'rm -rf "$stage"' EXIT
 cp "$0" "$stage/remote-verify" || exit 4
@@ -255,37 +414,55 @@ cp "$0" "$stage/remote-verify" || exit 4
 : > "$stage/args"
 for a in "${verify_args[@]+"${verify_args[@]}"}"; do printf '%s\0' "$a" >> "$stage/args"; done
 
-# Tracked changes: only the paths the ignore list lets through go into the patch.
-tracked=()
+# Every tracked edit must travel. Refuse a partial snapshot without sending excluded paths.
+git diff --no-renames --name-only -z HEAD > "$stage/tracked.list" || { say "cannot read tracked changes"; exit 4; }
 while IFS= read -r -d '' p; do
   why=$(blocked_path "$p")
-  if [ -n "$why" ]; then say "skipped $p ($why)"; else tracked+=(":(literal)$p"); fi
-done < <(git diff --no-renames --name-only -z HEAD)
-if [ ${#tracked[@]} -gt 0 ]; then
-  git diff --binary --no-renames HEAD -- "${tracked[@]}" > "$stage/patch" || exit 4
-else
-  : > "$stage/patch"
-fi
+  if [ -n "$why" ]; then say "cannot verify excluded tracked edit $p ($why)"; exit 4; fi
+done < "$stage/tracked.list"
+git diff --no-ext-diff --no-textconv --binary --no-renames HEAD > "$stage/patch" || exit 4
 
 : > "$stage/untracked.list"
+git ls-files --others --exclude-standard -z > "$stage/all-untracked.list" || { say "cannot read untracked files"; exit 4; }
 while IFS= read -r -d '' p; do
   why=$(blocked_path "$p")
   if [ -n "$why" ]; then say "skipped $p ($why)"; else printf '%s\0' "$p" >> "$stage/untracked.list"; fi
-done < <(git ls-files --others --exclude-standard -z)
+done < "$stage/all-untracked.list"
 if [ -s "$stage/untracked.list" ]; then
-  COPYFILE_DISABLE=1 tar -cf "$stage/untracked.tar" --null -T "$stage/untracked.list" || exit 4
+  # bsdtar pads stdout and regular files differently. Use stdout for both captures.
+  COPYFILE_DISABLE=1 tar -cf - --null -T "$stage/untracked.list" > "$stage/untracked.tar" || exit 4
 fi
-rm -f "$stage/untracked.list"
+# Bind both capture and publication to the same ref, patch and untracked content.
+snapshot_matches() {
+  [ "$(git rev-parse --verify HEAD)" = "$sha" ] || return 1
+  [ "$(git rev-parse --verify -q --end-of-options "$base^{commit}")" = "$base_sha" ] || return 1
+  git diff --no-renames --name-only -z HEAD | cmp -s "$stage/tracked.list" - || return 1
+  git diff --no-ext-diff --no-textconv --binary --no-renames HEAD | cmp -s "$stage/patch" - || return 1
+  git ls-files --others --exclude-standard -z | cmp -s "$stage/all-untracked.list" - || return 1
+  if [ -s "$stage/untracked.list" ]; then
+    COPYFILE_DISABLE=1 tar -cf - --null -T "$stage/untracked.list" | cmp -s "$stage/untracked.tar" - || return 1
+  fi
+}
+snapshot_matches || { say "inputs or base changed during capture"; exit 4; }
 
-n_tracked=${#tracked[@]}
+n_tracked=$(tr -cd '\000' < "$stage/tracked.list" | wc -c | tr -d ' ')
 n_untracked=0
 [ -s "$stage/untracked.tar" ] && n_untracked=$(tar -tf "$stage/untracked.tar" | grep -cv '/$')
 say "sending $repo ${sha:0:12}${branch:+ ($branch)}, $n_tracked changed and $n_untracked untracked files, to $host"
 
 remote_cmd='d=$(mktemp -d "${TMPDIR:-/tmp}/remote-verify.XXXXXX") && tar -xf - -C "$d" && exec bash "$d/remote-verify" --serve "$d"'
-bundle() { COPYFILE_DISABLE=1 tar -cf - -C "$stage" remote-verify meta args patch $( [ -f "$stage/untracked.tar" ] && echo untracked.tar ); }
+bundle() {
+  set -- remote-verify meta args patch
+  if [ -f "$stage/untracked.tar" ]; then set -- "$@" untracked.tar; fi
+  COPYFILE_DISABLE=1 tar -cf - -C "$stage" "$@"
+}
 if [ "$host" = local ]; then
-  bundle | bash -c "$remote_cmd"
+  bundle | bash -c "$remote_cmd" > "$stage/result"
+  rc=$?
 else
-  bundle | ssh -o BatchMode=yes "$host" "$remote_cmd"
+  bundle | ssh -o BatchMode=yes "$host" "$remote_cmd" > "$stage/result"
+  rc=$?
 fi
+snapshot_matches || { say "inputs or base changed during verification"; exit 4; }
+cat "$stage/result"
+exit "$rc"
