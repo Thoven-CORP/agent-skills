@@ -10,7 +10,7 @@ description: >-
 
 # Workspace sweep
 
-A sweep is a reader until Andres says yes. It gathers, joins and proposes, then applies the rows he approves, one at a time, and reads them back. `$workspace` owns one Project's lifecycle writes; the sweep finds where Linear, GitHub and git disagree. Every proposal follows Thoven law's **Own what you find** (`~/thoven/agent-skills/enforcement/rules/thoven-law.md`): a found problem is fixed in the round or becomes a sub-issue of its ticket, and a standalone ticket stands only on his yes.
+A sweep is a reader until Andres says yes. It gathers, joins and proposes, then applies the rows he approves, one at a time, and reads them back. `$workspace` owns one Project's lifecycle writes; the sweep finds where Linear, GitHub and git disagree. Every proposal follows Thoven law's **Stay on the outcome** (`~/thoven/agent-skills/enforcement/rules/thoven-law.md`): a problem found outside a ticket's outcome joins the one sweep ticket main batches, and any other standalone ticket stands only on his yes.
 
 ## Steps
 
