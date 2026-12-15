@@ -24,7 +24,7 @@ The law's "Authority" ranks code on `main`, frames, labs and docs, and says when
 ## Scope
 
 - The named surface is the scope. Where a Paper frame sets a slot, build the slot at the frame's values and change the shared component to do it. Where no frame sets it, fit the component into it; resizing a shell, grid or neighbouring card no frame shows needs Andres.
-- Start from what shipped. Before a variant of a shipped surface, a ticket on one, a system audit, or a proposed token or shared component, open the live route and the global component, read the shipped code and list what already shipped. State what stays and what changes, and propose only the gap. Every part that already exists in code (a text input, tabs, a dialog, a card) is taken from it, never redrawn: variants drawn from memory contradicted the real route, and hand-drawn lookalikes are the correction Andres repeats most (2026-12-11, on hand-rolled text inputs and folder tabs: "some basic styling exist"). Done when the report names the shipped component behind each part, or says none exists after [Does it already exist](references/sources.md#does-it-already-exist).
+- Start from what shipped. Before a variant of a shipped surface, a ticket on one, a system audit, or a proposed token or shared component, open the live route and the global component, read the shipped code and list what already shipped. State what stays and what changes, and propose only the gap. Every part that already exists in code (a text input, tabs, a dialog, a card) is taken from it, never redrawn: hand-drawn lookalikes are the correction Andres repeats most (2026-12-11: "some basic styling exist"). Done when the report names the shipped component behind each part, or says none exists after [Does it already exist](references/sources.md#does-it-already-exist).
 - A screen that has never existed is designed in Paper first, with one polish round before any lab or code. A multi-screen flow then moves to one main lab, which replaces Paper (law, "Authority"). While designing, "build" means Paper unless the turn names code.
 - A variant rethinks the screen from its job, by frontend `DESIGN.md` "Composing a screen" (the job, grouping, budgets), not from the parts already on it. Removing a container and keeping the layout is not a variant. "Variants" means Paper frames unless the ask names a lab or HTML. Andres, 2026-11-19: "I want you to see the screen from first principles".
 
@@ -39,7 +39,7 @@ The law's "Authority" ranks code on `main`, frames, labs and docs, and says when
 | A value, a lock, an existing component, an audit of a file | [implementation](references/implementation.md) |
 | The classifier is undecided, or the work belongs to another skill | [sources](references/sources.md) |
 
-Open every row the task touches, not the first. A built or changed surface always opens `check`.
+Open every row the task touches, not the first.
 
 ## Design and critique
 
@@ -48,17 +48,13 @@ Open every row the task touches, not the first. A built or changed surface alway
 3. Write each finding as: what is visible, what in the composition causes it, how it affects the task, the concrete change and its tradeoff. Keep observation apart from inferred feeling.
 4. Make the scoped change and keep what works. Then run [check](references/check.md) on the result.
 
-Sources before drawing: atmosphere in `DESIGN.md` "Brand atmosphere" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Composing a screen", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards, new hues or type roles, and scope outside the named surface need Andres. A value a frame shows is already decided.
+Sources before drawing: atmosphere in `DESIGN.md` "Brand atmosphere" and `BRANDING.md`, layout and copy judgement in `DESIGN.md` "Composing a screen", component treatments in `docs/design-system.html`, type in `design/typography.md`. When no component can express the relationship, name the gap and propose the composition through its purpose, visual role and states, after checking what exists ([implementation](references/implementation.md)). A choice with no settled source is provisional, never a lock. Changes to enforced standards and new hues or type roles need Andres.
 
 ## Report
 
 - Lead with the overall judgment and what it means for the person's task. Name what stays, then the few changes that matter most.
-- Close with what was inspected, what changed or is proposed, what is provisional, and a `Not checked:` line for each known gap in [check](references/check.md) that applies.
+- Close with what was inspected, what changed or is proposed, and what is provisional.
 - A lookup gives the direct answer, the owning source and its lock tier. Compliance gives each deviation with `file:line`, its governing source and its consequence, apart from visual judgment.
 - A build set beside its Paper frame: name the frame and its status ([paper](references/paper.md), "One source of truth"), compare at each frame width with Paper `get_computed_styles` beside the build's, and report each difference as a question to main (law, "Authority").
 
-**Done when** the report ends with one line per reference you opened, in this shape:
-
-`Used: references/<file>.md § <heading>: "<one sentence copied verbatim from that section>"`
-
-`<heading>` is the exact text of a markdown heading in that file. A copied sentence proves you read the section. A reference opened and not quoted counts as not read.
+**Done when** the report shows the result of each [check](references/check.md) step that applies (an exit code, or what the shots show per state and width) and a `Not checked:` line for each applicable gap.
