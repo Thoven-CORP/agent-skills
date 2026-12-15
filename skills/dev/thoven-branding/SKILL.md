@@ -24,7 +24,7 @@ Open every row the copy touches. Product-screen copy opens all three.
 
 ## 1. Read BRANDING.md
 
-It is the brand context for every later step. Where section 9 lists an item as open, use its working version.
+Where section 9 lists an item as open, use its working version.
 
 Done when the whole file is in context, from its Status line to section 9.
 
@@ -75,8 +75,4 @@ Report the final copy, then two tables:
 
 Cite each rule by section and name, as in "3 Clear over clever".
 
-**Done when** the last lint run exits 0, or every finding it still prints has a row in the Kept table, and the report ends with one line per reference you opened, in this shape:
-
-`Used: <path> § <heading>: "<one sentence copied verbatim from that section>"`
-
-`<heading>` is the exact text of a markdown heading in that file. A copied sentence proves you read the section. A reference opened and not quoted counts as not read.
+**Done when** the last lint run exits 0, or every finding it still prints has a row in the Kept table.
