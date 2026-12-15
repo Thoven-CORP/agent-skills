@@ -105,7 +105,7 @@ class DocSizeTest(unittest.TestCase):
         self.assertIn("3 to 10", reason)
 
     def test_a_ticket_with_eleven_exit_lines_or_too_many_words_is_denied(self):
-        self.assertIn("More means two tickets", denied(pre(SAVE_ISSUE, title="Build: X", description=ticket(11))[1]))
+        self.assertIn("More means sub-issues of one parent", denied(pre(SAVE_ISSUE, title="Build: X", description=ticket(11))[1]))
         reason = denied(pre(SAVE_ISSUE, title="Build: X", description=ticket(5, extra_words=400))[1])
         self.assertIn("the limit is 400", reason)
 
