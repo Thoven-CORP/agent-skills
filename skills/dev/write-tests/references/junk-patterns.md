@@ -18,4 +18,5 @@ A new test that matches one fails the write gate, and an audit hunts existing te
 - negative controls that pass for an unrelated reason: a denial from a different guard, a rejection production never reaches, a testid nothing mounts;
 - names or fixtures that promise more than the input exercises [a "retires the window" test asserting the window was not cleared];
 - a guard or scan tested only on hand-written samples, never on the real files it guards;
-- a product flow restated in a unit test: the steps of a journey, copy across screens, a page's layout.
+- a product flow restated in a unit test: the steps of a journey, copy across screens, a page's layout;
+- a guard for a one-time launch, rollout or backfill that has already shipped [the consent rollout's query-count test, kept after the rollout launched; Andres, 2026-12-04: "This is a launched feature"].
