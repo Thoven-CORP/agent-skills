@@ -5,7 +5,7 @@ type: implementation
 description: "Prompt template for feature implementation, bugfixes, and refactoring tasks"
 triggers:
   - "implement", "build", "add feature", "bugfix", "refactor"
-frameworks: [structured-step-by-step, constraints]
+frameworks: [goal-and-done, constraints]
 ---
 
 # Implementation Prompt Template
@@ -36,7 +36,7 @@ frameworks: [structured-step-by-step, constraints]
 10. **Owner Modules** — the module that does the job today, to extend, or what replaces it and where its callers go
 
 ## Framework
-**Structured step-by-step + constraints.** On wide changes that touch a contract, settle real call sites with `/api-design` before editing. If blocked by an apparent library, browser or API limit, escalate to `/first-principles` instead of adding a workaround. After refactors, run `/simplify` to delete dead layers and duplicate state while keeping checks green. Hand back PRs in main with `/pr-brief`.
+**Goal, constraints and a done-condition.** Requirements are behaviours with their reasons; an order is prescribed only where it matters. On wide changes that touch a contract, settle real call sites with `/api-design` before editing. If blocked by an apparent library, browser or API limit, escalate to `/first-principles` instead of adding a workaround. After refactors, run `/simplify` to delete dead layers and duplicate state while keeping checks green. Hand back PRs in main with `/pr-brief`.
 
 ## Example
 
