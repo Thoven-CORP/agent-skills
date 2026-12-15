@@ -1,16 +1,16 @@
 # Publish: staging proof
 
-The Vercel `thoven-staging` project has no Git link, so merges do not deploy it; step 4 puts the frontend SHA there. Backend staging is one combined Render service, `thoven-api-staging`, with commit auto-deploy off. Blueprint Auto Sync must separately be set to No and verified before the combined-staging PR merges; otherwise a Blueprint change can still redeploy the service. Keep Auto Sync off and sync reviewed configuration explicitly under a deployment hold. Service auto-deploy off alone is not a no-deploy guarantee. See [Render Blueprint sync](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync). The old `thoven-worker-staging` stays suspended and is never resumed by the lifecycle command; removing its Blueprint declaration does not suspend it.
+The Vercel `thoven-staging` project has no Git link, so merges do not deploy it; step 4 puts the frontend SHA there. Backend staging is one combined Render service, `thoven-api-staging`, with commit auto-deploy and Blueprint Auto Sync both off: with auto-deploy off alone, a Blueprint change still redeploys it ([Render Blueprint sync](https://render.com/docs/infrastructure-as-code#disabling-automatic-sync)). Sync reviewed configuration explicitly, under a deployment hold. The legacy `thoven-worker-staging` stays suspended; the lifecycle command never resumes it.
 
-Before these gates, explicitly deploy the reviewed backend `main` SHA using backend `docs/deployment/staging-lifecycle.md`: acquire a hold, resume/probe the currently deployed revision, deploy the pinned SHA to the running web service, then verify actual revision and a fresh execution probe. The legacy worker must stop before the first combined cutover. Render can overlap old/new combined instances temporarily during deploys and maintenance; Solid Queue database coordination supports that handoff. This is one async runner per instance, not a global singleton or an exactly-once side-effect guarantee. Controlled migrations remain web preDeploy only.
+Before these gates, deploy the reviewed backend `main` SHA as backend `docs/deployment/staging-lifecycle.md` says: acquire a hold, resume and probe the deployed revision, deploy the pinned SHA to the running web service, then verify the actual revision and a fresh job probe. During a deploy Render can briefly run old and new instances side by side; Solid Queue's database coordination covers that handoff, but it is one async runner per instance, not an exactly-once guarantee. Controlled migrations run only in web preDeploy.
 
 On this path `/publish` does not deploy staging. It proves the explicitly selected staging revision and gates. A SHA that passes every step here is **staging-green**. It runs only when Andres asks for staging by name: a release goes from `main` straight to production and never waits for it (`references/production.md`).
 
 ## Availability hold
 
-Before QA, use the backend's `docs/deployment/staging-lifecycle.md` to acquire a hold on the laptop, run `up --apply`, and verify its combined web and async runner. The controller needs no saved key or token: it uses the Render CLI login and signs in as the staging admin from `~/thoven/.secrets/staging.env`, then runs a real job probe before it reports ready. A four-hour session expires automatically unless renewed; QA must maintain its own bounded hold throughout active work. Release the hold when the checks finish. QA holds and release holds are separate.
+Before QA, acquire a hold on the laptop, run `up --apply` and verify the combined web and async runner, as `start-staging` says (it gives the form that works from any branch). A four-hour session expires unless renewed; QA keeps its own bounded hold through active work, separate from this path's hold, and releases it when the checks finish. A QA session idle for more than 24 hours needs a new hold. `promote.sh` neither reads nor holds staging.
 
-`promote.sh` neither reads nor holds staging. Run the lifecycle command on the laptop from backend `main` (`start-staging` gives the form that works from any branch); the Mac mini is not part of this path. When the job probe cannot run, the Checks table says "staging job probe: not run" and why; when the range touches jobs or mail, run a job through "Run code on staging" instead and record that result. A QA session idle for more than 24 hours needs a new hold before further QA. Only enable staging shutdown after the companion integration and hold round trip have been verified as described in the backend runbook.
+When the job probe cannot run, the Checks table says "staging job probe: not run" and why; when the range touches jobs or mail, run a job through "Run code on staging" instead and record that result.
 
 ## Steps
 
@@ -27,7 +27,7 @@ Run each step in the repo it names. Steps 1 to 4 check each repo that changed. S
 
    Done when both commands exit 0 and you hold one full SHA per repo.
 
-2. **CI is green on that SHA.** The merge queue's `CI` run tests the exact commit that lands on `main`, so a merge point carries its run on a `gh-readonly-queue/main/...` branch (queue run 42998627687 tested `4516c526e`, the commit #518 put on `main`). Read it in each repo that changed:
+2. **CI is green on that SHA.** The merge queue's `CI` run tests the exact commit that lands on `main`, so a merge point carries its run on a `gh-readonly-queue/main/...` branch. Read it in each repo that changed:
 
    ```bash
    gh run list --workflow CI --commit <sha> --json event,status,conclusion,url
