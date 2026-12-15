@@ -1,7 +1,7 @@
 # Audit Prompt Template
 
 Use for: "audit", "review", "N+1", "security", "performance"
-Pair with: `/swarm` (4-stage parallel fan-out across disjoint lenses + lossless strong synthesis), `/api-design` (SHA-pinned boundary audit, disproof-first, max ~6 findings/worker), `/simplify` (active deletion pass instead of read-only audit).
+Pair with: `/swarm` (4-stage parallel fan-out across disjoint lenses + lossless strong synthesis), `/api-design` (SHA-pinned boundary audit, disproof first), `/simplify` (active deletion pass instead of read-only audit).
 
 ## Template Structure
 
@@ -75,7 +75,7 @@ Exclusions:
 - Single-record lookups (show actions with no nested serialization)
 
 Context:
-- BookingSerializer (app/serializers/booking_serializer.rb) accesses student.email, teacher_profile.email — these MUST be eager-loaded
+- BookingSerializer (app/serializers/booking_serializer.rb) accesses student.email, teacher_profile.email — these are eager-loaded, or each booking adds a query
 - Existing includes pattern: see bookings_controller.rb:11 (.includes(:teacher_profile, :bundle_purchase))
 - Check .claude/docs/COMMON_ERRORS.md for known N+1 issues
 ```
@@ -112,8 +112,8 @@ Output Format:
 |----------|----------|-------|----------------|----------------|
 
 Context:
-- Dual auth: Users (Devise+JWT) vs Students (separate Devise) — NEVER mix
-- Profile types: ADMIN=1, PARENT=2, TEACHER=3 — use helper methods, NOT string comparison
+- Dual auth: Users (Devise+JWT) vs Students (separate Devise) — never mix
+- Profile types: ADMIN=1, PARENT=2, TEACHER=3 — use helper methods, not string comparison
 - See .claude/docs/COMMON_ERRORS.md for auth-related known bugs
 - Rack::Attack configured for rate limiting (config/initializers/rack_attack.rb)
 ```
