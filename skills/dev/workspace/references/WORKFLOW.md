@@ -11,7 +11,7 @@ The rules on pointing at sources and on where a fact lives are in `~/thoven/agen
   └ Project       Teacher 2.0: Dashboard      one feature, audience in the name
     └ Milestone   3 to 5, then Follow-ups    a stage Andres can open on staging
       └ Issue     wire notifications          one session · one Slice
-        └ Sub     write the failing test      a step
+        └ Sub     the parent-reminder slice   a slice of a big Issue, or its QA
 ```
 
 **The audience goes in the Project's name**, as `<Audience>: <Feature>`. Linear gates
@@ -49,7 +49,7 @@ one, **Follow-ups**. The status, not the milestone, says where a slice is in its
 it, the backend emits it, the contract pins it, the frontend renders it, a user reaches it on a
 screen. The unit of claiming and the unit of shipping.
 
-**Sub-issue.** A step inside an Issue, too small to claim alone.
+**Sub-issue.** A slice of an Issue too big for one session: a build slice, a parallel slice or its one QA issue (orchestrate's `references/design-a-workflow.md`).
 
 **Unit shape by phase.** A Build-phase Issue is a vertical slice cut from a finished spec.
 
@@ -66,10 +66,8 @@ ticket, not an Issue.
 | **In Progress** | A builder is building: a subagent, or the main session with Andres. Protos and `app/dev/` are in scope on a document issue. Shipped product code waits for a Build issue. |
 | **In Review** | Its pull request is open. |
 | **Merged** | In the Project's integration branch, not yet in `main`. |
-| **Done** | In `main`. |
+| **Done** | The outcome works for every role and journey it reaches (law, "Done is the outcome"). |
 | **Canceled** | Closed without shipping. Cancel rather than delete, so the id keeps resolving. |
-
-Done is in `main`, where a user can reach the work.
 
 Claim is `In Progress`.
 
@@ -77,8 +75,7 @@ Claim is `In Progress`.
 A draft PR sets In Progress. An opened PR, a review request and ready-to-merge set In Review. A
 merge into a Project's integration branch sets Merged, into `main` Done. This is the main team
 (`THV`); Deployment and Lab keep their own rules. A ticket with no PR (a document, research) moves
-by hand: In Review when the work is at its path, Done when every exit criterion is measured true (main's
-reading; the sentences above cover pull requests).
+by hand: In Review when the work is at its path, Done when its outcome holds for every reader it reaches.
 
 **Born in Todo.** Create an issue with `state` left out; the THV team default is Todo (read from
 Linear 2026-11-05). Pass `In Progress` instead when this session starts the work in the same turn.
@@ -91,10 +88,10 @@ issues landed there before this rule.
 session, and the move's comment says so in plain words with the date. A reconcile, a cleanup, or a subagent leaves Todo as
 Todo.
 
-**Work moves the status the turn it starts.** Any session that starts work on an issue sets
-`In Progress` in that turn, the main session included: a design or spec session with Andres counts
-the same as a dispatched subagent. When a sub-issue goes `In Progress`, its parent goes `In Progress` in
-the same write if the parent reads Todo or Backlog.
+**Work moves the status the turn it starts.** Main sets `In Progress` in that turn through workspace
+`started`, for its own work with Andres and for each builder it dispatches; a dispatched builder never
+sets a Linear status. When a sub-issue goes `In Progress`, its parent goes `In Progress` in the same
+write if the parent reads Todo or Backlog.
 
 ### Artifacts
 
@@ -152,7 +149,7 @@ demoable alone. Split an issue by repo and both suites can pass while the produc
     │  Andres accepts: writes the brief and its Workflow, sets Project + Milestone, adds the cycle
     ▼
   Todo
-    │  agent claims: In Progress, assigns itself, comments which tool it is
+    │  main claims (workspace `started`): In Progress, assignee, which tool builds it
     ▼
   In Progress                                the lock. One issue, one session.
     │  PR opened (Linear moves it from here down)
@@ -198,10 +195,10 @@ is not live yet.
 The brief is the ticket plus its Workflow, copied verbatim but for its Main steps. A build ticket is written from the Build ticket template; research, design, plan, review and spec work from the Work item template. In order:
 
 - `Writes to:` on its own line, first. A build ticket names `[frontend, backend or both] on [branch]`. Other work names the Linear document and heading it fills, or `this ticket`. The session gate reads this line.
-- **Outcome.** One or two sentences: what a person can do when this ships, and why it matters to them. It links the Spec's "Done for the product" line it serves.
+- **Outcome.** One or two sentences: what a person can do when this ships, every role and journey it reaches (parent, adult learner, student, teacher), and why it matters to them. It links the Spec's "Done for the product" line it serves.
 - **What to build.** The pieces, one line each, each linked to its row in the Architecture's Units table. The builder plans its own steps.
 - **Build from.** Links only, each to its exact heading: the Spec rules, the screens, the Architecture units, the existing modules to extend, and the repo pattern files and rules `prompt-generator` adds, by path.
-- **Exit criteria.** The ticket's eval ("Exit criteria", below).
+- **Exit criteria.** Examples of the outcome ("Exit criteria", below).
 - **Workflow.** Build tickets only, under Exit criteria ("Workflow", below).
 - **Leave alone.** Optional. Named neighbouring screens or code this ticket does not change.
 
@@ -226,7 +223,6 @@ Steps
 4. /animate: why the card's entrance is one motion decision, done when duration, easing and reduced motion are set.
 5. /better-accessibility: why the start button works from a keyboard, done when the keyboard path starts a lesson.
 6. /review-animations: why the entrance meets the craft bar, done when the motion file has a verdict.
-7. /interface-review: why one whole-surface pass catches what the parts missed, done when no P1 is open.
 
 Moments: copy changes → /thoven-branding
 
@@ -244,45 +240,31 @@ Main steps
 
 - **Class** answers the five questions (kind, surface, size, decision, signal). **Blocks** is what `scripts/workflow-blocks.py match` prints for the Class line. **Steps** name each skill with its leading slash; the **Principles** do not, because a slash names a skill the builder loads, but each names an installed `principle-<name>` skill.
 - **Steps** are the builder's, merged from every block that holds (workflow-blocks.md, "Composing steps"). **Main steps** come from the blocks that run in main (ship, path-choice, research); the brief leaves them out, and main runs them after the REPORT. Here ship's staging, QA and publish steps take their skip lines, since a lab card does not deploy alone.
-- **Checks** hold one line per exit criterion, made from its Measured line: a command or route, and the value it must return. A Check is how its criterion is read.
+- **Checks** hold one line per exit criterion, made from its Measured line: the proof and the value it must return. A Check is how its criterion is read.
 - Write a blank line before and after each of Steps, Moments, Checks and Main steps: Linear folds a line written right under a list into that list's last item (THV-2385). `scripts/check-skill-routes.sh --workflow` and `scripts/workflow-blocks.py check` pass on the ticket as read back from Linear after it is saved (its description from the Linear MCP `get_issue`, in a file), before the ticket is ready: every skill it names exists, is not retired and is model-invocable, every step ends on a done line, and the Blocks and modifiers match the Class line.
 
 ### Exit criteria
 
-Every ticket carries `## Exit criteria`: three to ten on a build ticket, one to five on other work;
-more than ten means two tickets.
-They are the ticket's eval, the one target for the builder and the reviewer. Each criterion says
-what done is, then how it is measured. Done is one outcome a person sees or a caller observes.
-Measured is a number or a pass/fail a command returns (quantitative), a judgment against a named
-source (qualitative), or both; the Workflow's Checks are made from these lines. The outcome comes first, so a green check alone never counts as done.
+Every ticket carries `## Exit criteria`: examples of the outcome, never its boundary (law, "Done is the outcome"). Give each role and journey the Outcome reaches at least one, ten at most on a build ticket; more means two tickets. Each says what done is, then how it is measured: a pass/fail a command returns, a judgment against a named source, or both. The Workflow's Checks are made from the Measured lines, and the proof that fits each kind of change is `check-build`'s.
 
-Never write a step as a criterion ("run lint", "record a video", "open a PR"): the law's "Check
-once" and the PR review already run those, and a step list says nothing about whether the work is
-right. A measurement names the command that fails when the outcome is false (`CI=true pnpm run
-lint:oxlint`, a spec by path), never a wrapper script whose contents change: when THV-2412 took
-lint and tests out of `pre-enqueue.sh`, seven tickets measured by it would have passed unchecked.
+A step or a gate is never a criterion ("run lint", "lint clean", "full verify passes", "record a video", "open a PR"): `check-build` and the PR review run those, and they say nothing about whether the outcome works. A measurement names the check that fails when the outcome is false, such as a spec by path, never a wrapper script whose contents change (THV-2412).
 
 | Kind of task | Done is | Quantitative | Qualitative |
 |---|---|---|---|
-| Screen or flow | A named user does X on the route they reach and sees Y, desktop and phone | An e2e test that fails on the old code | A `journey-map` persona completes the journey with production-shaped data (`qa-product`); each state is judged against its Paper frame or lab under the law's "Authority" |
+| Screen or flow | Each role it reaches does X on the route they reach and sees Y, desktop and phone | An e2e test that fails on the old code | A `journey-map` persona per role completes the journey with production-shaped data (`qa-product`); each state is judged against its Paper frame or lab under the law's "Authority" |
 | API or contract | A caller sends X and gets Y | A request spec on the response body | none |
 | Core mechanism: scheduling, money, student privacy, sign-in | The rule holds for every case of its class | A test at the agreed seam, red before the change | none |
 | Bug fix | The user who hit it no longer can | The repro, as a test at the class level, red before the fix | The original repro walked once |
-| Refactor | The named contracts hold with less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0; the contract tests pass | Each screen looks as it did before, or as a newer frame or `DESIGN.md` says |
+| Refactor | The named contracts hold with less code | `git diff --stat` deletes more than it adds; `rg` for the old path finds 0 | Each screen looks as it did before, or as a newer frame or `DESIGN.md` says |
 | Research, spec or doc | The question is answered at the `Writes to:` path | Each question listed has an answer with its source | Andres can act on it without asking a follow-up |
 
 - **Write the outcome from the user's side:** who does what, where, and what happens. For a
   component: what each action does, which states it shows, and what happens on a phone.
-- **Every behaviour the spec gives this ticket has a criterion,** linking its spec rule or frame.
-  The behaviour with none is the one that ships missing: the stamp pack shipped silent because no
-  criterion said it plays the lab's sounds.
-- **Main and Andres edit criteria,** when the Spec line one serves changes. The builder never
-  edits them; a builder who thinks one is wrong asks main. A narrower build is fixed in the build,
-  never in the criterion.
-- **A ticket whose work is all in `main` is Done; an unmeasured criterion becomes a sub-issue, never
-  a held status.** Each criterion is measured at the head SHA in the builder's `kind=report` reply.
-  For a visual or user-facing change, read the capture attached to its check reply (law,
-  "User-facing work is checked as a user") before it merges. Keep the branch and worktree until every criterion is met.
+- **Main and Andres edit criteria,** when the Spec line one serves changes. A builder who thinks
+  one is wrong asks main. A narrower build is fixed in the build, never in the criterion.
+- **Done follows the law:** a user in every role the work reaches can do it. The builder's
+  `kind=report` proves each journey at the head SHA; read a user-facing change's capture before it
+  merges. Keep the branch and worktree until every journey is proven.
 
 A screen with a design (ids are illustrative):
 
@@ -309,20 +291,6 @@ An API change with no screen:
   Measured: a request spec that finds both keys in the GET body.
 - A client still sending the old body gets 200 until the frontend that sends `note` is on
   staging. Measured: a request spec that posts the old body.
-```
-
-A refactor:
-
-```
-## Exit criteria
-- Retry after an upload whose reply was lost reads the class list first, through one module that
-  MaterialsWorkspace and the live-lesson stage both call. Measured: a unit test of that module that
-  loses the reply and sees the list read first.
-- No other copy of that rule is left, and the diff deletes more than it adds. Measured: `rg` for
-  the old inline check finds 0; `git diff --stat` against base.
-- Both screens keep the Spec's rules for the retry and the class list. Measured: the tests for those
-  rules pass, a test that pinned the old structure is rewritten and named in the report,
-  and each screen looks as it did before the change.
 ```
 
 **Claim only from Todo.** Anything past it is owned by another session. `In Progress` + assignee
@@ -394,7 +362,7 @@ own labels are untouched.
 
 ### Follow-ups
 
-A problem found during a build is fixed in its round, or becomes a sub-issue of its ticket, done before the parent closes (law, "Own what you find"). A labelled ticket holds only what Andres said yes to, and goes by where it sits:
+A problem outside the outcome is a Noticed line in the build's report, and main batches them into one sweep ticket (law, "Stay on the outcome"). A labelled ticket holds only what Andres said yes to, and goes by where it sits:
 
 | What he agreed | Label | Goes to |
 |---|---|---|
@@ -464,7 +432,7 @@ CLAIMING
 DOCUMENTS
 - Grill with /grill-with-docs, then /architect. Protos and app/dev/ routes are in scope.
   Shipped product code waits for a Build issue.
-- Write to the record or technical path "Writes to:" names. Done when its exit criteria pass, not merely when it exists. Then set In Review (no pull request moves it).
+- Write to the record or technical path "Writes to:" names. Done when its outcome holds, not merely when it exists. Then set In Review (no pull request moves it).
 - If the grill produces build work, run /to-tickets after Andres asks.
 - New top-level docs/ folders are Andres's call. Ask in a comment.
 - Current truth lives in the Project's Spec and Architecture; what each session did lives in the Session Index. A ticket links the headings it builds.
@@ -487,7 +455,7 @@ BRANCHES AND PULL REQUESTS
 - In the same comment, say what you did AND what you deliberately did not do.
 
 DEFERRING
-- A deferral exists once Andres says yes, as a Linear issue: `Follow-up` or `Tech debt` by where the problem sits (WORKFLOW, "Follow-ups"), with a priority. Every other finding is fixed in its round or is a sub-issue (law, "Own what you find").
+- A deferral exists once Andres says yes, as a Linear issue: `Follow-up` or `Tech debt` by where the problem sits (WORKFLOW, "Follow-ups"), with a priority. Every other finding is a Noticed line (law, "Stay on the outcome").
 - Name an owner that resolves and link blocked-by.
 ```
 
