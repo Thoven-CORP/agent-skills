@@ -63,13 +63,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, spawn a subagent on another model family than the one that did the work: a Codex reviewer, per the Role defaults of `~/.claude/pstack-models.md`. Self-review is not a substitute. The subagent reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. 
-- Decisions logged with weak or absent evidence.
-- Verification steps skipped or claimed without proof in the transcript.
-- Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
-- Gaps the user would otherwise miss on a casual skim.
-
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
+When a reviewer will judge the run from its trail alone, a reviewer on another model family (a Codex reviewer, per the Role defaults of `~/.claude/pstack-models.md`) pays: it reads the trail and the transcript and flags decisions with weak evidence, verification claimed without proof, and choices that look risky in hindsight. Its flags go in an "Attention" section that names its model and points at rows.
 
 ## Reviewing the trail
 
