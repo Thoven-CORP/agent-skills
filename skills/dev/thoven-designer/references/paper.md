@@ -4,14 +4,15 @@ Use when creating or editing a Paper file, or importing a frame into code.
 
 - **A new file starts with its system.** Export the reusable components, tokens and colour system
   into it first, and build its screens from them.
-- **Import by Paper's own export guide** (`get_guide`): values through `get_jsx` and
-  `get_computed_styles`, images from the originals in the file's assets.
 - **Build editable layouts**, nested so each part can be changed on its own, rather than static
   frames.
-- **A part that exists in code is copied, never redrawn.** Take it from its live page or the frame
-  it already has in Paper, values and all, because a lookalike drifts and "this is why it looks
+- **A part that exists in code is copied, never redrawn** (SKILL.md, "Scope"). Take it from its live
+  page or the frame it already has in Paper, values and all, because a lookalike drifts and "this is why it looks
   poor" (Andres, 2026-11-18, on a marketplace card drawn from memory, said several times).
-- **Frame size** follows the law's "Desktop frames are a 1280×720 window" (`enforcement/rules/thoven-law.md`).
+- **Desktop frames are a 1280×720 window**, the browser window on a 1280×800 laptop, the smallest
+  common one; 1440 is a second check. A signed-in frame draws the app at 90%, so a 1280×720 shot
+  lays on it one to one; a public page draws at 100% (`DESIGN.md` "Steady and readable"). Andres,
+  2026-11-17, THV-1970; a frame drawn at 1440×900 had to be redrawn.
 - **A frame is one window.** A page taller than the window is drawn as a top frame and a scrolled
   frame, never one tall frame, so the frames show what the person sees and how the page scrolls
   (Andres, 2026-11-18: "the way it's setup is misleading").
@@ -22,8 +23,12 @@ Use when creating or editing a Paper file, or importing a frame into code.
   after in an explanation. Once an option is picked, mark the picked frame "Finalized ·" as you mark
   the losing frames "Superseded ·", and delete the losers when Andres confirms the pick (Andres,
   2026-11-18: "remove any scratch and superseded items"). Before building from or comparing
-  against a frame, name it, its status and its last-edit date, and read `git log` on the shipped surface since that date (law, "Authority"); a frame with no status is a question to Andres, because
-  builds kept starting from an old version ("brought back v1 as v3").
+  against a frame, name it, its status and its last-edit date, and apply the law's "Authority" to
+  decide whether it is stale; a frame with no status is a question to Andres, because builds kept
+  starting from an old version ("brought back v1 as v3").
+- **Exports land in `~/Downloads`.** Paper `export` and `export_combined_pdf` take no output path
+  and return the path they wrote. `mv` each returned path into the task's scratch directory, so
+  `~/Downloads` holds only Andres's own files (LEARNINGS 2026-11-12).
 - **Thoven art is the real asset.** Anything that has Thoven art, such as the Passport cover, uses
   its real image, exported from its Paper file or taken from `design/art`, and greyed out when it is
   not made yet. Never draw a stand-in, because it hides how the real art reads at that size
