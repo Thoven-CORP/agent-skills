@@ -8,13 +8,8 @@ is a copy.
 ## Why the repo is the source
 
 A hook is a program the harness runs at a fixed moment, and its exit code decides
-what happens next. The model never chooses to call one and cannot skip one. That
-is why they exist, and also why a stale copy is dangerous: nothing reports it.
-
-On 2026-09-18 the Claude copy of `thoven-require-evidence` was rewritten and the
-Codex copy was not. Codex kept running the old version. Four copies of each hook
-existed across the machine and two were stale. `sync.sh` exists so that cannot
-recur.
+what happens next. The model never chooses to call one and cannot skip one, so a
+stale copy keeps running and nothing reports it. `sync.sh` finds stale copies:
 
 ```
 ./sync.sh          report drift, write nothing, exit 1 if any
@@ -24,17 +19,9 @@ recur.
 It only touches a file a harness already has, so it never installs a hook into a
 harness that was not running it.
 
-## Verification contract
-
-No Stop hook validates evidence (retired 2026-10-07, below). A done-claim carries each check's command and result per the law's "Check once".
-
 ## Word budget
 
 `check.sh` runs `bin/doc-budget` first. It fails when an always-loaded file passes its word budget (law 800, frontend CLAUDE.md 2,200, backend 2,500, root 600, andres-mode 2,300) or when one sentence appears word for word in two of them, because every session pays for these files each turn and a copied sentence drifts into two meanings. It refuses an empty or missing file. `bin/doc-budget-test` feeds it each case. Point it at worktrees with `THOVEN_LAW_REPOS`, as for `sync.sh`.
-
-JSON reports under the workspace's exact `~/thoven/archive/` document boundary do not count as code edits. Application JSON, workspace configuration, archived scripts and symlinks crossing that boundary still require verification.
-
-The native runners select checks from the diff and serialize heavyweight runs using one stable kernel lock. Production mutation checks run in private snapshots. Exact first-added verifier owners are bootstrap infrastructure: their owner suites and independent valid-code detector controls are required; deleting a new CLI is setup failure, not a behavior mutation kill. Later edits to those owners enter ordinary mutation selection.
 
 ## The hooks
 
@@ -54,12 +41,9 @@ had been failing other sessions' `git add` and `git commit`.
 `thoven-guard-bash` runs before `Bash` and refuses destructive or invalid commands. It denies the unit-test runner's exclude flag, which replaces the
 config's exclude array and reports failures that do not exist, and it denies
 `git clean`, `git reset --hard`, and `stash`/`checkout`/`restore` against paths
-this session did not edit. Worktrees here are shared, and a stash before a rebase
-once ate a day of another session's work. A session may undo its own files by
-path.
-
-Every pattern it matches is anchored at command position. A substring match
-denied this repo's own README, and then denied the edit that fixed it.
+this session did not edit, because worktrees here are shared. A session may undo
+its own files by path. Every pattern it matches is anchored at command position, so
+a doc that only names a command stays allowed.
 
 It also holds the host rule. Each call reads `~/.config/thoven/host.json` once. With
 `role: laptop`, it denies the heavy commands in its `heavy_table` array: `bin/verify`,
@@ -87,23 +71,27 @@ nothing is injected twice. It is silent on any failure: recall is a bonus, never
 
 `thoven-andres-mode` runs on `SessionStart` (startup, clear, compact) in Claude and Codex. For a
 session in `~/thoven` or `~`, it tells the agent to read the installed andres-mode skill and prints
-its Pitfalls, which both CLIs add to context. It stays near 2 KB: printing the whole 12 KB skill
-put it over Claude Code's hook-output limit, which keeps only a 2 KB preview. The skill's description alone did not fire: three main sessions on 2026-10-21 and 10-22
-never loaded it. Codex could not have, because `scripts/apply-skill-visibility.sh` had switched it
-off; it is now in that script's visible core. `bin/thoven-andres-mode-test` covers it.
+its Pitfalls, which both CLIs add to context, because the skill's description alone did not fire.
+It stays near 2 KB, since Claude Code keeps only a 2 KB preview of longer hook output. Codex sees the
+skill because it is in `scripts/apply-skill-visibility.sh`'s visible core. `bin/thoven-andres-mode-test` covers it.
+
+`thoven-frame-work` runs on `UserPromptSubmit`. Once per session, when a prompt in `~/thoven` names
+a THV ticket and asks for a build, it tells the agent to read the ticket and open with its plan.
+
+`thoven-stale-checkout` runs at `SessionStart` and says something only when the session starts in a
+primary checkout five or more commits behind GitHub `main`, or off `main`; `bin/thoven-behind`
+computes the facts.
+
+`thoven-doc-size` runs before and after the Linear connector's `save_document` and `save_issue`. It
+denies a save over its page's limit (Spec and Architecture 3,000 words, a Session Index entry 120, a
+Build ticket 400 outside its Workflow with 3 to 10 exit lines) and reports the count otherwise.
+`install/test_doc_size.py` covers it.
 
 `thoven-graph-first` runs before `Grep`, `Glob` and `Bash`. Once per session,
 when a search pattern is a bare symbol and the repo has a `graphify-out/` graph,
 it notes that the graph traces relationships a text search cannot follow. It is
 tool-agnostic on purpose: the same search arrives as a `Grep` call or a `Bash`
-command depending on mode, so keying on one tool name is a guess about which gets
-picked. Measured over two days in this setup, shell searches outnumbered `Grep`
-tool calls 5228 to 0.
-
-`thoven-require-evidence` was retired on 2026-10-07 (THV-1153). It demanded a fresh `bin/verify`
-receipt for every edited repo at every `Stop`, which ran far too many checks and could never pass for
-files outside a repo. A ticket runs targeted checks before DONE; the full `bin/verify` runs when Andres asks
-or once at the parent, and nothing runs on push.
+command depending on mode (measured: shell searches outnumbered `Grep` calls 5228 to 0).
 
 `graph-session-reminder` runs at `SessionStart` and says nothing unless this
 repo's graph is more than seven days behind its last commit, in which case it
@@ -124,9 +112,8 @@ something.
 
 `config/skills-invocable.txt` lists skills the model may invoke on its own, one
 per line. Everything unlisted and not named by a router stays blocked, which is
-what keeps the always-loaded description list small. With ~270 open the harness
-dropped descriptions from the skill list and showed bare names (reflect
-2026-11-05). `sync.sh --apply` copies the file to `~/.claude/skills-invocable.txt`. All 344 skills unblocked
+what keeps the always-loaded description list small: with ~270 open the harness
+dropped descriptions and showed bare names. `sync.sh --apply` copies the file to `~/.claude/skills-invocable.txt`. All 344 skills unblocked
 costs roughly 34,800 tokens of descriptions every turn. The current list costs
 roughly 8,500.
 
@@ -148,15 +135,13 @@ playbooks, and `explorer`.
 `thermo-nuclear-review-subagent` and `thermo-nuclear-code-quality-review-subagent`
 are cursor/plugins' `thermos/agents/` files, kept under upstream's names so the
 npx-installed `/thermos` dispatches them unpatched. `npx skills` installs skills
-only, never agents, so these are the one upstream piece copied by hand. Only the
-Cursor-specific orchestration line is rewritten.
+only, never agents, so these are copied by hand and trimmed for Claude Code; the
+`/thermos` skill holds the parent's side.
 
 ## pstack and cursor-team-kit skills
 
 `deslop`, `weekly-review`, `poteto-mode` and the three thermo
-skills come from cursor/plugins through `npx skills`, and nowhere else. The
-`thoven-dev` marketplace's `team-kit` plugin was a fork of these and is retired:
-it put a second copy of each in the slash menu as `team-kit:<name>`. Local
+skills come from cursor/plugins through `npx skills`, and nowhere else. Local
 changes to upstream skills live here, as a string patch in
 `reapply-skill-patches.py`, a whole-file `skill-overrides/` entry, or a line in
 `config/skills-invocable.txt`. Never in a forked copy.
@@ -178,9 +163,8 @@ generated name (a subagent's `bold-oak-a3f2`) gets a scratch worktree under
 proves it on throwaway repos.
 
 `bootstrap` also moves a worktree up to `origin/main` when it has no commits and no
-edits of its own. Codex desktop cuts a detached worktree from the chosen branch's
-local HEAD, and on 2026-09-30 local main was 1430 (frontend) and 570 (backend)
-commits behind GitHub. A worktree with work in it is only told how far behind it is.
+edits of its own, since Codex desktop cuts a detached worktree from a possibly stale
+local HEAD. A worktree with work in it is only told how far behind it is.
 
 A backend worktree gets its own test database, `neondb_test_<area>_thv<n>`, or
 `neondb_test_wt_<path hash>` off a ticket branch, and `bootstrap` runs
@@ -295,12 +279,9 @@ main checkouts. `git maintenance` was left out because its prefetch never moves
 `afterFileEdit` and `afterShellExecution`, Devin on `PostToolUse`, OpenCode from the plugin's
 `tool.execute.after`). The Bash guard reads it to allow a path-scoped undo of the session's own files.
 
-There is no stop-time "uncommitted files" check. `thoven-uncommitted` blocked stops on files still
-uncommitted, and was retired on 2026-11-08: in all 151 recorded "keep" entries the flagged file was
-another pane's work in progress, never a session's own forgotten work, because a shared tree cannot
-tell which pane wrote a file. The guard's refusal of whole-tree stash, reset and clean is what
-protects shared trees, and builders commit by exact path at DONE. `install/common.py`
-`RETIRED_HOOKS` strips it from installed configs.
+There is no stop-time hook: a shared tree cannot tell which pane wrote an uncommitted file. The
+guard's refusal of whole-tree stash, reset and clean protects shared trees, and builders commit by
+exact path. `install/common.py` `RETIRED_HOOKS` strips retired hooks from installed configs.
 
 ## Harness coverage
 
@@ -331,8 +312,7 @@ deny. If the guard fails to run, the command proceeds, as it does in every other
 harness when a hook errors. `install/opencode.py` installs both.
 
 The guard and the edit tracker cross to Cursor, Devin and OpenCode, so the guard
-tells a session's own files from another's in all five. Evidence-block enforcement
-stays Claude and Codex only.
+tells a session's own files from another's in all five.
 
 The two unconditional denies, `git clean` and `git reset --hard`, are also
 written into each harness's own permission file, so they hold even where a
