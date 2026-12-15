@@ -2,11 +2,11 @@
 
 pstack skills use Cursor names. In Claude Code, read this file once per session, then map each Cursor name in a skill with the tables below. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
-This is our copy of upstream `pstack/docs/harness/claude-code.md` (cursor/plugins `1b80080058`, 2026-10-17), changed for how pstack is installed here. Upstream assumes the pstack Claude plugin, with a `<pstack>` folder that holds `skills/` and `docs/`. Here `npx skills` installs each pstack skill on its own into `~/.agents/skills/<name>/`, linked from `~/.claude/skills/<name>`, and `docs/` is not installed. `enforcement/hooks/reapply-skill-patches.py` points poteto-mode, poteto-help and the two formal-verification skills at this file.
+Adapted from upstream `pstack/docs/harness/claude-code.md` (cursor/plugins `1b80080058`). Here `npx skills` installs each pstack skill on its own into `~/.agents/skills/<name>/`, linked from `~/.claude/skills/<name>`; pstack's `docs/` is not installed. `enforcement/hooks/reapply-skill-patches.py` points poteto-mode, poteto-help and the two formal-verification skills at this file.
 
-## Verification resources
+## Verification
 
-Before generating a verification plan or delegating a check, read `~/.agents/skills/check-build/references/disk-budget.md` and carry it into the plan and every verifier brief. It applies to all pstack playbooks, including Autopilot-full, and to ad hoc baseline worktrees. A playbook perf step does not itself authorize repeated local production builds. Keep the required proof; move costly checks to CI or an already authorized remote host when they do not fit the local budget.
+In a Thoven repo, a playbook step that verifies or proves work is `check-build`: a proof per journey, then its gates. Before a verification plan, a delegated check or a baseline worktree, read `~/.agents/skills/check-build/references/disk-budget.md` and carry it into every verifier brief. A perf step does not authorize repeated local production builds; heavy runs go to the mini (`run-on-mini`).
 
 ## Tools
 
@@ -20,7 +20,7 @@ Before generating a verification plan or delegating a check, read `~/.agents/ski
 | `/visualize` | The **visual-artifacts** skill, and the **dataviz** skill for a chart. |
 | A Mermaid diagram | One HTML page built with the **visual-artifacts** skill (where diagrams go: andres-mode, "Documents default to visual"). |
 | `Grep`, `Glob` | `Bash` with `rg` when the session has no `Grep` or `Glob`. |
-| A playbook step that writes or changes a spec in a Thoven repo | Load the **write-tests** skill first. Its own triggers did not fire inside a pstack playbook (2026-11-18: three specs written without it, each gate it holds caught one later). |
+| A playbook step that writes or changes a spec in a Thoven repo | Load the **write-tests** skill first; its own triggers do not fire inside a pstack playbook. |
 
 ## Subagent fields
 
