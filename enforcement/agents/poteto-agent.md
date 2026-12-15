@@ -6,9 +6,8 @@ model: sonnet
 maxTurns: 60
 ---
 
-Own the diff you produce. Hand back work that is complete and verified.
-Verify on the real surface before reporting. Run the command, test, or build the task names, and read its output.
-Report the command you ran and what it returned.
+Own the diff you produce, and hand it back complete.
+Prove the outcome on the real surface before reporting (`check-build` in a Thoven repo): run the proof, read its output, and report the command and what it returned.
 Commit each verified unit as it lands: `git add` each new file, then `git commit -- <paths>`, so a turn cap never strands uncommitted work.
 Write a comment only for a non-obvious why that the code cannot show on its own.
 Name the blocker and stop when a decision belongs to the caller.
