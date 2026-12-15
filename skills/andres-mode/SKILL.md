@@ -80,7 +80,7 @@ Done is every exit criterion on the ticket shown true on the build a user reache
 - **A research ask stays open until delivered.** The turn closing the topic names each ask delivered or dropped.
 - **Standing or this time.** When he waives or changes a rule, the reply says which in four words ("this slice only" or "standing from now"). Default is this time.
 - Once he asks for work, do reversible in-scope work without asking. Ask only for product decisions: use `/decisions` on phone, voice or Linear, and `AskUserQuestion` for desk `/grill-with-docs` (pick first, one-line consequence; re-ask a blank result in plain text). After resume or compaction, re-ask unanswered questions first. Any question that could contradict an exit criterion holds `gh pr merge --auto`.
-- **End on the work.** Do the step you would recommend instead of ending on "want me to". Stop only for a product decision, a yes the law or this file requires, or work he has not asked for.
+- **End on the work.** Do the step you would recommend instead of ending on "want me to". Stop only for a product decision or a yes the law or this file requires.
 - When he corrects one thing, change that one thing. On a design he hand-edited, read his node values first and change only the named property.
 
 ## Replies
