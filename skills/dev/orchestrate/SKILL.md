@@ -11,7 +11,10 @@ Two jobs: route an ambiguous request, and build a ticket's workflow at cut.
 
 ## First job: route a request
 
-1. Detect the repo, since each repo has its own schema: backend when `Gemfile` exists in cwd or a parent, or `git remote get-url origin` contains `backend-remote`; frontend when `package.json` sits beside an App Router `app/`, or origin contains `frontend-remote`. When neither matches, ask once.
+1. Detect the repo.
+   - Backend when `Gemfile` exists in cwd or a parent, or `git remote get-url origin` contains `backend-remote`.
+   - Frontend when `package.json` exists alongside an App Router `app/`, or origin contains `frontend-remote`.
+   - Neither matched, ask once.
 2. Classify. Done when a JSON record is in context.
 
    Frontend:
@@ -46,11 +49,23 @@ to-tickets and workspace triage acceptance call this at ticket cut. dispatch-wor
 - Give one sentence of reason.
 - A named skill routes to itself. Run what the human typed.
 - Mid-workflow, continue the current skill.
-- A structure question ("who calls X", "what breaks if I change Y", "how does A reach B") goes to the detected repo's graph before any skill is named, per the root `CLAUDE.md` "Shared tools". The index's `/blast-radius`, `/how` and `/why` rows take it from there.
+- The routing is a suggestion the human may override.
+
+## Structure routes to the graph
+
+"Who calls X", "what breaks if I change Y", "how does A reach B" are answered by
+`graphify query|path|explain` in the detected repo before any skill is named.
+Grep cannot trace a relationship. `/blast-radius` gives the impact of a proposed
+change, `/how` walks a subsystem, and `/why` gives the motivation behind one.
 
 ## Keeping the index honest
 
-After editing the index, a block or a schema in `evals/schemas/orchestrate-*.json`, run the three gates below. Done when all three pass. The schemas are the classifier's outcome lists, and `scripts/check-skill-routes.sh` fails when a schema key has no index row or an index row is in no schema, so the index and the classifier cannot drift apart.
+The schemas in `evals/schemas/orchestrate-*.json` are the classifier's outcome
+lists, one per repo: the destination for the first job, the class questions for the second. The
+index is the fallback and the reference. Every schema key
+has a row in the index, and every row is a key in at least one schema.
+`scripts/check-skill-routes.sh` resolves every destination and fails on either
+drift. Run it after editing the index or a schema.
 
 ```
 scripts/check-skill-routes.sh skills/dev/orchestrate/SKILL.md skills/dev/orchestrate/references/*.md evals/schemas/orchestrate-frontend.json evals/schemas/orchestrate-backend.json
