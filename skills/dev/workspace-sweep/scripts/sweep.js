@@ -147,7 +147,7 @@ function sweep(input) {
     const linked = [...new Set([...(anyBy.get(issue.id) || []).map((l) => l.pr), ...named])];
     const open = linked.filter((pr) => pr.state === "OPEN");
     const closingMerged = (closingBy.get(issue.id) || []).map((l) => l.pr).filter((pr) => pr.state === "MERGED");
-    // A sub-issue fixed inside its parent's PR (law, "Own what you find") ships under the parent's id.
+    // A sub-issue fixed inside its parent's PR (law, "Branches and PRs") ships under the parent's id.
     const carriers = issue.parent ? [issue.id, issue.parent] : [issue.id];
     const shipped = [...carriers.flatMap((id) => (mentionBy.get(id) || []).map((l) => l.pr)), ...named].filter((pr) => pr.state === "MERGED");
     const commits = carriers.flatMap((id) => commitsBy.get(id) || []);
