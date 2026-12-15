@@ -1,8 +1,7 @@
 # map.js input
 
-- Discover the available authorized Linear connector and verify it with a read. Use its
-  `list_issues` and, when needed, `list_projects` tools; prefixes vary by client. A working
-  read establishes the connector to use, rather than a historical tool-name allowlist.
+- Read with whichever Linear connector answers a `list_issues` call (WORKFLOW.md, Gotchas), and
+  its `list_projects` when needed.
 - Write the response to a file in the shape below, then:
 
 ```bash
