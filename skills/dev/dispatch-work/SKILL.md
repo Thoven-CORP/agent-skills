@@ -10,7 +10,7 @@ description: >-
 
 Main hands one Linear ticket, or one parent with its chain, to a fresh Claude Code subagent (the
 Agent tool), keeps working while it builds, reads its board thread, runs the one review and closes
-the ticket. The thread is the build's one log: no brief, state, report or evidence file. Main owns Linear, pushes and product calls; the builder owns the code on its branch.
+the ticket. The thread is the build's one log: no brief, state, report or evidence file. Main owns Linear, pushes and Andres's calls; the builder owns the code on its branch.
 
 ## Pitfalls
 
@@ -66,7 +66,7 @@ reply, `kind=report`, and the builder's final message names it.
 | `DONE`, every journey proved | Step 5 |
 | `DONE` with a journey unproved | Send it back once, naming each; on a second miss, prove it yourself in step 5 |
 | `DONE_WITH_CONCERNS` | As `DONE`; the concerns join the review's findings |
-| `NEEDS_CONTEXT` | Answer from Linear and this session; a product call goes to Andres via `/decisions`, and his answer is written with `workspace` (Ruling), which Build from links |
+| `NEEDS_CONTEXT` | Answer from Linear and this session; a call only Andres can settle (law, "Decide what a source settles") goes to him via `/decisions`, and his answer is written with `workspace` (Ruling), which Build from links |
 | `BLOCKED` | Context gap: answer it. Too hard: a fresh builder one model tier up. Too big: split the ticket |
 
 A correction is an edit to the ticket in Linear, then one message to a running builder:
