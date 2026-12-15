@@ -51,7 +51,7 @@
       "Agent(compliance-auditor)", "Agent(consumer-product-advisor)", "Agent(content-marketer)",
       "Agent(context-consultant:context-architect)", "Agent(context-consultant:eval-engineer)",
       "Agent(data-researcher)", "Agent(debug-specialist)", "Agent(dependency-manager)",
-      "Agent(design-researcher)", "Agent(Executive Summary Generator)", "Agent(frontend-developer)",
+      "Agent(Executive Summary Generator)", "Agent(frontend-developer)",
       "Agent(geo-ai-visibility)", "Agent(geo-content)", "Agent(geo-platform-analysis)",
       "Agent(geo-schema)", "Agent(geo-technical)", "Agent(learning-science-advisor)",
       "Agent(Legal Compliance Checker)", "Agent(legal-advisor)", "Agent(llm-architect)",
