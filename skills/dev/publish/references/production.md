@@ -80,7 +80,7 @@ Its progress and done lines start with `== ` and show SHAs as their first 9 char
 
    It confirms every migration at the live backend SHA is applied, the email ledger has a row for each mail sent since the deploy, no job failed since the deploy, and the 15-minute `LessonReminderJob` ran. Exit 3 means the deploy is under 16 minutes old: rerun it after the time its `WAIT` line names. It fetches the connection string from `neonctl` on every run, as `promote.sh` does, so it needs no stored password. Exit 2 with `cannot fetch the production connection string` means `neonctl` is signed out: run `neonctl auth`, then rerun. When it still cannot connect, run the same four queries read-only through the Neon plugin (`run_sql` on project `dry-sound-31987419`), report them as the plugin's results rather than the script's, and wait for Andres before treating the check as green.
 
-   Then start `qa-product`'s production run (its `references/production.md`) for the personas the range reaches, and wait for its report. Done when the database check exits 0 and the production run has reported.
+   Then start `qa-product`'s production run (its `references/production.md`): each persona's core journeys and the ones the range changed, for health and friction per feature. Wait for its report. Done when the database check exits 0 and the production run has reported.
 
    **Stop: harness failed or skipped.** Only when the database check exited 1, or the production run reported a group that blocks a journey or gives a wrong result, or stopped a journey at a one-way door. Tell Andres, with each finding. Production already runs the SHA, so this is a rollback decision for Andres (section "Roll back").
 
