@@ -14,8 +14,6 @@ Use a chart when the reader needs to see a pattern in quantities. Use a process 
 - **Where do quantities move?** A Sankey only when measured inputs and outputs reconcile. Otherwise use a labelled flow or swimlane without quantitative widths.
 - **When do events occur?** A timeline or swimlane for schedule and ownership. Mark planned dates as planned; they are not observed performance.
 
-These are format choices, not a requirement to add charts or a claim that Andres requested each chart type.
-
 ## Establish the data
 
 Before drawing, record source/query, retrieval time, measurement period, population, units, aggregation and denominator. Distinguish measured values, estimates and scenario assumptions in the figure and caption. Show missing data as missing, separate from zero; name exclusions and uncertainty that affect interpretation. Protect personal data in shared artifacts.
@@ -44,4 +42,4 @@ Prefer precise, self-contained SVG for small static charts. Use a plotting libra
 
 ## Finish lightly
 
-Sanity-check values, units and denominators against the supplied data while composing. Fix obvious unreadable labels or broken controls you notice. This internal chart does not need a separate audit, browser capture or three-pass verification routine; investigate further only when a concrete problem appears or Andres asks.
+Check values, units and denominators against the supplied data while composing; the rest is SKILL.md step 5.
