@@ -224,7 +224,7 @@ PY_PATH
         esac
       done
       if [ "$match" -eq 1 ]; then
-        printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Thoven UI rule: before changing a component, run the thoven-designer skill to find the binding token file for the value in question. The surface named in the task is the only one in scope."}}'
+        printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Thoven UI rule: before changing a component, run the thoven-designer skill to find the binding token file for the value in question."}}'
         touch "$state/ui-rule-shown"
       fi
     fi
