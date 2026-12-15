@@ -10,15 +10,17 @@ description: >-
 
 # Workspace
 
-`$workspace` reads freely and writes Linear only after Andres approves a disclosed write set, because every later session reads Linear as the truth. A dispatch event, a confirmed grill decision, or a confirmed product brief approves its own row under Fixed writes. It owns Project orientation, Linear lifecycle, capture, close, and the Session Index; its Activity is Project Updates and issue comments.
+`$workspace` reads freely and writes Linear only after Andres approves a disclosed write set, because every later session reads Linear as the truth. A bundle yes approves the disclosed write set, not a ruling on an unstated cost; ask that cost as its own question. A dispatch event, a confirmed grill decision, or a confirmed product brief approves its own row under Fixed writes. It owns Project orientation, Linear lifecycle, capture, close, and the Session Index; its Activity is Project Updates and issue comments.
 
 Board cleanup, which lines tickets up with their pull requests, branches and worktrees, is [`workspace-sweep`](../workspace-sweep/SKILL.md).
 
 ## Pitfalls
 
 - When Andres describes a problem and asks for a ticket, write it with what is known and the candidates named as candidates; investigate or grill only when he asks, because he is building the board and the session that owns the ticket does the digging. (LEARNINGS 2026-09-03)
-- Fix a finding in its round, or write it to Linear in the same turn as a sub-issue of its ticket when it is too big for one, including when a triage skill is refused (law, "Own what you find"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups"). Close a done or stale ticket with one evidence line instead of moving it. (LEARNINGS 2026-09-29, 2026-11-12, 2026-11-23, 2026-12-03)
-- After every merge or promote, check the Project's open tickets against the merged diff by id and file path, and put each one it fixed into the write set with its SHA in the same turn; say how each review finding was settled: fixed, a sub-issue, or asked. (LEARNINGS 2026-09-29)
+- A finding outside the outcome is a Noticed line, and main batches the Noticed lines into one sweep ticket (law, "Stay on the outcome"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups"). (LEARNINGS 2026-09-29, 2026-11-12, 2026-11-23, 2026-12-03)
+- A ticket is Done when its outcome works for every role and journey it reaches (law, "Done is the outcome"). Close a done or stale ticket with one evidence line instead of moving it.
+- Related tickets cut in one pass go under one parent issue.
+- After every merge or promote, check the Project's open tickets against the merged diff by id and file path, and put each one it fixed into the write set with its SHA in the same turn; say how each review finding was settled: fixed, a Noticed line, or asked. (LEARNINGS 2026-09-29)
 - Close a research ticket once its findings are build tickets, and cancel the tickets the research made stale. (LEARNINGS 2026-10-03)
 - When an issue has no `Writes to:` line, write the spec into its Linear description below Andres's text with `Writes to: this ticket`, through `save_issue` patch ops, then check its embeds survived. (LEARNINGS 2026-10-03)
 - While Andres holds writes, keep the held list in a file in the session's scratchpad, which survives compaction, and show it to him when the hold lifts. (LEARNINGS 2026-12-03)
@@ -73,12 +75,11 @@ When Andres decides something, or a grill or spec session ends, write the decisi
 
 ## Session Index
 
-At the end of a session, or on a `log` ask, add one entry to the Project's Session Index in the writing standard's "Session Index entry" shape. Create the document from its template with `save_document` when the Project has none. A decision is an edited Spec or Architecture line (Ruling), never an entry.
-
+At the end of a session, or on a `log` ask, add one entry to the Project's Session Index in the writing standard's "Session Index entry" shape. Create the document from its template with `save_document` when the Project has none.
 ## Recipe
 
 1. Resolve the current Linear Project from the named issue, session context, or cwd. If those disagree, report the
-   contradiction; do not guess. Use `$linear-project` only for missing or changed Project setup in Linear. An
+   contradiction instead of guessing. An
    inaccessible required Linear source is unknown: name it and continue only work that does not depend on it.
 2. Read the Project live ("Project setup and live context" above). A failed read is unknown, and so is an empty issue
    list for a Project with open issues; say it in the reply and never infer it from local prose. Check the issues
@@ -102,9 +103,9 @@ At the end of a session, or on a `log` ask, add one entry to the Project's Sessi
 
 | Event | Write |
 |---|---|
-| `started` | `node tools/set-status.js "In Progress" THV-n`, plus its parent when the parent reads Todo or Backlog. Fires for main-session work with Andres too, not only a dispatched subagent |
+| `started` | `node tools/set-status.js "In Progress" THV-n`, plus its parent when the parent reads Todo or Backlog. Main runs it for its own work with Andres and for each builder it dispatches; a dispatched builder never sets a Linear status |
 | `pr <number>` | Linear sets In Review when the PR opens. Read the status back; when it still reads In Progress, run `set-status.js "In Review" THV-n`. Then one comment: `PR #<number> opened` |
-| `report <STATUS>` | One comment: the report's status line and its Eval rows, nothing else, copied from the builder's `kind=report` reply in its board thread (`vb read <thread id>`), with the reply id |
+| `report <STATUS>` | One comment: the report's status line and its Proof rows, nothing else, copied from the builder's `kind=report` reply in its board thread (`vb read <thread id>`), with the reply id |
 | `merged <number>` | Read back every ticket the PR names: in its title, branch, body and Linear attachment. Linear sets Merged (into an integration branch) or Done (into `main`); a ticket that reads lower moves with `set-status.js` in the same turn, after WORKFLOW.md's Gotcha "A parent that closes" (list its children; say when the save will close a parent). Then one comment: `Merged #<number>`. List the other open tickets the merge may close; moving them needs the Recipe |
 | `grill` | Ruling, steps 1–2. Comment on THV-n with links to the edited headings. |
 | `brief` | Ruling, steps 1–2, for each settled choice. A Project Update links the edited headings. The slot map stays on the design board the Spec section links. |
@@ -115,7 +116,7 @@ When the issue is already at or past the target state, report that state and lea
 
 ## Completion
 
-The main session has read the Project live and can account for every unknown and contradiction. A write operation is
+A write operation is
 complete only when the approved writes are applied and the Project has been read again. A dispatch update is complete
 when every issue in it has its read-back line. A content write is complete when a read-back shows each mined decision
 stated in its Spec or Architecture section. The write's Linear comment or Project Update ends with one line naming the
@@ -126,10 +127,7 @@ not prove the text of a document, a description, a comment, or a Project Update.
 
 Linear holds current briefs, accepted decisions, status and handoffs. A local `STATE.md`, `PRD.md`, `CONTINUE_HERE.md`
 or runbook is optional linked history: a missing one blocks nothing, and orienting a session never scaffolds, migrates
-or deletes one. tldraw and Paper hold design exploration; a design file matters when the Linear task names it.
+or deletes one.
 
 For a cross-machine handoff, use [handoff.md](references/handoff.md). For a requested check on the
 mini from saved MacBook changes, use [run-on-mini](../run-on-mini/SKILL.md).
-
-For a reviewed remote-development release, read [remote-install.md](references/remote-install.md)
-before publishing or installing the selected skills.
