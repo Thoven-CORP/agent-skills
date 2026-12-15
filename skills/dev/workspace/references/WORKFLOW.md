@@ -245,7 +245,7 @@ Main steps
 
 ### Exit criteria
 
-Every ticket carries `## Exit criteria`: examples of the outcome, never its boundary (law, "Done is the outcome"). Give each role and journey the Outcome reaches at least one, ten at most on a build ticket; more means two tickets. Each says what done is, then how it is measured: a pass/fail a command returns, a judgment against a named source, or both. The Workflow's Checks are made from the Measured lines, and the proof that fits each kind of change is `check-build`'s.
+Every ticket carries `## Exit criteria`: examples of the outcome, never its boundary (law, "Done is the outcome"). Give each role and journey the Outcome reaches at least one, ten at most on a build ticket; more means splitting it into sub-issues of one parent (orchestrate, design-a-workflow). Each says what done is, then how it is measured: a pass/fail a command returns, a judgment against a named source, or both. The Workflow's Checks are made from the Measured lines, and the proof that fits each kind of change is `check-build`'s.
 
 A step or a gate is never a criterion ("run lint", "lint clean", "full verify passes", "record a video", "open a PR"): `check-build` and the PR review run those, and they say nothing about whether the outcome works. A measurement names the check that fails when the outcome is false, such as a spec by path, never a wrapper script whose contents change (THV-2412).
 
