@@ -31,8 +31,6 @@ These are wording patterns, not claims about a new build:
 - **Journey heading:** “Follow the parent's taps.” Caption: name the actions the linked recording actually shows, then its environment and any unobserved outcome.
 - **Mechanism heading:** “What happens after Send?” Show the handoff with a sequence, then label the external effects that still need separate proof.
 
-Choose the smallest set of components that serves this reading order; component availability is not a reason to fill the page.
-
 ## Section with eyebrow and h2
 Use for: every top-level block. Its `id` is the target of a `.bar` link.
 ```html
