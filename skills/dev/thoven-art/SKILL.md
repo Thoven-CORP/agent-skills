@@ -31,13 +31,13 @@ Open every row the task touches.
 
 Read the whole index, header lines included: the kinds, the statuses and the colour rule.
 
-Done when the whole index is in context and your report quotes one sentence from its header.
+Done when the whole index is in context.
 
 ## 2. Map each need to a row
 
 Name each need as a kind and a meaning ("an icon for learns by ear", "a frame for a box"). Find the row whose meaning a parent reads at a glance. Use `locked` and `chosen` rows, never `superseded`. A row with rules in its Notes column (sticker placement, stamp anatomy) brings those rules with it.
 
-Never plan a new asset before this step finds a gap. The first kit planned twelve new icons while the passport marks already covered three, and Andres asked: "Why did you create the assets when we had some from the original stickers and stuff."
+Plan a new asset only for a gap this step found.
 
 Done when every need has a row, or is written down as a gap with its kind and meaning.
 
@@ -79,8 +79,4 @@ python3 ~/.agents/skills/thoven-art/scripts/check_index.py <frontend worktree>/d
 
 Exit 0 is clean, 1 lists findings to fix, 2 means it found nothing to check.
 
-**Done when** the check exits 0 and the library change is committed on the ticket's branch, and the report ends with one line per markdown reference you opened (a script or JSON file you opened is named in the report, with no `Used:` line), in this shape:
-
-`Used: <path> § <heading>: "<one sentence copied verbatim from that section>"`
-
-`<heading>` is the exact text of a markdown heading in that file (`INDEX.md`'s header sits under "Thoven art library"). A copied sentence proves you read the section. A reference opened and not quoted counts as not read.
+**Done when** the check exits 0, the library change is committed on the ticket's branch, and the report gives each need its `INDEX.md` row or its gap, and each candidate its step 4 verdict.
