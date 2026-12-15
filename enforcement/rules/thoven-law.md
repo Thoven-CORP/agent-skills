@@ -24,8 +24,9 @@
 
 **A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job.
 
-**Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees.
-**Check once; the first failure is a finding.** How a change proves its outcome is `check-build`, with the repo's `TESTING.md`. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when an integration branch lands in `main` or when Andres asks.
+**Tests come from decisions.** New domain decisions, changed critical contracts and repeated failure classes need executable protection at the user or caller boundary. Use existing coverage when it detects the regression. Otherwise write a test first at the agreed boundary. A static guarantee or product QA can suffice for an ordinary presentation change. `write-tests` owns the choice and preservation of existing proof.
+**Check once and keep the first failure.** Use `check-build` and the repo's `TESTING.md` to select proof by risk, including applicable static and staged checks. Share only completed proof for the same base, snapshot, inputs and checks. Keep first failures and name the owner of any flaky test that leaves the gate. The coordinator owns combined verification. Review, staged checks, integration, queue and nightly gates remain independent. `thoven-check` rejects a changed base (THV-2635). Heavy work runs on the mini.
+
 **User-facing work is checked as a user.** Before a parent lands, walk the change as Thoven's real users with `qa-product`.
 
 **Platform actions run on the laptop**, where every vendor is signed in and the keys stay.

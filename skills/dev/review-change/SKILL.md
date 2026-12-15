@@ -34,13 +34,12 @@ diff stops here with a one-line report.
   "3. Identify the standards sources". A documented Thoven rule beats a smell. A Ruling in the
   report that supersedes a test or rule is not a breach; a test that pins the old structure beside
   the new design, a new suppression, or a workaround that exists to satisfy a rule is.
-- **Checks already run:** the thread's `kind=check` replies and the REPORT's Proof rows, each with its SHA and reply id. A check that passed
-  at the head SHA is cited, never rerun. `THOVEN_CHECK pass` at the head SHA is the gate on the tests the
-  diff reaches; the PR enqueue check runs no tests (THV-2412).
-  The Spec axis ends with one line on whether the proof per journey (`check-build`) fits this diff's risk:
-  a docs change needs none, and a diff that touches money, sign-in, student privacy or a payload field names
-  the one check that would fail if it were wrong. Thin evidence asks for that proof or for `thoven-check` at
-  the head, never a full suite or full verify, which the Bash guard refuses (THV-1721).
+- **Checks already run.** Cite the thread's `kind=check` replies and the REPORT's Proof rows by reply id.
+  Reuse completed evidence only if the resolved base, snapshot, relevant inputs and checks match.
+  Review credit is separate. Pre-enqueue runs no tests (THV-2412).
+  End the Spec axis by judging the proof per journey against the risk. For money, sign-in, student
+  privacy or a changed payload, name the check that would fail. Ask for missing proof or focused
+  `thoven-check --base <comparison ref>` results. Full verify follows `check-build`.
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 
@@ -60,7 +59,7 @@ into the prompt whole: an axis subagent is refused the board CLI.
 
 Every axis prompt ends with: "Under 400 words. Each finding gives file:line, what is wrong, the
 rule or spec line it breaks, and its kind from the table below. One root cause is one finding with
-every location. Change no file and rerun no check the REPORT ran at this SHA. Missing evidence names
+every location. Change no file. Reuse only completed matching evidence. Missing evidence names
 the proof that would fail, never a full suite."
 
 | Kind | Means |

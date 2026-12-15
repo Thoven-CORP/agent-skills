@@ -5,7 +5,7 @@ A new test that matches one fails the write gate, and an audit hunts existing te
 - assertion-free coverage probes;
 - self-comparisons and identity copiers;
 - copied fixtures, inventories, manifests or export lists;
-- exact source, import or string greps [`readFileSync('page.tsx')` then `toContain('robots: …')` in the state page guards];
+- source, import or string greps that assert incidental implementation instead of a contract; retain a source inspection when it is the cheapest independent guard (see the retention bar) [`readFileSync('page.tsx')` then `toContain('robots: …')` in the state page guards];
 - `className` or Tailwind class-string assertions in place of the compiled CSS or rendered result [four className tests stayed green while the CSS emitted nothing; use the compiled-sheet helper from THV-1014];
 - private predicate or call-shape tests duplicated at real boundaries;
 - duplicate invocations of one contract, or provider-local replays of shared helpers;

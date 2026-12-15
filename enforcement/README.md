@@ -51,13 +51,14 @@ It also holds the host rule. Each call reads `~/.config/thoven/host.json` once. 
 a whole suite. The denial for `bin/verify` names `remote-verify` with the same arguments,
 `heavy work runs on the mini: remote-verify --base main`, and says that is the full verify, owed only
 by an integration branch landing or on Andres's ask, while a ticket branch runs `check-build`'s
-`thoven-check`. The rest name the `run-on-mini` skill. On any host, a ticket branch whose
-`thoven-check` saved a pass for HEAD is refused `remote-verify` and a `THOVEN_FULL_SUITE=1` whole suite;
-an integration branch (`*/integration` or a `worktree-projects.tsv` row) runs them, and
+`thoven-check` on the mini. For a default full run on a ticket branch, the guard checks matching evidence
+with `--evidence-only` against the requested base. A laptop consults the mini only for a Thoven
+`remote-verify` request. A stale SHA log, wider base or missing proof cannot suppress a check.
+An integration branch (`*/integration` or a `worktree-projects.tsv` row) runs them, and
 `THOVEN_ANDRES_ASKED=1` in front runs them when Andres asked (THV-2551). `THOVEN_LOCAL_HEAVY=1` in front of one command runs it here. A
 missing profile, or any other role, changes nothing. A profile that does not parse
 prints one warning line and changes nothing, so a broken profile never blocks work.
-`remote-verify` and `ssh thoven-mini-ssh ...` stay allowed.
+Focused feedback and direct mini commands stay available.
 
 `config/host-profile.example.json` holds both machines' profiles. Each machine keeps
 only its own object, unwrapped, at `~/.config/thoven/host.json`: the mini's under
@@ -214,6 +215,11 @@ waits on memory, load, pressure and disk without taking a slot, and
 `THOVEN_GATE_DISABLE=1` skips the checks. `bin/thoven-load-gate-test` proves it with a
 temp slot directory and stubbed `sysctl` and `df`, no git and no database.
 
+`bin/remote-verify --feedback --base REF` sends a clean commit, including its unpushed history
+since the common ancestor, to a private checkout on the mini. Excluded paths in that history
+block transfer. `--evidence-only` requires a completed matching result and never installs
+dependencies or runs the selected tests. See `check-build` for selection and reuse.
+
 `bin/remote-verify [--host HOST] [--repo frontend|backend] [--profile PATH] [--base REF] [verify args]`
 runs `bin/verify` for the current checkout on the Mac mini (`thoven-mini-ssh` by
 default). HEAD must be on an origin branch, or it refuses with exit 3 and names the
@@ -221,7 +227,7 @@ branch. It sends HEAD's SHA, `git diff --binary HEAD` and a tar of the untracked
 in one `ssh -o BatchMode=yes` call, together with its own copy, so the mini needs no
 install of it. Secret and generated paths (`.env*`, keys, `master.key`, credentials,
 `.git`, `node_modules`, build output, the run-on-mini skill's Mutagen exclusions) are
-dropped on the MacBook and each one is named on stderr. On the mini it fetches the SHA
+omitted from untracked inputs and named on stderr. An excluded tracked change blocks capture. On the mini it fetches the SHA
 into `~/thoven/<repo>`, adds a detached worktree under `~/thoven/runs/remote-verify-<id>/`,
 applies the patch, installs from the lockfile and runs `bin/verify` with
 `THOVEN_VERIFY_HOST_PROFILE` set. A verify that does not read the profile yet is wrapped

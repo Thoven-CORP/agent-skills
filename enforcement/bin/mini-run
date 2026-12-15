@@ -9,9 +9,12 @@ usage() {
   cat <<'USAGE'
 usage: mini-run [--ssh] [--label NAME] -- COMMAND [ARG...]
        mini-run [--ssh] --stop NAME
+       mini-run --mirror FRONTEND_SESSION BACKEND_SESSION [--in frontend|backend] -- COMMAND [ARG...]
 
   Runs COMMAND from the mini's home directory and exits with its exit code.
   --ssh          skip Rex and use ssh to heavyHost.
+  --mirror       run once in a frozen pair of mirrors over ssh. Publish output only after
+                 both sessions flush again and the mini confirms that neither input changed.
   --label NAME   record the run's process on the mini as NAME (letters, digits, . _ -), so
                  --stop NAME can end it from another call. Refused while a live run holds NAME.
   --stop NAME    kill only the process tree recorded as NAME, when its pid still has the recorded
@@ -34,8 +37,12 @@ say() { printf 'mini-run: %s\n' "$*" >&2; }
 force_ssh=0
 label=""
 stop=""
+mirror=0
+mirror_in=frontend
 while [ $# -gt 0 ]; do
   case "$1" in
+    --mirror) [ $# -ge 3 ] || { say "--mirror needs frontend and backend session names"; exit 2; }; mirror=1; fe_session="$2"; be_session="$3"; shift 3 ;;
+    --in) [ $# -ge 2 ] || exit 2; mirror_in="$2"; shift 2 ;;
     --ssh) force_ssh=1; shift ;;
     --label) [ $# -ge 2 ] || { say "--label needs a name"; exit 2; }; label="$2"; shift 2 ;;
     --stop) [ $# -ge 2 ] || { say "--stop needs the label of a run"; exit 2; }; stop="$2"; shift 2 ;;
@@ -67,7 +74,7 @@ kt() { for c in $(pgrep -P "$1"); do kt "$c"; done; kill -TERM "$1" 2>/dev/null;
 kt "$p"; rm -f "$f"; echo "stopped $0"' "$stop"
 else
   [ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
-  if [ -n "$label" ]; then
+  if [ -n "$label" ] && [ "$mirror" = 0 ]; then
     # shellcheck disable=SC2016 # expands on the mini
     set -- sh -c "$ls_of"'
 d="$HOME/.cache/mini-run"; f="$d/$0.pid"
@@ -90,6 +97,63 @@ profile="${MINI_RUN_PROFILE:-$HOME/.config/thoven/host.json}"
 ssh_host="$(jq -r '.heavyHost? // "" | strings' "$profile" 2>/dev/null)" || ssh_host=""
 rex_host="$(jq -r '.rexHost? // "" | strings' "$profile" 2>/dev/null)" || rex_host=""
 [ -n "$ssh_host" ] || { say "$profile has no heavyHost; only a laptop profile runs this"; exit 2; }
+
+if [ "$mirror" = 1 ]; then
+  [ -z "$stop$label" ] || { say "--mirror cannot label or stop a run"; exit 2; }
+  for name in "$fe_session" "$be_session"; do
+    case "$name" in ''|-*|*[!A-Za-z0-9._-]*) say "invalid mirror session"; exit 2 ;; esac
+  done
+  [ "$fe_session" != "$be_session" ] || { say "two distinct mirror sessions required"; exit 2; }
+  case "$mirror_in" in frontend|backend) ;; *) say "--in must be frontend or backend"; exit 2 ;; esac
+  script="$(cd "$(dirname "$0")" && pwd)/remote-check"
+  [ -f "$script" ] || { say "remote-check source is missing"; exit 2; }
+  # Select by exact name, never a prefix match. Do not send local paths or environment to the mini.
+  mirror_pair() {
+    mutagen sync list --template '{{ json . }}' "$fe_session" "$be_session" |
+      jq -cer --arg fe "$fe_session" --arg be "$be_session" --arg host "$ssh_host" '
+        def session($name):
+          map(select(.name == $name)) | if length == 1 then .[0] else error("ambiguous mirror") end;
+        def healthy:
+          .connected and .scanned and (.scanProblems | length == 0) and (.transitionProblems | length == 0)
+          and (.excludedScanProblems // 0) == 0 and (.excludedTransitionProblems // 0) == 0;
+        select(length == 2) | [session($fe), session($be)] |
+        select(all(.[]; .paused == false and .mode == "one-way-replica"
+          and (.lastError // "") == "" and (.conflicts | length == 0) and (.excludedConflicts // 0) == 0
+          and (.identifier | length > 0) and (.alpha.path | length > 0) and (.beta.path | length > 0)
+          and .alpha.protocol == "local" and .beta.protocol == "ssh" and .beta.host == $host
+          and (.alpha | healthy) and (.beta | healthy))) |
+        select(.[0].alpha.path != .[1].alpha.path and .[0].identifier != .[1].identifier) |
+        map([.identifier, .beta.path])'
+  }
+  sessions=$(mirror_pair) || { say "invalid, unhealthy or ambiguous mirror sessions"; exit 90; }
+  remote_tool=$(ssh "$ssh_host" 'd=$(mktemp -d "${TMPDIR:-/tmp}/thoven-remote-check.XXXXXXXX") || exit; cat > "$d/remote-check" && chmod 700 "$d/remote-check" && printf "%s" "$d/remote-check"' < "$script") || { say "could not transfer remote-check"; exit 91; }
+  case "$remote_tool" in */thoven-remote-check.*/remote-check) ;; *) say "invalid remote tool path"; exit 91 ;; esac
+  cleanup_mirror_tool() {
+    ssh "$ssh_host" "$(printf '%q ' rm -f "$remote_tool") && $(printf '%q ' rmdir "$(dirname "$remote_tool")")" </dev/null >/dev/null 2>&1 ||
+      say "could not clean up temporary remote tool"
+  }
+  trap cleanup_mirror_tool EXIT
+  ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --validate)" </dev/null || exit 90
+  flush_pair() {
+    mutagen sync flush "$fe_session" "$be_session" && [ "$(mirror_pair)" = "$sessions" ]
+  }
+  flush_pair || { say "initial mirror flush or identity check failed"; exit 90; }
+  say "route=ssh host=$ssh_host mirror capture"
+  run_dir=$(ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --in "$mirror_in" -- "$@")")
+  rc=$?
+  if [ -z "$run_dir" ]; then say "capture did not finish"; [ "$rc" -ne 0 ] || rc=91; exit "$rc"; fi
+  if ! flush_pair; then
+    say "postflight flush or identity check failed"
+    ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --discard "$run_dir")" || say "could not discard incomplete capture"
+    exit 90
+  fi
+  # Only --verify can publish output. A stable capture returns the command's own status.
+  ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --verify "$run_dir")"
+  verified=$?
+  if [ "$verified" -ne 0 ]; then rc="$verified"; fi
+  say "run=$run_dir exit=$rc"
+  exit "$rc"
+fi
 
 run_ssh() {
   say "route=ssh host=$ssh_host"

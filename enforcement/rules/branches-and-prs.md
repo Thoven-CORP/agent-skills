@@ -51,7 +51,7 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   | PR | Merge |
   |---|---|
   | A ticket into `main` | `gh pr merge --auto`; the queue lands it as a merge commit |
-  | A ticket into an integration branch | `gh pr merge --squash` on its targeted test lines and its `review-change` pass; no CI run |
+  | A ticket into an integration branch | `gh pr merge --squash` on its risk-based proof and its `review-change` pass, without a CI run |
   | Docs only into `main` (every path a doc, a skill or `.goosehints`) | `review-record --docs-only <sha>`, then `gh pr merge --auto`; no `review-change` |
   | A catch-up of `main` into an integration branch | `--merge`, so `main` stays an ancestor |
   | An integration branch landing in `main` | `gh pr merge --auto`; the queue's merge commit keeps each ticket's commit and THV id for later conflict resolution |

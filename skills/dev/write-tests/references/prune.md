@@ -1,6 +1,6 @@
 # Prune tests
 
-For an audit, a pruning pass over one area (one feature or domain across both repos), or a refactor that touches tests. A refactor deletes more tests than it adds (law, "Subtract before you add"). Optimise for confidence, not deletion count: consolidate into the canonical owner test rather than adding.
+For an audit, a pruning pass over one area (one feature or domain across both repos), or a refactor that touches tests. Optimise for confidence, not deletion count. Consolidate only when a named surviving check covers the same observable contract, or explain why no meaningful contract is guarded; preserve independent behaviours and protected tests.
 
 ## Retention bar
 
@@ -10,9 +10,9 @@ A kept test that fails on the baseline, or only sometimes, is a possible product
 
 ## 1. Baseline
 
-At a pinned `main` SHA, record the area's test and support line counts and each test file's pass or fail. Keep baseline failures in their own list.
+At a pinned `main` SHA, record the area's test and support line counts and each relevant test file's pass or fail when needed for the proposed change. Keep baseline failures in their own list.
 
-**Done when:** every in-scope test file has a recorded result.
+**Done when:** the baseline and any unrun files are recorded.
 
 ## 2. Ledger
 
@@ -23,7 +23,7 @@ Read every test in full with its production owner, callers, overlapping tests, C
 - `C` consolidate, naming the owner that absorbs it;
 - `D` delete, naming the proof that remains or why no contract exists.
 
-Judge by assertions, not names. Each `D` names its test, what it can detect, the stronger proof left, and the production or test-only seam its deletion unlocks.
+Judge by assertions, not names. Each `D` names its test, what it detects, and surviving equivalent proof or why it guards no meaningful contract. Preserve protected tests unless Andres approves a change.
 
 **Done when:** every declaration has a mark and an evidence line.
 
@@ -41,9 +41,9 @@ Edit lane by lane, serialising shared harness changes through one owner. Delete 
 
 ## 5. Preservation check
 
-For each contract whose tests moved, make one deliberate mutation of its production owner, confirm the keeper goes red, and restore the source byte for byte. Look for new assertions that cannot fail.
+For each moved contract, select evidence that the keeper catches the same failure; use a deliberate mutation when needed to establish sensitivity, and restore any altered source. Look for assertions that cannot fail.
 
-**Done when:** every moved contract has a caught mutation.
+**Done when:** every moved contract has named surviving proof and any required mutation is caught.
 
 ## 6. Hand off
 

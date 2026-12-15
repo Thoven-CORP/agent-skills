@@ -142,7 +142,7 @@ absent "$pidfile" "--stop removes the label's record"
 if grep -q never "$T/labelled.out"; then fail "the labelled command was cut short" "it ran to the end"; else pass "the labelled command was cut short"; fi
 for p in $left; do kill "$p" 2>/dev/null; done
 
-label_run --label done -- true > "$T/out" 2>&1; rc=$?
+label_run --label "done" -- true > "$T/out" 2>&1; rc=$?
 expect_rc "a labelled run that ends exits with its code" "$rc" 0
 absent "$recdir/done.pid" "a labelled run that ends drops its record"
 
@@ -161,6 +161,49 @@ expect_rc "--stop of a reused pid exits 3" "$rc" 3
 if ps -o stat= -p "$decoy" 2>/dev/null | grep -qv Z; then pass "--stop never kills a reused pid"; else fail "--stop never kills a reused pid" "pid $decoy was killed"; fi
 absent "$recdir/reused.pid" "--stop removes the reused pid's record"
 kill "$decoy" 2>/dev/null; wait "$decoy" 2>/dev/null
+
+# The mirror route must flush both named sessions before and after execution and withhold output
+# until the postflight verdict. All mirrors and transport are private fixtures.
+cat > "$T/local/mutagen" <<SH
+#!/usr/bin/env bash
+if [ "\$2" = list ]; then cat "$T/sessions.json"; exit; fi
+echo "\$*" >> "$T/mutagen.calls"
+exit 0
+SH
+chmod +x "$T/local/mutagen"
+mkdir -p "$T/mirrors/frontend" "$T/mirrors/backend" "$T/runs"
+echo fe > "$T/mirrors/frontend/a"
+echo be > "$T/mirrors/backend/a"
+jq -n --arg root "$T" '
+  ["frontend","backend"] | map(. as $repo | {
+    name: (if .=="frontend" then "fe-session" else "be-session" end), identifier: $repo,
+    paused:false, mode:"one-way-replica",
+    alpha:{protocol:"local",path:($root+"/source/"+$repo),connected:true,scanned:true},
+    beta:{protocol:"ssh",host:"mini-alias",path:($root+"/mirrors/"+$repo),connected:true,scanned:true}
+  })' > "$T/sessions.json"
+env PATH="$T/local:/usr/bin:/bin" MINI_RUN_PROFILE="$SSH_P" THOVEN_MIRRORS="$T/mirrors" THOVEN_RUNS="$T/runs" \
+  "$TOOL" --mirror fe-session be-session --in frontend -- sh -c 'echo mirror-result' > "$T/out" 2>&1
+rc=$?
+expect_rc "mirror route returns success after postflight" "$rc" 0
+expect_rc "stable mirror output appears once" "$(grep -cx mirror-result "$T/out")" 1
+if [ "$(wc -l < "$T/mutagen.calls" | tr -d ' ')" = 2 ]; then pass "mirror route flushes twice"; else fail "mirror route flushes twice" "incorrect flush count"; fi
+mirror_run() {
+  env PATH="$T/local:/usr/bin:/bin" MINI_RUN_PROFILE="$SSH_P" THOVEN_MIRRORS="$T/mirrors" THOVEN_RUNS="$T/runs" \
+    "$TOOL" --mirror fe-session be-session --in backend -- "$@" > "$T/out" 2> "$T/err"
+}
+mirror_run sh -c 'echo original-failure; exit 7'
+expect_rc "stable failing command keeps its exit code" "$?" 7
+has "stable failing command keeps its first output" "$T/out" original-failure
+if grep -q 'rejected' "$T/err"; then fail "stable failure" "reported as unstable"; else pass "stable failure remains a command failure"; fi
+mirror_run sh -c 'printf changed > "$1"; echo misleading-pass' sh "$T/mirrors/frontend/a"
+expect_rc "paired drift refuses the result" "$?" 90
+if [ -s "$T/out" ]; then fail "paired drift" "published unverified output"; else pass "paired drift withholds output"; fi
+cp "$T/sessions.json" "$T/valid.json"
+for error in '.[0].beta.host="other"' '.[1].beta.path=.[0].beta.path' '.[0].excludedConflicts=1' '.[0].alpha.scanProblems=[{}]' '.[0].mode="two-way-safe"'; do
+  jq "$error" "$T/valid.json" > "$T/sessions.json"
+  mirror_run echo misleading-pass
+  if [ "$?" != 0 ] && [ ! -s "$T/out" ]; then pass "refuse $error"; else fail "unverified session accepted" "$error"; fi
+done
 
 if [ "$failures" -gt 0 ]; then printf '%s failed\n' "$failures"; exit 1; fi
 printf 'all passed\n'

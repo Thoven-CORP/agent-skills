@@ -197,22 +197,58 @@ expect "rspec on a spec is allowed" "$(decision claude "bundle exec rspec spec/m
 expect "THOVEN_FULL_SUITE=1 allows the full suite" "$(decision claude "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
 expect "prose naming vitest run stays allowed" "$(decision claude "echo pnpm vitest run")" "allow"
 
-# A ticket branch whose thoven-check passed at HEAD is refused a full run (THV-2551).
+# Evidence must match the requested base. Laptop lookups use only the mini transport.
 tbdec() { decision claude "$1" "$TB"; }
 TB="$TMP/thoven/tb"
 git -c init.defaultBranch=main init -q "$TB" && git -C "$TB" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m i
+git -C "$TB" update-ref refs/remotes/origin/main HEAD
 git -C "$TB" checkout -q -b fix/thv-1
-expect "ticket branch, no saved check: THOVEN_FULL_SUITE=1 runs" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-mkdir -p "$TB/.git/thoven-check" && printf 'THOVEN_CHECK pass sha=x\n' > "$TB/.git/thoven-check/$(git -C "$TB" rev-parse HEAD).log"
-expect "ticket branch, check passed: THOVEN_FULL_SUITE=1 is refused" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
-expect "ticket branch, check passed: remote-verify is refused" "$(tbdec "remote-verify --base main")" "deny"
-expect "ticket branch, check passed: remote-verify --help runs" "$(tbdec "remote-verify --help")" "allow"
-expect "ticket branch, check passed: a spec by path runs" "$(tbdec "bundle exec rspec spec/a_spec.rb")" "allow"
-expect "ticket branch, check passed: Andres asked runs" "$(tbdec "THOVEN_ANDRES_ASKED=1 THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-git -C "$TB" checkout -q -b area/integration
+mkdir -p "$HOME/.config/thoven" "$HOME/thoven/agent-skills/skills/dev/check-build/scripts" "$TB/.git/thoven-check"
+CHECKER="$HOME/thoven/agent-skills/skills/dev/check-build/scripts/thoven-check"
+cat >"$CHECKER" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$HOME/checker-calls"
+[ "$1" = --evidence-only ] && [ "$2" = --base ] && [ "$3" = "$(cat "$HOME/proven-base" 2>/dev/null)" ]
+STUB
+chmod +x "$CHECKER"
 printf 'THOVEN_CHECK pass sha=x\n' > "$TB/.git/thoven-check/$(git -C "$TB" rev-parse HEAD).log"
-expect "integration branch: THOVEN_FULL_SUITE=1 runs" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-expect "integration branch: remote-verify runs" "$(tbdec "remote-verify --base main")" "allow"
+printf 'origin/main\n' >"$HOME/proven-base"
+printf '{"role":"laptop"}\n' >"$HOME/.config/thoven/host.json"
+expect "laptop ignores bare SHA receipt" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
+[ ! -e "$HOME/checker-calls" ] && ok "laptop never runs checker" || fail "laptop never runs checker" called
+expect "laptop feedback transport remains allowed" "$(tbdec "remote-verify --feedback --base origin/main")" "allow"
+expect "laptop evidence-only transport remains allowed" "$(tbdec "remote-verify --feedback --evidence-only --base origin/main")" "allow"
+mkdir -p "$HOME/thoven/agent-skills/enforcement/bin"
+transport="$HOME/thoven/agent-skills/enforcement/bin/remote-verify"
+cat > "$transport" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$HOME/transport-calls"
+[ "$*" = '--feedback --evidence-only --base origin/main' ]
+STUB
+chmod +x "$transport"
+expect "no lookup in an unrelated repo" "$(tbdec "remote-verify --base origin/main")" "allow"
+git -C "$TB" remote add origin git@github.com:Thoven-CORP/frontend-remote.git
+expect "laptop matching ticket proof avoids redundant remote verify" "$(tbdec "remote-verify --base origin/main")" "deny"
+expect "laptop wider base never inherits proof" "$(tbdec "remote-verify --base wider")" "allow"
+expect "laptop requested verify still allowed" "$(tbdec "THOVEN_ANDRES_ASKED=1 remote-verify --base origin/main")" "allow"
+expect "only eligible full verify consults the mini" "$(cat "$HOME/transport-calls" 2>/dev/null)" $'--feedback --evidence-only --base origin/main\n--feedback --evidence-only --base wider'
+[ ! -e "$HOME/checker-calls" ] && ok "laptop still never runs checker" || fail "laptop still never runs checker" called
+printf '{"role":"mini"}\n' >"$HOME/.config/thoven/host.json"
+expect "mini matching full ticket evidence refuses whole suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
+expect "mini feedback transport remains allowed" "$(tbdec "remote-verify --feedback --base origin/main")" "allow"
+expect "mini evidence-only feedback remains allowed" "$(tbdec "remote-verify --feedback --evidence-only --base origin/main")" "allow"
+expect "mini matching base refuses remote verify" "$(tbdec "remote-verify --base origin/main")" "deny"
+expect "narrow evidence does not suppress wider base" "$(tbdec "remote-verify --base wider")" "allow"
+expect "unknown option does not suppress" "$(tbdec "remote-verify --unknown")" "allow"
+expect "malformed base does not suppress" "$(tbdec "remote-verify --base")" "allow"
+expect "help remains available" "$(tbdec "remote-verify --help")" "allow"
+expect "Andres asked remains available" "$(tbdec "THOVEN_ANDRES_ASKED=1 THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+rm "$HOME/proven-base"
+expect "missing evidence allows full suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+git -C "$TB" checkout -q -b area/integration
+printf 'origin/main\n' >"$HOME/proven-base"
+expect "integration branch allows full suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+rm "$HOME/.config/thoven/host.json"
 
 # A separator inside quotes, or a line of a heredoc body, is not a command boundary.
 expect "a quoted pipe in a pgrep pattern is not a command" "$(decision claude 'pgrep -fl "vitest|rspec|rails runner"')" "allow"
@@ -349,8 +385,8 @@ light=(
   "git status"
 )
 printf '{ "role": "laptop", "heavyHost": "thoven-mini-ssh" }\n' >"$PROFILE"
-expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's gate is check-build's thoven-check, which runs here."
-expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify: an integration branch landing in main, or Andres asked. A ticket branch's gate is check-build's thoven-check, which runs here."
+expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify: an integration branch landing in main, or Andres asked. For ticket feedback, run remote-verify --feedback --base <comparison ref>."
+expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify: an integration branch landing in main, or Andres asked. For ticket feedback, run remote-verify --feedback --base <comparison ref>."
 for c in "${heavy[@]}"; do
   case "$c" in *bin/verify*) want="remote-verify" ;; *) want="run-on-mini" ;; esac
   case "$(hreason "$c")" in "heavy work runs on the mini: $want"*) ok "laptop denies $c with $want" ;; *) fail "laptop denies $c with $want" "$(hreason "$c")" ;; esac

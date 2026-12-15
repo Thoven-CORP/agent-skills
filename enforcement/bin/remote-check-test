@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Isolated mirror contract: no installed tools or real mirrors are touched.
+set -uo pipefail
+tool="$(cd "$(dirname "$0")" && pwd)/remote-check"
+t=$(mktemp -d) || exit 1
+trap 'rm -rf "$t"' EXIT
+mkdir -p "$t/mirrors/frontend" "$t/mirrors/backend" "$t/runs"
+export THOVEN_MIRRORS="$t/mirrors" THOVEN_RUNS="$t/runs"
+printf 'aaaa' > "$t/mirrors/frontend/input"
+printf 'pair' > "$t/mirrors/backend/input"
+fail=0
+check() { if "$@"; then printf 'PASS %s\n' "$*"; else printf 'FAIL %s\n' "$*"; fail=1; fi; }
+run=$($tool --in frontend -- sh -c 'exit 0')
+check "$tool" --verify "$run"
+run=$($tool --in frontend -- sh -c 'exit 7'); rc=$?
+check test "$rc" -eq 7
+if "$tool" --verify "$run"; then echo 'FAIL failed result accepted'; fail=1; fi
+run=$($tool --in frontend -- sh -c 'exit 0')
+touch -r "$t/mirrors/frontend/input" "$t/time"
+printf 'bbbb' > "$t/mirrors/frontend/input"
+touch -r "$t/time" "$t/mirrors/frontend/input"
+if "$tool" --verify "$run"; then echo 'FAIL equal-size preserved-mtime edit accepted'; fail=1; fi
+run=$($tool --in frontend -- sh -c 'exit 0')
+printf 'PAIR' > "$t/mirrors/backend/input"
+if "$tool" --verify "$run"; then echo 'FAIL paired edit accepted'; fail=1; fi
+run=$($tool --in frontend -- sh -c 'printf changed > "$1"' sh "$t/mirrors/backend/input")
+if "$tool" --verify "$run"; then echo 'FAIL mid-run edit accepted'; fail=1; fi
+run=$(THOVEN_BACKEND_PATH=/wrong OPAQUE_VALUE=private-fixture "$tool" --in frontend -- sh -c '
+  test "$THOVEN_FRONTEND_REPO" = "$THOVEN_RUN_DIR/frontend" &&
+  test "$THOVEN_BACKEND_PATH" = "$THOVEN_RUN_DIR/backend" &&
+  test -z "$OPAQUE_VALUE" && printf "token=private-fixture\n"
+')
+check "$tool" --verify "$run"
+check grep -qF 'token=[redacted]' "$run/output.log"
+mkdir "$t/mirrors/frontend/.git"
+if "$tool" --in frontend -- true; then echo 'FAIL Git metadata accepted'; fail=1; fi
+rmdir "$t/mirrors/frontend/.git"
+$tool --in frontend -- sh -c 'exit 0' > "$t/run1" & p1=$!
+$tool --in frontend -- sh -c 'exit 0' > "$t/run2" & p2=$!
+wait "$p1" || fail=1
+wait "$p2" || fail=1
+run1=$(cat "$t/run1"); run2=$(cat "$t/run2")
+if [ "$run1" = "$run2" ]; then echo 'FAIL concurrent captures collide'; fail=1; fi
+check "$tool" --verify "$run1"
+check "$tool" --verify "$run2"
+# Output is part of the evidence: missing or altered logs cannot be accepted.
+run=$($tool --in frontend -- sh -c 'printf original')
+printf altered > "$run/output.log"
+if "$tool" --verify "$run"; then echo 'FAIL altered output accepted'; fail=1; fi
+run=$($tool --in frontend -- sh -c 'printf original')
+rm "$run/output.log"
+if "$tool" --verify "$run"; then echo 'FAIL missing output accepted'; fail=1; fi
+# A kept copy remains available; normal verified captures clean their copies.
+run=$($tool --keep-tree --in frontend -- sh -c 'exit 0')
+check "$tool" --verify "$run"
+check test -d "$run/frontend"
+run=$($tool --in frontend -- sh -c 'exit 0')
+check "$tool" --verify "$run"
+if [ -e "$run/frontend" ]; then echo 'FAIL normal copies were retained'; fail=1; fi
+exit "$fail"

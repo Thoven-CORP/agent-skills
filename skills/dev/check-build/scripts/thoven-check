@@ -1,74 +1,422 @@
-#!/usr/bin/env bash
-# Runs the tests one commit's diff reaches, once per SHA, and saves the result under that SHA.
-set -uo pipefail
+#!/usr/bin/env python3
+"""Run and reuse completed feedback for an unchanged committed input."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import urlparse
 
-usage() {
-  cat <<'USAGE'
-usage: thoven-check [--base REF]
+VERSION = 2
 
-  Run from the root of a committed frontend or backend checkout.
-  --base REF   diff against REF instead of HEAD~1 (the whole branch: --base origin/main)
+def encoded(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
 
-  Frontend: pnpm exec vitest related --run <changed source files>.
-  Backend:  bundle exec rspec <bin/verify --print-draft-specs --base REF>.
-  The result is saved at <git common dir>/thoven-check/<sha>.log; a second run on that SHA prints
-  it and exits with its code, because a rerun to green is not a pass.
-  Exit codes: the test command's own, 2 refused (dirty tree, nothing to check, unknown repo).
-USAGE
-}
+def digest(value):
+    return hashlib.sha256(value).hexdigest()
 
-refuse() { printf 'thoven-check: %s\n' "$*" >&2; exit 2; }
+def run(args, cwd):
+    return subprocess.run(args, cwd=cwd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-base=HEAD~1
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --base) [ $# -ge 2 ] || refuse "--base needs a ref"; base="$2"; shift 2 ;;
-    -h | --help) usage; exit 0 ;;
-    *) usage >&2; exit 2 ;;
-  esac
-done
+def git(root, *args):
+    p = run(['git', *args], root)
+    if p.returncode:
+        raise ValueError('git failed: ' + ' '.join(args))
+    return p.stdout.strip()
 
-root=$(git rev-parse --show-toplevel 2>/dev/null) || refuse "not inside a git checkout"
-cd "$root" || exit 2
-sha=$(git rev-parse HEAD 2>/dev/null) || refuse "no commit yet"
-[ -z "$(git status --porcelain --untracked-files=no)" ] || refuse "commit first: uncommitted changes would not match $sha"
+def snapshot(root):
+    if git(root, 'status', '--porcelain', '--untracked-files=all'):
+        raise ValueError('dirty or untracked files: commit or remove them before checking')
+    return {'commit': git(root, 'rev-parse', '--verify', 'HEAD^{commit}'),
+            'tree': git(root, 'rev-parse', '--verify', 'HEAD^{tree}')}
 
-store="$(git rev-parse --git-common-dir)/thoven-check"
-saved="$store/$sha.log"
-if [ -f "$saved" ]; then
-  cat "$saved"
-  code=$(sed -n 's/^THOVEN_CHECK .* exit=\([0-9]*\).*/\1/p' "$saved" | tail -n 1)
-  exit "${code:-2}"
-fi
+def hash_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
 
-changed=$(git diff --name-only --diff-filter=d "$base" HEAD 2>/dev/null) || refuse "cannot diff $base..HEAD"
-[ -n "$changed" ] || refuse "no changed files between $base and HEAD; nothing to check"
+def scan(directory):
+    with os.scandir(directory) as entries:
+        return sorted((e.name, e.stat(), os.readlink(e.path) if e.is_symlink() else None)
+                      for e in entries if not (os.path.basename(directory) == b'node_modules'
+                      and e.name in (b'.cache', b'.vite', b'.vite-temp', b'.vitest') and e.is_dir(follow_symlinks=False)))
 
-if [ -f Gemfile ]; then
-  # bin/verify names the changed files no spec maps to on stderr; keep that line in the saved
-  # result, since a pass with a file left unrun proves nothing about that file (THV-2551).
-  maperr=$(mktemp)
-  specs=$(bin/verify --print-draft-specs --base "$base" 2>"$maperr") || { cat "$maperr" >&2; rm -f "$maperr"; refuse "bin/verify refused to map the diff to specs"; }
-  unrun=$(sed -n 's/^draft: no mapped spec runs for //p' "$maperr"); rm -f "$maperr"
-  [ -n "$specs" ] || refuse "no spec maps to the diff; name one and run it with rspec"
-  # shellcheck disable=SC2206
-  cmd=(bundle exec rspec $specs)
-elif [ -f package.json ]; then
-  files=$(printf '%s\n' "$changed" | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$' || true)
-  [ -n "$files" ] || refuse "no source file changed; nothing for vitest related"
-  # shellcheck disable=SC2206
-  cmd=(pnpm exec vitest related --run $files)
-else
-  refuse "neither a Gemfile nor a package.json at $root"
-fi
+def installed_digest(roots):
+    """Read each linked directory once. Only metadata I/O runs in parallel.
 
-mkdir -p "$store"
-out=$(mktemp "$store/.run.XXXXXX")
-"${cmd[@]}" >"$out" 2>&1
-rc=$?
-verdict=pass; [ "$rc" -eq 0 ] || verdict=fail
-[ -z "${unrun:-}" ] || printf 'THOVEN_CHECK_UNRUN no spec ran for: %s (name one by path, or say why none is owed)\n' "$unrun" >>"$out"
-printf 'THOVEN_CHECK %s sha=%s base=%s exit=%s command=%s\n' "$verdict" "$sha" "$base" "$rc" "${cmd[*]}" >>"$out"
-mv "$out" "$saved"
-cat "$saved"
-exit "$rc"
+    APFS changes ctime even on restored-mtime edits. Hash content too on
+    coarse clocks. Ignore directory timestamps because test caches come and go.
+    """
+    h = hashlib.sha256()
+    visited = set()
+    level = sorted(os.fsencode(root) for root in roots)
+    for root in level:
+        h.update(root + b'\0')
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while level:
+            next_level = []
+            for directory, entries in zip(level, pool.map(scan, level)):
+                for name, info, link in entries:
+                    h.update(name + b'\0')
+                    if link is not None:
+                        h.update(b'link\0' + link + b'\0')
+                    if stat.S_ISDIR(info.st_mode):
+                        inode = info.st_dev, info.st_ino
+                        h.update(b'dir\0%d:%d:%d\0' % (*inode, info.st_mode))
+                        if inode not in visited:
+                            visited.add(inode)
+                            path = os.path.join(directory, name)
+                            next_level.append(os.path.realpath(path) if link else path)
+                    elif stat.S_ISREG(info.st_mode):
+                        h.update(b'file\0%d:%d:%d:%d:%d:%d\0' % (
+                            info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns))
+                        if info.st_ctime_ns % 1_000_000 == 0 or os.name == 'nt':
+                            h.update(hash_file(os.path.join(directory, name)).encode())
+                    else:
+                        raise ValueError('unexpected installed dependency type')
+                h.update(b'\0')
+            level = next_level
+    return h.hexdigest()
+
+def relevant_environment():
+    ignored = {'PWD', 'OLDPWD', 'SHLVL', '_', 'TERM', 'TERM_PROGRAM', 'TERM_PROGRAM_VERSION', 'VITEST_JSON_OUT',
+               'COLORTERM', 'SESSION_MANAGER', '__CF_USER_TEXT_ENCODING', 'THOVEN_CHECK_STORE',
+               'THOVEN_BACKEND_PATH', 'THOVEN_BACKEND_REPO', 'THOVEN_FRONTEND_PATH', 'THOVEN_FRONTEND_REPO'}
+    return {k: v for k, v in os.environ.items() if k not in ignored and not k.startswith(('SSH_', 'ITERM_', 'VSCODE_', 'ZSH_'))}
+
+def tool(name, root):
+    path = shutil.which(name)
+    if not path:
+        return None
+    p = run([path, '--version'], root)
+    if p.returncode:
+        raise ValueError('could not determine tool version: ' + name)
+    return {'path': str(Path(path).resolve()), 'version_hash': digest(p.stdout.encode()),
+            'file_hash': hash_file(path)}
+
+def identity(root, base):
+    snap = snapshot(root)
+    resolved = git(root, 'rev-parse', '--verify', '--end-of-options', base + '^{commit}')
+    merge = git(root, 'merge-base', resolved, snap['commit'])
+    changed = git(root, 'diff', '--name-status', '-M', merge, snap['commit'])
+    pair = 'FRONTEND' if (root / 'Gemfile').exists() else 'BACKEND'
+    pairs = {}
+    for key in ('THOVEN_' + pair + '_PATH', 'THOVEN_' + pair + '_REPO'):
+        if os.environ.get(key):
+            path = Path(os.environ[key]).expanduser().resolve()
+            if path == root:
+                raise ValueError('paired checkout points at this repository')
+            pairs[key] = {'path_hash': digest(str(path).encode()), 'snapshot': snapshot(path)}
+    config = {}
+    for path in sorted(root.glob('.env*')):
+        if path.is_file():
+            config[path.name] = hash_file(path)
+    for name in ('.npmrc', '.pnpmfile.cjs', '.bundle/config', 'node_modules/.modules.yaml', 'node_modules/.pnpm/lock.yaml'):
+        path = root / name
+        if path.is_file():
+            config[name] = hash_file(path)
+    for name in ('.npmrc', '.bundle/config', '.gemrc', '.tool-versions', '.config/mise/config.toml'):
+        path = Path.home() / name
+        if path.is_file():
+            config['home/' + name] = hash_file(path)
+    dependencies = {}
+    if (root / 'Gemfile').exists():
+        p = run(['bundle', 'show', '--paths'], root)
+        if p.returncode:
+            raise ValueError('cannot fingerprint installed bundle')
+        dependencies['gems'] = installed_digest(p.stdout.splitlines())
+    else:
+        lock = root / 'pnpm-lock.yaml'
+        if lock.exists() and config.get('node_modules/.pnpm/lock.yaml') != hash_file(lock):
+            raise ValueError('dependencies differ from pnpm-lock.yaml: run pnpm install --frozen-lockfile')
+        if (root / 'node_modules').exists():
+            dependencies['node_modules'] = installed_digest([root / 'node_modules'])
+    names = ('git', 'python3', 'ruby', 'bundle') if (root / 'Gemfile').exists() else ('git', 'python3', 'node', 'pnpm')
+    return {'version': VERSION, 'snapshot': snap, 'base': resolved, 'merge_base': merge,
+            'changed': changed, 'pairs': pairs, 'tools': {n: tool(n, root) for n in names},
+            'dependencies': dependencies, 'config': config,
+            'environment_hash': digest(encoded(relevant_environment())),
+            'checker_hash': hash_file(Path(__file__).resolve()), 'interpreter_hash': hash_file(sys.executable)}
+
+def plan(root, base):
+    cmd = (['bin/verify', '--feedback-plan', '--base', base] if (root / 'Gemfile').exists()
+           else ['node', 'scripts/verify/diff.mjs', '--feedback-plan', '--base', base])
+    p = run(cmd, root)
+    try:
+        data = json.loads(p.stdout)
+        if set(data) != {'checks', 'unverified', 'broadened'} or not all(isinstance(data[k], list) for k in data):
+            raise ValueError('invalid fields')
+        if any(not isinstance(x, str) for k in ('unverified', 'broadened') for x in data[k]):
+            raise ValueError('invalid reason')
+        seen, kinds = set(), set()
+        for check in data['checks']:
+            if set(check) != {'kind', 'files', 'reason'} or check['kind'] not in ('unit', 'browser', 'related', 'rspec', 'static') or not isinstance(check['files'], list) or not check['files'] or not isinstance(check['reason'], str) or check['kind'] in kinds:
+                raise ValueError('invalid check')
+            kinds.add(check['kind'])
+            for file in check['files']:
+                if not isinstance(file, str) or file in seen or Path(file).is_absolute() or '..' in Path(file).parts:
+                    raise ValueError('invalid path')
+                seen.add(file)
+        if not data['checks'] and not data['unverified']:
+            raise ValueError('empty plan')
+        # A partial selection can still run its known owners, but never passes.
+        if p.returncode and not (p.returncode == 1 and data['checks'] and data['unverified']):
+            raise ValueError('selector exited %d. %s' % (p.returncode, ' '.join(data['unverified'])))
+        return data
+    except (ValueError, TypeError, KeyError) as exc:
+        raise ValueError('feedback plan failed or is invalid: ' + str(exc)) from exc
+
+def validate_database_config(root):
+    url = os.environ.get('TEST_DATABASE_URL')
+    if not url and (root / '.env').is_file():
+        for line in (root / '.env').read_text().splitlines():
+            match = re.fullmatch(r'\s*(?:export\s+)?TEST_DATABASE_URL\s*=\s*(.*?)\s*', line)
+            if match:
+                url = match.group(1).strip('"\'')
+    if not url:
+        return
+    uri = urlparse(url)
+    name = uri.path.removeprefix('/')
+    if (uri.scheme not in ('postgres', 'postgresql') or uri.hostname not in ('localhost', '127.0.0.1')
+        or '?' in url or '#' in url or not re.fullmatch(r'neondb_test_[A-Za-z0-9_]+', name)
+        or len(name.encode()) > 63):
+        raise ValueError('RSpec requires an isolated local neondb_test_* database without URL parameters')
+
+@contextmanager
+def test_environment(root, locks):
+    """Prepare a private, local test database only when RSpec actually needs to run."""
+    validate_database_config(root)
+    # User-provided test databases can change independently of a commit.
+    # Every evidence-producing run starts from this checkout's own schema.
+    owned = 'neondb_test_feedback_' + secrets.token_hex(12)
+    url = 'postgresql://127.0.0.1/' + owned
+    env = {**os.environ, 'RAILS_ENV': 'test', 'DATABASE_URL': url, 'TEST_DATABASE_URL': url,
+           'LANG': 'en_US.UTF-8', 'SOLID_QUEUE_EMBEDDED_DISABLED': '1', 'PGHOSTADDR': '127.0.0.1'}
+    env.pop('PGSERVICE', None)
+    env.pop('PGSERVICEFILE', None)
+    def database_command(*args):
+        subprocess.run(args, cwd=root, env=env, pass_fds=locks, check=True,
+                       stdout=sys.stderr, stderr=sys.stderr)
+    database_command('createdb', '-h', '127.0.0.1', owned)
+    try:
+        database_command('bin/rails', 'db:test:prepare')
+        yield env
+    finally:
+        database_command('dropdb', '-h', '127.0.0.1', '--if-exists', owned)
+
+def missing(files, reason):
+    return False, [], [{'file': files[0], 'line': None, 'reason': reason}], 0
+
+def execute(root, check, base, request_lock):
+    kind, files = check['kind'], check['files']
+    if kind == 'related' and len(files) > 1:
+        results = [execute(root, {**check, 'files': [file]}, base, request_lock) for file in files]
+        return (all(x[0] for x in results), sorted({f for x in results for f in x[1]}),
+                [f for x in results for f in x[2]], sum(x[3] for x in results))
+    if kind == 'static':
+        if any(not f.lower().endswith(('.md', '.mdx', '.txt', '.rst')) for f in files):
+            return missing(files, 'unsupported static input')
+        p = subprocess.run(['git', 'diff', '--check', base, 'HEAD'], cwd=root, text=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(request_lock.fileno(),))
+        if p.returncode > 1 or p.returncode < 0:
+            if not p.stdout:
+                return missing(files, 'git diff --check failed to run')
+        failures = [{'file': match[1], 'line': int(match[2]), 'reason': 'whitespace'}
+                    for match in re.finditer(r'^(.+?):(\d+): ', p.stdout, re.M)]
+        return p.returncode == 0, files, failures, len(files)
+    if any(not (root / f).is_file() for f in files):
+        return missing(files, 'selected file missing')
+    with tempfile.TemporaryDirectory(prefix='thoven-report-') as tmp:
+        report = Path(tmp) / 'result.json'
+        if kind == 'rspec':
+            cmd = ['bundle', 'exec', 'rspec', *files, '--format', 'json', '--out', str(report)]
+        else:
+            cmd = ['pnpm', 'exec', 'vitest', 'related' if kind == 'related' else 'run', *files]
+            if kind == 'related':
+                cmd.append('--run')
+            if kind == 'browser':
+                cmd += ['--config', 'vitest.browser.config.ts']
+            cmd += ['--reporter=json', '--outputFile=' + str(report)]
+        if kind == 'rspec':
+            if os.environ.get('THOVEN_VERIFY_GATED') == '1':
+                raise ValueError('RSpec cannot acquire the shared verify lock inside a verify gate')
+            lockpath = os.environ.get('THOVEN_VERIFY_LOCK', '/tmp/thoven-verify-%d.lock' % os.getuid())
+            if not lockpath:
+                raise ValueError('RSpec requires the shared verify lock')
+            with open(lockpath, 'a') as verify_lock:
+                fcntl.flock(verify_lock, fcntl.LOCK_EX)
+                locks = request_lock.fileno(), verify_lock.fileno()
+                with test_environment(root, locks) as env:
+                    p = subprocess.run(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env, pass_fds=locks)
+        else:
+            # The unit config names its own report file. Keep both reporters in
+            # the private run directory, and never reinstall under a frozen input.
+            env = {**os.environ, 'VITEST_JSON_OUT': str(report), 'pnpm_config_verify_deps_before_run': 'false'}
+            p = subprocess.run(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env,
+                               pass_fds=(request_lock.fileno(),))
+        try:
+            data = json.loads(report.read_text())
+            failures = []
+            if kind == 'rspec':
+                examples = data['examples']
+                summary = data['summary']
+                actual = {str(Path(x['file_path']).as_posix()).removeprefix('./') for x in examples}
+                if any(Path(f).is_absolute() or '..' in Path(f).parts for f in actual):
+                    raise ValueError('report contains a file outside checkout')
+                count = len(examples)
+                failures = [{'file': str(x['file_path']).removeprefix('./'), 'line': x.get('line_number'),
+                             'reason': 'RSpec example failed or pending'} for x in examples if x['status'] != 'passed']
+                good = bool(examples) and summary['example_count'] == len(examples) and summary['failure_count'] == 0 and summary['pending_count'] == 0 and summary['errors_outside_of_examples_count'] == 0 and all(x['status'] == 'passed' for x in examples) and set(files) <= actual
+            else:
+                suites = data['testResults']
+                actual = {os.path.relpath(x['name'], root) for x in suites}
+                if any(Path(f).is_absolute() or '..' in Path(f).parts for f in actual):
+                    raise ValueError('report contains a file outside checkout')
+                assertions = [a for x in suites for a in x['assertionResults']]
+                count = len(assertions)
+                failures = []
+                for suite in suites:
+                    failed = [a for a in suite['assertionResults'] if a['status'] != 'passed']
+                    if failed or suite['status'] != 'passed':
+                        location = (failed[0].get('location') or {}) if failed else {}
+                        failures.append({'file': os.path.relpath(suite['name'], root), 'line': location.get('line'),
+                                         'reason': 'Vitest suite failed or skipped'})
+                good = data['success'] is True and bool(suites) and bool(assertions) and data['numTotalTests'] == len(assertions) and data['numPendingTests'] == 0 and data['numFailedTests'] == 0 and data.get('numTodoTests', 0) == 0 and data['numPassedTests'] == len(assertions) and all(x['status'] == 'passed' and x['assertionResults'] for x in suites) and all(a['status'] == 'passed' for a in assertions)
+                if kind != 'related':
+                    good = good and set(files) <= actual
+            ok = p.returncode == 0 and good
+            if not ok and not failures:
+                failures = [{'file': files[0], 'line': None, 'reason': 'incomplete report or unsuccessful runner'}]
+            return ok, sorted(actual), failures, count
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return missing(files, 'missing or invalid test report')
+
+def secret(store):
+    path = store / '.key'
+    with (store / '.key.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not path.exists():
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, 'wb') as f:
+                f.write(os.urandom(32))
+        key = path.read_bytes()
+    if len(key) != 32:
+        raise ValueError('evidence key incomplete')
+    return key
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--base', required=True, action='append')
+    parser.add_argument('--evidence-only', action='store_true')
+    args = parser.parse_args()
+    if len(args.base) != 1 or not args.base[0]:
+        parser.error('specify exactly one --base')
+    args.base = args.base[0]
+    started = time.monotonic()
+    root = Path(git(Path.cwd(), 'rev-parse', '--show-toplevel'))
+    common = Path(git(root, 'rev-parse', '--git-common-dir'))
+    if not common.is_absolute():
+        common = root / common
+    store = Path(os.environ.get('THOVEN_CHECK_STORE', str(common / 'thoven-check'))).resolve()
+    store.mkdir(parents=True, exist_ok=True)
+    initial = snapshot(root)
+    resolved_base = git(root, 'rev-parse', '--verify', '--end-of-options', args.base + '^{commit}')
+    selected = plan(root, resolved_base)
+    before = identity(root, resolved_base)
+    if before['snapshot'] != initial or snapshot(root) != initial or git(root, 'rev-parse', '--verify', '--end-of-options', args.base + '^{commit}') != resolved_base:
+        raise ValueError('checkout changed during selection')
+    request = {'identity': before, 'plan': selected}
+    key = digest(encoded(request))
+    prep = time.monotonic() - started
+    lock_started = time.monotonic()
+    with (store / (key + '.lock')).open('a') as lock:
+        waited = False
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            waited = True
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        wait = time.monotonic() - lock_started
+        if waited and (identity(root, args.base) != before or plan(root, before['base']) != selected):
+            raise ValueError('inputs changed while waiting for evidence')
+        signing_key = secret(store)
+        path = store / (key + '.json')
+        if path.exists():
+            try:
+                envelope = json.loads(path.read_text())
+                saved = envelope['evidence']
+                mac = hmac.new(signing_key, encoded(saved), hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(mac, envelope['mac']) or saved['request'] != request or saved['complete'] is not True or saved['exit'] not in (0, 1):
+                    raise ValueError('signature or structure mismatch')
+                print(json.dumps({'reuse': True, 'current_preparation_seconds': round(prep, 3),
+                                  'current_wait_seconds': round(wait, 3),
+                                  'current_feedback_seconds': round(time.monotonic() - started, 3), **saved}, sort_keys=True))
+                print('THOVEN_CHECK %s exit=%s' % ('pass' if saved['exit'] == 0 else 'fail', saved['exit']))
+                return saved['exit']
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                raise ValueError('cached evidence invalid: ' + str(exc)) from exc
+        if args.evidence_only:
+            raise ValueError('no completed matching evidence')
+        results = []
+        execution = time.monotonic()
+        first_feedback = None
+        for check in selected['checks']:
+            step = time.monotonic()
+            try:
+                ok, actual, failures, count = execute(root, check, before['merge_base'], lock)
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                print('thoven-check: %s setup failed: %s' % (check['kind'], str(exc) if isinstance(exc, ValueError) else type(exc).__name__), file=sys.stderr, flush=True)
+                ok, actual, failures, count = missing(check['files'], 'check setup failed')
+            results.append({'kind': check['kind'], 'selected': check['files'], 'executed': actual,
+                            'failures': failures, 'count': count, 'pass': ok, 'seconds': round(time.monotonic() - step, 3)})
+            if first_feedback is None:
+                first_feedback = time.monotonic() - started
+            print('THOVEN_CHECK_GROUP %s %s selected=%s%s' %
+                  (check['kind'], 'pass' if ok else 'fail', ','.join(check['files']),
+                   ' failures=' + ','.join(str(f['file']) + (':' + str(f['line']) if f['line'] else '') for f in failures) if failures else ''),
+                  file=sys.stderr, flush=True)
+        execution_seconds = time.monotonic() - execution
+        after = identity(root, args.base)
+        drift = [name for name in before if before[name] != after[name]]
+        if plan(root, after['base']) != selected:
+            drift.append('selection')
+        if drift:
+            raise ValueError('inputs changed during execution (' + ', '.join(drift) + '); evidence discarded')
+        complete = bool(results) and all(r['executed'] for r in results)
+        code = 0 if complete and not selected['unverified'] and all(r['pass'] for r in results) else 1
+        saved = {'request': request, 'complete': complete, 'exit': code, 'results': results,
+                 'original_timing': {'elapsed_seconds': round(time.monotonic() - started, 3),
+                 'preparation_seconds': round(prep, 3), 'execution_seconds': round(execution_seconds, 3),
+                 'first_feedback_seconds': round(first_feedback, 3) if first_feedback is not None else None}}
+        envelope = {'evidence': saved, 'mac': hmac.new(signing_key, encoded(saved), hashlib.sha256).hexdigest()}
+        with tempfile.NamedTemporaryFile(mode='w', dir=store, delete=False) as out:
+            json.dump(envelope, out, sort_keys=True)
+            out.flush()
+            os.fsync(out.fileno())
+            tmp = out.name
+        os.replace(tmp, path)
+        print(json.dumps({'reuse': False, 'current_wait_seconds': round(wait, 3), **saved}, sort_keys=True))
+        print('THOVEN_CHECK %s exit=%s' % ('pass' if code == 0 else 'fail', code))
+        return code
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, ValueError) as exc:
+        print('thoven-check: ' + str(exc), file=sys.stderr)
+        print('THOVEN_CHECK fail exit=2')
+        sys.exit(2)

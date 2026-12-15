@@ -17,6 +17,7 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 | What runs | Route |
 |---|---|
+| Focused feedback at a clean commit | `remote-verify --feedback --base <comparison ref>` |
 | `bin/verify` | `remote-verify`, below |
 | Any other test, build or browser check of saved changes | [references/mirror-run.md](references/mirror-run.md) |
 | A page-speed or layout-shift measurement (frontend `pnpm run perf:popup`, `pnpm run perf:cls`) | [references/mirror-run.md](references/mirror-run.md), as a browser check |
@@ -24,7 +25,9 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 ## remote-verify
 
-`remote-verify` is the full verify, run only when check-build's `references/branch-lands.md` calls for it. From inside the laptop's frontend or backend checkout: `~/thoven/agent-skills/enforcement/bin/remote-verify --base <integration branch>`. It ships HEAD, the uncommitted patch and untracked files (never secrets, `node_modules` or build output) to a throwaway worktree on the mini and runs `bin/verify` there. HEAD must be on an origin branch. `--help` lists the flags and exit codes. Paste its `THOVEN_VERIFY` block verbatim, `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END`; `concurrency: 1` in it means the mini was busy. When the mini is unreachable, report verify blocked.
+For focused feedback, use the target branch for the comparison, including the integration branch for a project ticket. The mini accepts an unpushed commit and needs a common ancestor. Add `--evidence-only` for a lookup. Report selected and executed checks, reuse, first failures and unverified risks. Broaden any missing proof.
+
+For an integration landing in main or on Andres's request, run `remote-verify --base <comparison ref>` from the laptop checkout. It sends the pushed HEAD, tracked patch and eligible untracked files to a throwaway worktree on the mini and runs `bin/verify`. An excluded tracked change blocks the capture. Paste the validated `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END` block. If verification fails, report the first failure and log location. A missing block cannot prove a pass.
 
 **Done when:** the block is in your report, with each FAIL row fixed or raised by name.
 
@@ -44,7 +47,7 @@ log=<scratch dir>/<run>.log
 until grep -q '^RUN_END' "$log"; do sleep 5; done; tail -n 40 "$log"     # Monitor
 ```
 
-Wrap a `mini-run -- thoven/bin/remote-check …` call the same way. macOS has no `timeout`, so `timeout_ms` is the bound.
+Wrap a `mini-run --mirror …` call the same way. macOS has no `timeout`, so `timeout_ms` is the bound.
 
 **Done when:** `RUN_END` is in the log and you have read its exit code and the run's last lines.
 
