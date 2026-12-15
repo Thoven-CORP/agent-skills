@@ -16,7 +16,7 @@ An idea that serves no written job goes to Cut.
 
 Skip this when Andres or real records already supply five or more ideas.
 
-- **Volume.** A subagent drafts 20 or more one-line ideas for the job, practical and ambitious mixed, three of them "that's crazy, but…". Merge overlaps into themes.
+- **Volume.** Draft 20 or more one-line ideas for the job, practical and ambitious mixed, three of them "that's crazy, but…". Merge overlaps into themes.
 - **Constraint removal.** Drop one constraint at a time (time, skill, technology) and ask what the actor would do then. Keep the part software can do.
 - **Worst idea.** Write the worst version on purpose, then invert it: "parents wait a month for news" becomes news after every lesson.
 - **Analogy.** Borrow a mechanic from an adjacent industry. Check every mechanic aimed at children against [pincus.md](sources/pincus.md), "Do not import", before it joins the list.
