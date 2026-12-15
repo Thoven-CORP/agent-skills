@@ -21,7 +21,7 @@ Done when every finding reply has one cause and the evidence that shows it.
 
 ## Group by cause
 
-One root cause is one finding, with every location it shows up in. Then group the product bugs so one agent can fix a group in one round on one branch: same module or same cause, no product call inside it. A group that needs a product call becomes one question to Andres. Done when every product bug sits in exactly one group and each group names its locations (`file:line`, route, recording timestamp).
+One root cause is one finding, with every location it shows up in. Then group the product bugs so one agent can fix a group in one round on one branch: same module or same cause, no call of Andres's inside it. A group that needs his call (law, "Decide what a source settles") becomes one question to him. Done when every product bug sits in exactly one group and each group names its locations (`file:line`, route, recording timestamp).
 
 ## Report
 
