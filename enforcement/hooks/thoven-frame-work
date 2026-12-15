@@ -26,6 +26,6 @@ touch "$state/framed"
 jq -n --arg t "$ticket" '{
   hookSpecificOutput: {
     hookEventName: "UserPromptSubmit",
-    additionalContext: ("Before the first edit for " + $t + ": read the ticket in full from Linear, including its comments, and open with your plan: the goal in your own words, the roles and journeys the change reaches, how you will prove each, and what you leave out (dispatch-work brief.md). Ask Andres only product questions; decide architecture and edge cases yourself and state them.")
+    additionalContext: ("Before the first edit for " + $t + ": read the ticket in full from Linear, including its comments, and open with your plan: the goal in your own words, the roles and journeys the change reaches, how you will prove each, and what you leave out (dispatch-work brief.md). Ask Andres only what no source settles (law, \"Decide what a source settles\"); decide the rest and state it.")
   }
 }'
