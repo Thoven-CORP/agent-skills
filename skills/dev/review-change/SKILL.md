@@ -18,11 +18,10 @@ decides what each one becomes.
 ## 1. Pin the diff
 
 The base is the SHA the work started from (the brief's WHERE line) or the merge-base with the PR's
-target. Run `git rev-parse <base> HEAD`, `git diff --stat <base>...HEAD` and
-`git log --oneline <base>..HEAD`, and keep the head SHA.
+target. Keep the head SHA: step 5 records the pass against it.
 
-**Done when:** both SHAs resolve and the diff is not empty. A bad ref or an empty diff stops here
-with a one-line report.
+**Done when:** both SHAs resolve and `git diff <base>...HEAD` is not empty. A bad ref or an empty
+diff stops here with a one-line report.
 
 ## 2. Gather the sources
 
@@ -42,18 +41,15 @@ with a one-line report.
   The Spec axis ends with one line on whether that evidence fits this diff's risk. No fixed amount is owed:
   a docs change needs none, and a diff that touches money, sign-in, student privacy or a payload field names
   the one check that would fail if it were wrong, by spec or test path. Thin evidence asks for that path or
-  for `thoven-check` at the head; it never asks a ticket branch for a full suite or a full verify, which run
-  only when an integration branch lands or Andres asks (check-build `references/branch-lands.md`,
-  "Full verify"). On THV-1721 a review asked for the full backend suite, and three full runs followed
-  where `thoven-check` (241 examples) found the 50 failures; the Bash guard now refuses that full run
-  once `thoven-check` passed at the head.
+  for `thoven-check` at the head, never a full suite or full verify (law, "Check once"; on THV-1721 that ask
+  cost three full runs, and the Bash guard now refuses the run).
 
 **Done when:** every source is a path or URL in hand, or named as missing.
 
 ## 3. Run the axes in parallel
 
-Launch every axis in one message, each a fresh `general-purpose` subagent on `opus` at `high`
-(`~/.claude/pstack-models.md`, "substantive reviews"). Each prompt carries the diff command, the
+Launch every axis in one message, each a fresh `general-purpose` subagent on the model and effort
+`~/.claude/pstack-models.md` sets for substantive reviews. Each prompt carries the diff command, the
 commit list, its axis's sources by path, and the builder's `kind=report` reply, which main pastes
 into the prompt whole: an axis subagent is refused the board CLI.
 
@@ -96,9 +92,9 @@ PR's tree:
 ~/thoven/agent-skills/enforcement/bin/review-record <head sha> "<the count line from step 4>"
 ```
 
-`review-record` is the record's only writer; the Bash guard refuses any other command that names
-the record's path, and holds `gh pr merge --auto` until the record exists for the SHA it names with
-`--match-head-commit` (`enforcement/rules/branches-and-prs.md`, "Merge gate"). The fix round
+`review-record` is the record's only writer, and the Bash guard holds `gh pr merge --auto` until the
+record exists for the SHA it names with `--match-head-commit` (`enforcement/rules/branches-and-prs.md`,
+"Merge gate"). The fix round
 that answers this review is the review's own last step, on the same PR, and gets no second review
 ([dispatch-work review.md](../dispatch-work/references/review.md), "Handling findings", step 4):
 once its checks pass, write the record for the fix head with this review's count line, adding
