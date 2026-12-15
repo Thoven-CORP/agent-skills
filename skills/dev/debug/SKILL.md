@@ -24,7 +24,7 @@ Read the section of [references/common-errors.md](references/common-errors.md) t
 
 ## 2. Build a red loop
 
-Name one command that drives the real code path and asserts the user's exact symptom, and run it. In order of preference: a failing test at the seam that reaches the bug, a curl against the local backend, an `agent-browser` walk, a replayed production payload, a `git bisect run` harness, an old-versus-new differential. For a production-only bug, start from the real record (law, "Own what you find": name one environment and id). Tighten it until it runs in seconds and gives the same verdict every run; for an intermittent bug, raise the reproduction rate until it is debuggable.
+Name one command that drives the real code path and asserts the user's exact symptom, and run it. In order of preference: a failing test at the seam that reaches the bug, a curl against the local backend, an `agent-browser` walk, a replayed production payload, a `git bisect run` harness, an old-versus-new differential. For a production-only bug, start from the real record (law, "Stay on the outcome": name one environment and id). Tighten it until it runs in seconds and gives the same verdict every run; for an intermittent bug, raise the reproduction rate until it is debuggable.
 
 When no loop is possible, stop, list what you tried, and ask for access, a captured artifact or temporary instrumentation. Reading code to build a theory before the loop exists is the failure this step prevents.
 
