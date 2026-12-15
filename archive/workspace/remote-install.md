@@ -5,7 +5,7 @@ Mac mini. Include the third-party catalog and project-local skills. Keep Codex s
 
 ## Read the inventory and release gate
 
-Read [development-environment.json](development-environment.json) before installing. Its snapshot
+Read [development-environment.json](../../skills/dev/workspace/references/development-environment.json) before installing. Its snapshot
 contains 301 global skill folders, 273 lock entries across 26 sources, 30 project-local skill
 folders, and 29 user-scoped Claude plugins. Seventeen plugins are enabled and twelve are disabled.
 The source checkout contributes 71 canonical development skills, the folders under `skills/dev`, including `run-on-mini`.
