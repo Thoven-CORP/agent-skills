@@ -5,7 +5,7 @@ type: research
 description: "Prompt template for research, analysis, and investigation tasks"
 triggers:
   - "research", "investigate", "analyze", "compare", "evaluate options"
-frameworks: [react-reasoning-acting, structured-output]
+frameworks: [structured-output]
 ---
 
 # Research Prompt Template
@@ -27,7 +27,7 @@ frameworks: [react-reasoning-acting, structured-output]
 7. **Citation Requirements** — How to reference sources
 
 ## Framework
-**ReAct + `/swarm`.** Fan out parallel read-only scouts via `/swarm` (primary sources, prior art, codebase mechanism) into one lossless strong synthesis pass. When investigating an apparent tool, API or library limit, use `/first-principles` to trace the mechanism and end with a spike and measurable gate. Walk any open call one per message with `/decisions`.
+**Cited sources + `/swarm` when the question splits.** When it splits into independent sources (primary docs, prior art, the codebase mechanism), `/swarm` fans them out into one lossless strong synthesis pass. When investigating an apparent tool, API or library limit, use `/first-principles` to trace the mechanism and end with a spike and measurable gate. Walk any open call one per message with `/decisions`.
 
 ## Example
 
