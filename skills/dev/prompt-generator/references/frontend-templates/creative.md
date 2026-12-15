@@ -14,7 +14,6 @@ frameworks: [divergent-prompting, crispe-experiment]
 - [ ] Clear goal statement
 - [ ] Scope boundaries (in/out)
 - [ ] Success criteria
-- [ ] Output format specified
 - [ ] Divergent exploration boundaries
 - [ ] Constraint parameters (which contracts apply)
 - [ ] Evaluation criteria for ideas
