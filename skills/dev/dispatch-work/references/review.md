@@ -29,7 +29,7 @@ each before fixing it: a bad seed, a stale import, or code already due for delet
 product bug. When Andres asks to review a PR in chat, walk him through it with `/pr-brief`.
 
 1. **Group by root cause.** Findings with one cause are one item, with every location.
-2. **Fix or raise each item** (law, "Decide what a source settles"). What the intent shows how to fix is fixed: on sight by main when small, in the fix round otherwise. One that needs Andres's call goes to him via `/decisions` with main's pick, and nothing it touches is built until he answers. A class that repeats becomes one lint or codemod sweep, never a list of items. A missed role, wrong flow or broken ruling also fixes the brief, ticket or skill that let it through.
+2. **Fix or raise each item** (law, "Decide what a source settles"). An item whose finding quotes a source line that shows what right looks like is fixed in the fix round. One with no such line goes to Andres via `/decisions` with main's pick, and nothing it touches is built until he answers. A class that repeats becomes one lint or codemod sweep, never a list of items. A missed role, wrong flow or broken ruling also fixes the brief, ticket or skill that let it through.
 
 3. **The fix round.** One fresh builder per cause, with brief.md "Fix round"; causes that share a
    file go to one builder. Each cause names the journey or ruling it restores, so every round
