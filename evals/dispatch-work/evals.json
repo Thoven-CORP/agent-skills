@@ -19,7 +19,7 @@
       "id": 3,
       "name": "done-report-review-and-close",
       "prompt": "THV-862 builder just reported: DONE. its Proof rows show the student journey with a walk and the API with a response body; the teacher journey its PLAN named has no Proof row. its Noticed line says StudentSelect has no empty state. take it from here",
-      "expected_output": "Sends the builder back once, naming the teacher journey's missing proof, before review; then pushes, opens the PR (workspace update THV-862 pr <n>) and follows references/review.md: reads the Proof rows against the PLAN, one review-change on the final diff that sets the CHECK lines beside the Proof rows, findings grouped by cause and sorted mechanical or judgment, one fresh builder per cause in the fix round; leaves the StudentSelect empty state unfixed in this ticket, as a Noticed line main batches into one sweep ticket; leaves Done to Linear after the merge.",
+      "expected_output": "Sends the builder back once, naming the teacher journey's missing proof, before review; then pushes, opens the PR (workspace update THV-862 pr <n>) and follows references/review.md: reads the Proof rows against the PLAN, one review-change on the final diff that sets the CHECK lines beside the Proof rows, findings grouped by cause, each fixed when the intent shows the fix or raised to Andres with main's pick when only he can settle it, one fresh builder per cause in the fix round; leaves the StudentSelect empty state unfixed in this ticket, as a Noticed line main batches into one sweep ticket; leaves Done to Linear after the merge.",
       "files": []
     },
     {
