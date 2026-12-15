@@ -20,11 +20,12 @@ A block holds when each clause of its When line holds: the question it names tak
 
 ## Composing steps
 
-When two or more blocks hold, merge their steps into one list. Done when the gate passes on it.
+When two or more blocks hold, merge their steps into one list. Done when `scripts/workflow-blocks.py check` passes on it.
 
 - Each skill leads one step. A skill two blocks share, or a modifier repeats, keeps one step.
 - Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
 - The plain build steps become one step.
+- Quality passes are not steps (below).
 - Steps from a block that runs in main go under Main steps, after the Checks. The brief leaves Main steps out, so the builder never loads them; main runs them after the builder's REPORT.
 
 ## Blocks
@@ -40,7 +41,6 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 2. /building-components: why the API composes and every state is reachable, done when every state renders in the lab.
 3. /animate: why a moving part gets one motion decision, done when duration, easing and reduced motion are set. Skip when nothing moves.
 4. /better-accessibility: why a keyboard and a screen reader reach every control, done when the keyboard path completes the task.
-5. /interface-review: why one whole-surface pass catches what the parts missed, done when no P1 is open.
 
 ### screen-from-frame
 
@@ -51,7 +51,6 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 2. /build-design: why a new screen is built from its frame under the law's "Authority", done when each frame region renders in code.
 3. /state-machine: why every state is seen once, done when the switcher shows every state. Skip under four reachable states.
 4. /qa-design: why the built screen is judged by eye against its frame under the law's "Authority", done when each lens has a verdict.
-5. /interface-review: why one whole-surface pass runs before review, done when no P1 is open.
 
 ### design-exploration
 
@@ -78,7 +77,7 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 
 1. /debug: why the fix lands at the cause, done when the module and the cause are named in the report. Use /diagnosing-bugs instead when no loop goes red on the bug yet; escalate to /first-principles if blocked by an apparent tool, API or library limit instead of adding a workaround.
 2. /write-tests: why the bug stays fixed, done when a test fails without the fix and passes with it.
-3. /check-build: why the touched files are checked, done when lint, type-check and that test pass at the head SHA.
+3. /check-build: why the fix is proven for each role that hit the bug, done when each journey's proof shows the outcome at the head SHA.
 
 ### stateful-flow
 
@@ -97,8 +96,6 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 1. /api-design: why the six lenses check real call sites and module boundaries before code moves, done when the target call-site shapes and encapsulation seams are written down.
 2. /architect: why the new shape is sketched before the move, done when each piece of state has one owner and the types and signatures are written down.
 3. Refactor to that shape, done when the old seams have no callers left.
-4. /simplify: why dead layers, duplicate state and pass-through indirection are deleted before review, done when removed paths stay green under the build checks.
-5. /thermo-nuclear-code-quality-review: why the result is held to a strict maintainability bar, done when every finding is fixed or answered.
 
 ### risky-change
 
@@ -147,11 +144,15 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 5. /publish: why the change reaches production, done when the SHA runs where intended. Skip when the ticket does not deploy.
 6. /babysit-pr: why the PR is watched to merge, done when the PR is merged.
 
+## Quality passes
+
+A block holds the steps its outcome needs, not every quality pass. /deslop, /simplify, /interface-review and an architecture pass (/thermo-nuclear-code-quality-review) are a menu the builder's report offers (dispatch-work `references/brief.md`, REPORT), and main or Andres picks from it.
+
 ## Modifiers
 
 - **Size narrow:** the Principles line only, no extra step.
 - **Size wide:** /architect first, before any block's steps, done when each piece of state has one owner (`~/thoven/agent-skills/enforcement/rules/architecture-judgment.md`).
-- **Size large:** split the work with [design-a-workflow.md](design-a-workflow.md). Each unit gets its own Workflow, and a unit that still spans more than one surface runs /poteto-mode as its first step, done when its playbook is picked. This is the one rule for /poteto-mode in a Workflow.
+- **Size large:** split the work into sub-issues of the parent with [design-a-workflow.md](design-a-workflow.md), each with its own Workflow. A sub-issue that still spans more than one surface runs /poteto-mode as its first step, done when its playbook is picked. This is the one rule for /poteto-mode in a Workflow.
 - **Decision open paths:** /prototype, or /variant for one component on one axis.
 - **Decision contested:** /interrogate before the build.
 - **Decision measurable:** the path-choice block.
