@@ -234,16 +234,34 @@ def test_environment(root, locks):
 def missing(files, reason):
     return False, [], [{'file': files[0], 'line': None, 'reason': reason}], 0
 
-def execute(root, check, base, request_lock):
+def take_lock(lock, label):
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        started = time.monotonic()
+        print('THOVEN_CHECK_WAIT ' + label, file=sys.stderr, flush=True)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return time.monotonic() - started
+    return 0.0
+
+
+def execute(root, check, base, request_lock, timing):
+    def run_selected(*args, **kwargs):
+        started = time.monotonic()
+        try:
+            return subprocess.run(*args, **kwargs)
+        finally:
+            timing['runner_seconds'] += time.monotonic() - started
+
     kind, files = check['kind'], check['files']
     if kind == 'related' and len(files) > 1:
-        results = [execute(root, {**check, 'files': [file]}, base, request_lock) for file in files]
+        results = [execute(root, {**check, 'files': [file]}, base, request_lock, timing) for file in files]
         return (all(x[0] for x in results), sorted({f for x in results for f in x[1]}),
                 [f for x in results for f in x[2]], sum(x[3] for x in results))
     if kind == 'static':
         if any(not f.lower().endswith(('.md', '.mdx', '.txt', '.rst')) for f in files):
             return missing(files, 'unsupported static input')
-        p = subprocess.run(['git', 'diff', '--check', base, 'HEAD'], cwd=root, text=True,
+        p = run_selected(['git', 'diff', '--check', base, 'HEAD'], cwd=root, text=True,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(request_lock.fileno(),))
         if p.returncode > 1 or p.returncode < 0:
             if not p.stdout:
@@ -271,15 +289,15 @@ def execute(root, check, base, request_lock):
             if not lockpath:
                 raise ValueError('RSpec requires the shared verify lock')
             with open(lockpath, 'a') as verify_lock:
-                fcntl.flock(verify_lock, fcntl.LOCK_EX)
+                timing['verification_wait_seconds'] += take_lock(verify_lock, 'shared verification')
                 locks = request_lock.fileno(), verify_lock.fileno()
                 with test_environment(root, locks) as env:
-                    p = subprocess.run(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env, pass_fds=locks)
+                    p = run_selected(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env, pass_fds=locks)
         else:
             # The unit config names its own report file. Keep both reporters in
             # the private run directory, and never reinstall under a frozen input.
             env = {**os.environ, 'VITEST_JSON_OUT': str(report), 'pnpm_config_verify_deps_before_run': 'false'}
-            p = subprocess.run(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env,
+            p = run_selected(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env,
                                pass_fds=(request_lock.fileno(),))
         try:
             data = json.loads(report.read_text())
@@ -350,16 +368,9 @@ def main():
     request = {'identity': before, 'plan': selected}
     key = digest(encoded(request))
     prep = time.monotonic() - started
-    lock_started = time.monotonic()
     with (store / (key + '.lock')).open('a') as lock:
-        waited = False
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            waited = True
-            fcntl.flock(lock, fcntl.LOCK_EX)
-        wait = time.monotonic() - lock_started
-        if waited and capture(root, args.base) != (before, selected):
+        wait = take_lock(lock, 'identical request')
+        if wait and capture(root, args.base) != (before, selected):
             raise ValueError('inputs changed while waiting for evidence')
         signing_key = secret(store)
         path = store / (key + '.json')
@@ -380,12 +391,13 @@ def main():
         if args.evidence_only:
             raise ValueError('no completed matching evidence')
         results = []
+        timing = {'runner_seconds': 0.0, 'verification_wait_seconds': 0.0}
         execution = time.monotonic()
         first_feedback = None
         for check in selected['checks']:
             step = time.monotonic()
             try:
-                ok, actual, failures, count = execute(root, check, before['merge_base'], lock)
+                ok, actual, failures, count = execute(root, check, before['merge_base'], lock, timing)
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 print('thoven-check: %s setup failed: %s' % (check['kind'], str(exc) if isinstance(exc, ValueError) else type(exc).__name__), file=sys.stderr, flush=True)
                 ok, actual, failures, count = missing(check['files'], 'check setup failed')
@@ -397,7 +409,7 @@ def main():
                   (check['kind'], 'pass' if ok else 'fail', ','.join(check['files']),
                    ' failures=' + ','.join(str(f['file']) + (':' + str(f['line']) if f['line'] else '') for f in failures) if failures else ''),
                   file=sys.stderr, flush=True)
-        execution_seconds = time.monotonic() - execution
+        execution_seconds = time.monotonic() - execution - timing['verification_wait_seconds']
         after, final_selection = capture(root, args.base)
         drift = [name for name in before if before[name] != after[name]]
         if final_selection != selected:
@@ -408,7 +420,8 @@ def main():
         code = 0 if complete and not selected['unverified'] and all(r['pass'] for r in results) else 1
         saved = {'request': request, 'complete': complete, 'exit': code, 'results': results,
                  'original_timing': {'elapsed_seconds': round(time.monotonic() - started, 3),
-                 'preparation_seconds': round(prep, 3), 'execution_seconds': round(execution_seconds, 3),
+                 'preparation_seconds': round(prep, 3), 'execution_seconds': round(execution_seconds, 6),
+                 **{k: round(v, 6) for k, v in timing.items()},
                  'first_feedback_seconds': round(first_feedback, 3) if first_feedback is not None else None}}
         envelope = {'evidence': saved, 'mac': hmac.new(signing_key, encoded(saved), hashlib.sha256).hexdigest()}
         with tempfile.NamedTemporaryFile(mode='w', dir=store, delete=False) as out:
