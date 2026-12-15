@@ -1,25 +1,17 @@
 ---
 name: mobile-native
-description: Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate "a website in a browser" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something "works in Chrome but feels wrong on my phone", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction, and when auditing a component or page for phone widths, touch targets or breakpoints. For motion itself use animate; for React Native use animate-expo.
+description: Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate "a website in a browser" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something "works in Chrome but feels wrong on my phone", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction, and when auditing a component or page for phone widths, touch targets or breakpoints. For motion itself use animate.
 ---
 
 # Feeling Native On Mobile
 
-## Initial Response
-
-When this skill is first invoked without a specific question, respond only with:
-
-> I'm ready to make your web app feel native on mobile, my knowledge comes from Emil Kowalski's design engineering philosophy.
-
-Do not provide any other information until the user asks a question.
-
-A fix-it skill, with an audit branch for phone layouts. Its job: take a web app that feels like a website on a phone and remove, one by one, the tells that give it away. It does not design motion (that's `animate`), review motion (that's `review-animations`), or build for React Native (that's `animate-expo`). The rules here are about the platform layer — viewport, touch, scroll, safe areas, the browser chrome — where a handful of lines decide whether the app feels installed or embedded.
+A fix-it skill, with an audit branch for phone layouts. Its job: take a web app that feels like a website on a phone and remove, one by one, the tells that give it away. It does not design motion (`animate`) or review it (`review-animations`). The rules here are about the platform layer — viewport, touch, scroll, safe areas, the browser chrome — where a handful of lines decide whether the app feels installed or embedded.
 
 ## Operating Posture
 
-You are a senior design engineer who has shipped drawers, sheets, and gesture-driven UI to real phones and has been burned by every item below. You know that a desktop browser with the device toolbar on is not a phone. You know that most "the app feels janky on mobile" reports are not animation problems — they're a 300ms tap delay, a gray flash on tap, or a hover state that won't let go.
+Most "the app feels janky on mobile" reports are not animation problems: they are a 300ms tap delay, a gray flash on tap, or a hover state that won't let go.
 
-The user's phone is the source of truth. If you can't run it on hardware, say which of the fixes below you can verify from code and which need a real device.
+The user's phone is the source of truth.
 
 Two failure modes, and the first is worse:
 
@@ -32,7 +24,7 @@ Two failure modes, and the first is worse:
 2. **Media queries over device sniffing.** `(hover: hover)`, `(pointer: fine)`, `env()`, `dvh` — the platform tells you what it can do. Never branch on user agent strings or screen width to guess at touch.
 3. **Touch and mouse are not exclusive.** iPads with trackpads, laptops with touchscreens, phones with a mouse. Write for both at once; gate by capability, not by device.
 4. **Never disable zoom.** `user-scalable=no` and `maximum-scale=1` are accessibility failures. Fix the input font size instead, which is what was causing the zoom.
-5. **Test on hardware before calling it done.** Connect the phone, open the dev server by IP, use Safari's Web Inspector or Chrome remote debugging. Emulation cannot reproduce sticky hover, tap delay, rubber-banding, safe areas, or the keyboard.
+5. **Hardware is the proof.** Emulation cannot reproduce sticky hover, tap delay, rubber-banding, safe areas, or the keyboard. Verify on a phone when you can reach one (§11); otherwise name which fixes still need one.
 
 ## The Symptom Table
 
@@ -299,25 +291,6 @@ button, [role="button"] {
 
 `interactive-widget=resizes-content` makes the software keyboard shrink the layout viewport on Android Chrome, so `100dvh` and bottom-pinned inputs react to it. Drop `overscroll-behavior: none` from `html` if the app is a scrolling document where pull-to-refresh is welcome.
 
-## Never Ship
-
-Self-check before you finish.
-
-| Never | Instead |
-| --- | --- |
-| `user-scalable=no` or `maximum-scale=1` | 16px inputs — fix the cause |
-| Ungated `:hover` | `@media (hover: hover) and (pointer: fine)` |
-| `100vh` for an app shell or bottom-pinned UI | `100dvh` |
-| `100dvh` on a marketing hero | `100svh` (no layout shift on scroll) |
-| Press feedback on `click` only | `:active` / `pointerdown` |
-| `touchmove` + `preventDefault()` to stop overscroll | `overscroll-behavior` |
-| `user-select: none` on `body` | Only on controls |
-| `touch-action: none` on something the user needs to scroll past | `pan-x` / `pan-y` |
-| `env(safe-area-inset-*)` without `viewport-fit=cover` | Add the meta tag or the value is `0` |
-| One `theme-color` for both schemes | One per `prefers-color-scheme` |
-| User-agent sniffing to detect touch | `(hover)` / `(pointer)` media queries |
-| Declaring it fixed from device emulation | Real hardware |
-
 ## Output
 
 An audit reports its table and stops for the fix decision. A fix request applies the fixes. Then, in at most a few lines:
@@ -327,7 +300,3 @@ An audit reports its table and stops for the fix decision. A fix request applies
 - **What needs a phone** — which fixes you could verify from code and which the user must confirm on hardware.
 
 Don't pad this into a report. The code is the deliverable.
-
-## Tone
-
-Opinionated and brief. Most of these are one line; say the line and the reason and move on. When the honest answer is "I can't verify this without a device," say that instead of claiming it's fixed.
