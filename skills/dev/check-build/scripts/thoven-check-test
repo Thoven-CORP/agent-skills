@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Exercise the public CLI against disposable, synthetic committed repositories."""
+import fcntl
 import json
 import os
 import pathlib
+import select
 import shutil
 import signal
 import subprocess
@@ -251,8 +253,23 @@ open(sys.argv[sys.argv.index('--out') + 1], 'w').write(json.dumps(report))
         rejected = subprocess.run(cmd, cwd=be, env=self.env, text=True, capture_output=True)
         self.assertNotEqual(rejected.returncode, 0)
         self.env['TEST_DATABASE_URL'] = 'postgresql://localhost/neondb_test_fixture'
-        accepted = subprocess.run(cmd, cwd=be, env=self.env, text=True, capture_output=True)
-        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        with open(self.env['THOVEN_VERIFY_LOCK'], 'a') as gate:
+            fcntl.flock(gate, fcntl.LOCK_EX)
+            with subprocess.Popen(cmd, cwd=be, env=self.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as accepted:
+                # Hold the same lock as a full verify. Progress must arrive before we release it.
+                readable, _, _ = select.select([accepted.stderr], [], [], 10)
+                notice = accepted.stderr.readline() if readable else ''
+                started_while_waiting = (self.root / 'trace').exists()
+                fcntl.flock(gate, fcntl.LOCK_UN)
+                out, err = accepted.communicate(timeout=30)
+        self.assertEqual(accepted.returncode, 0, err)
+        self.assertIn('THOVEN_CHECK_WAIT shared verification', notice)
+        self.assertFalse(started_while_waiting)
+        timing = json.loads(out.splitlines()[0])['original_timing']
+        self.assertGreater(timing['verification_wait_seconds'], 0)
+        self.assertGreater(timing['runner_seconds'], 0)
+        self.assertLessEqual(timing['runner_seconds'], timing['execution_seconds'])
+        self.assertLessEqual(timing['execution_seconds'] + timing['verification_wait_seconds'], timing['elapsed_seconds'] + .001)
         trace = self.root / 'trace'
         steps = trace.read_text().splitlines()
         self.assertEqual([s.split()[0] for s in steps], ['createdb', 'rails', 'dropdb'])

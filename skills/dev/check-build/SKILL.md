@@ -33,7 +33,7 @@ For a defect, show the behavior on the base beside the corrected result on the h
 
 ## 3. Report
 
-Per journey: the role, the proof and why it fits, its result, host and SHA. Include commands, resolved base, inputs, selected and executed checks, reuse, first failures and skipped checks. In a build, reply each as `--label kind=check` in its thread; in main's own session, paste them in the reply. Separate preparation, execution and elapsed time. Count overlapping waits once and report runner time separately.
+Per journey: the role, the proof and why it fits, its result, host and SHA. Include commands, resolved base, inputs, selected and executed checks, reuse, first failures and skipped checks. In a build, reply each as `--label kind=check` in its thread; in main's own session, paste them in the reply. `THOVEN_CHECK_WAIT` identifies the lock when a check queues. Separate preparation, verification wait, execution and elapsed time. Count overlapping waits once and report runner time separately.
 
 Compare first useful feedback and verification per change on matched inputs. Track time from completion to merge, confirmed false failures per 100 comparable first attempts, removals for unreliability, duplicate runs, spend at comparable volume and production escapes. Mark unobserved fields unknown.
 
