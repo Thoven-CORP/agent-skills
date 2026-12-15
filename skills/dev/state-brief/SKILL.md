@@ -58,7 +58,7 @@ Each machine has one owner, and every write goes through it.
 | A backend record's lifecycle | A module under `app/domain/` that owns every write to the status column. Each transition is one compare-and-set or runs under `with_lock`, and only the caller whose update moved the row runs the effects | `app/domain/consent/attempts.rb` |
 | Background work | A solid_queue job that reads the row again and calls the domain transition. A retry reaches the same end state | `app/jobs/consent/reconcile_job.rb` calls `Consent::Attempts.reconcile!` |
 
-Adding a state library is a dependency decision for Andres. Propose one only when the machine needs spawned actors or timers across parallel regions that a reducer would have to build by hand.
+Add a state library only when the machine needs spawned actors or timers across parallel regions that a reducer would have to build by hand, and say why in the Architecture document.
 
 A status value the frontend shows is a payload field. It belongs in the Architecture document's Data and contract section, because both repos' suites stay green when it drifts.
 
@@ -90,8 +90,8 @@ Done when: every invariant has a check or names the type that enforces it, and e
 
 ## 6. Draw it and record it
 
-- **Diagram.** When statechart ran, its `chart.mmd` is the diagram, because it was checked rather than drawn. Otherwise write a Mermaid `stateDiagram-v2` from the transition table, with compound states as nested blocks and parallel regions split by `--`. For a flow across services, add a `sequenceDiagram`. Put the diagram on a page made with the `visual-artifacts` skill and open it (where diagrams go: andres-mode, "Documents default to visual").
-- **Record.** The transitions, owner and invariants go in the Project's Architecture document, under State rules, numbered A1, A2 …; status payload fields and enum changes go under Data and contract. Write them as workspace's `references/writing-standard.md` says, through the `workspace` skill or to the path the issue's `Writes to:` line names. The HTML page is only a view of it.
+- **Diagram.** When statechart ran, its checked `chart.mmd` is the diagram. Otherwise write a Mermaid `stateDiagram-v2` from the transition table, with compound states as nested blocks and parallel regions split by `--`. For a flow across services, add a `sequenceDiagram`. Put the diagram on a page made with the `visual-artifacts` skill and open it (where diagrams go: andres-mode, "Documents default to visual").
+- **Record.** The transitions, owner and invariants go in the Project's Architecture document, under State rules, numbered A1, A2 …; status payload fields and enum changes go under Data and contract. Write them through the `workspace` skill, or to the path the issue's `Writes to:` line names. The HTML page is only a view.
 
 Done when: the page is open with its path in the reply, and the Architecture sections are written and read back.
 
