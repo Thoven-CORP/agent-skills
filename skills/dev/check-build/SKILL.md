@@ -1,55 +1,45 @@
 ---
 name: check-build
-description: The builder's check loop. Use while building, before saying work is done, and when landing a branch or arming `gh pr merge --auto`, to pick the narrowest check, run lint and type-check on touched files, and run the tests a commit reaches once.
+description: The builder's proof that a change's outcome works for each journey it reaches, plus the gates (lint, type-check, thoven-check). Use while building, before saying work is done, and when landing a branch or arming `gh pr merge --auto`.
 ---
 
 # Check build
 
-The builder proves its change with the narrowest check that goes red when the change is wrong, plus lint and type-check on the files it touched (law, "Check once"). On a ticket branch that is the whole proof, ending in step 4's `THOVEN_CHECK pass`; the full suite and full verify are [references/branch-lands.md](references/branch-lands.md), "Full verify". The repo's `TESTING.md` owns the commands; this file owns the order.
+Proof is a demonstration, per journey, that the outcome works for each role the change reaches. Lint, type-check and `thoven-check` are gates: they show nothing broke, not that the outcome works. A full suite proves no regressions and is never an exit criterion. The repo's `TESTING.md` owns the commands.
+
+## 1. Prove each journey
+
+Take the roles and journeys from your plan, not only the ones the exit criteria name, and give each the proof that fits the change:
+
+| Change | Proof |
+|---|---|
+| UI | A walk or capture as that role with `agent-browser`, at the persona's viewport, named in the report |
+| API or payload | A request against the local backend and its response body |
+| Core mechanism (scheduling, money, privacy, sign-in, the FE↔BE contract) | A test at the seam (`write-tests`) |
+
+Run each proof on the base and again on the head. A proof that never showed the old behaviour proves the mock, not the fix.
+
+**Done when:** every journey's proof shows the outcome, with its base run beside it.
+
+## 2. Run the gates
+
+- Lint and type-check the touched files (the changed-file rows of `TESTING.md`). Whole-repo lint is CI's.
+- Commit, then run `scripts/thoven-check` (in this skill's folder) from the repo root. It runs the tests the commit's diff reaches once (frontend `vitest related`, backend `bin/verify --print-draft-specs`) and saves the result under the SHA. It runs on the mini whenever the Bash guard routes it there (`run-on-mini`); the laptop runs no suite.
+- A full suite or full verify runs only when an integration branch lands in `main` or Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify").
+
+**Done when:** `thoven-check` printed `THOVEN_CHECK pass` for HEAD, or each first failure is fixed at its cause or raised by name (law, "Check once"). For each file a `THOVEN_CHECK_UNRUN` line names, run a spec that covers it, or say in the report why none is owed.
+
+## 3. Report
+
+Per journey: the role, the proof and why it fits, its result, host and SHA. Then each gate's result line and every check you skipped. In a build, reply each as `--label kind=check` in its thread; in main's own session, paste them in the reply. Then stop.
 
 ## Pitfalls
 
-- Save the `Randomized with seed` line and the failure message from a spec's first failing run, and rerun that seed to reproduce it. A failure that does not reproduce on the seed is still a finding: it leaves the gate through the quarantine with an owner ticket (`TESTING.md`). Keep batch output whole, since a filter that drops the seed loses the repro. (2026-11-18)
+- Save the `Randomized with seed` line and the failure message from a spec's first failing run, and rerun that seed to reproduce it. A failure that does not reproduce on the seed leaves the gate through the quarantine with an owner ticket (`TESTING.md`). Keep batch output whole, since a filter that drops the seed loses the repro. (2026-11-18)
 - Prove a failure was already on `main` without touching the shared tree: `git show origin/main:<file> | bin/rubocop --stdin <file>` for lint, a detached worktree for specs, because overwriting a file to see the base can eat another session's edit. (2026-11-18)
-- A fix justified by one browser's behaviour is proven in that browser, or the commit names the browser the proof ran in. (LEARNINGS 2026-08-08)
-- Measure layout with `agent-browser` at the persona's viewport, and name that viewport in the report. (LEARNINGS 2026-08-22)
+- A fix justified by one browser's behaviour is proven in that browser, or the report names the browser it ran in. (LEARNINGS 2026-08-08)
 
-## 1. Build the loop first
+## References
 
-Before the edit, name the one command that goes red when the work is wrong: a test at the seam the change touches, a curl against the local backend, a script. Run it once and see it red (or see it pass on the base, for a refactor).
-
-**Done when:** the command and its first output are in your notes.
-
-## 2. Lint and type-check the touched files
-
-Run the changed-file lint and type-check rows of the repo's `TESTING.md`. Whole-repo lint is CI's.
-
-**Done when:** both pass, or each offense is fixed.
-
-## 3. Prove it, red then green
-
-Rerun step 1's command after the change. A test that never went red proves the mock, not the fix; writing it follows `write-tests`.
-
-**Done when:** the command is green and you have its red run.
-
-## 4. Run what the commit reaches, once
-
-Commit, then run `scripts/thoven-check` (in this skill's folder) from the repo root. It picks the tests the commit's diff reaches (frontend `vitest related`, backend `bin/verify --print-draft-specs`), runs them once, and saves the result under the commit's SHA. Run again on the same SHA, it prints the saved result instead of rerunning. It runs only what the diff reaches, so it runs where you are; when the diff touches a shared module and the run pulls most of the suite, stop it and run it on the mini (`run-on-mini`).
-
-The first failure is a finding: fix its cause or raise it by name (law, "Check once").
-
-**Done when:** `thoven-check` printed `THOVEN_CHECK pass` for HEAD, or each failure is fixed or raised. A `THOVEN_CHECK_UNRUN` line names changed files no spec ran for: run a spec that covers each by path, or say in the report why none is owed.
-
-## 5. Report
-
-In a build, reply each check as `--label kind=check` in its thread; in main's own session, paste them in the reply.
-
-**Done when:** every command has its host, result line and SHA, and every check you skipped is named. Then stop.
-
-## When the branch lands
-
-Once per branch, before its PR into `main`, follow [references/branch-lands.md](references/branch-lands.md).
-
-## Disk
-
-Before a temporary checkout, dependency install, build or capture, read [references/disk-budget.md](references/disk-budget.md).
+- Landing a branch, once, before its PR into `main`: [references/branch-lands.md](references/branch-lands.md).
+- Before a temporary checkout, dependency install, build or capture: [references/disk-budget.md](references/disk-budget.md).
