@@ -24,7 +24,7 @@ frameworks: [structured-sections, jtbd-framing]
 3. **User Stories** — As a [role], I want [action], so that [benefit]
 4. **Success Metrics** — Quantifiable measures of success
 5. **Scope** — What's in v1, what's deferred
-6. **Non-Goals** — What we're explicitly NOT building
+6. **Non-Goals** — What we're explicitly not building
 7. **Technical Constraints** — Known limitations to design around
 8. **Open Questions** — Decisions still needed
 
