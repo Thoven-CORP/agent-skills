@@ -45,6 +45,8 @@ PLAN      Your first reply, --label kind=plan, before you change any code:
   Goal       the outcome in your own words
   Reaches    each role and journey the change reaches, from the code and journey-map's roster
   Proof      how you will prove each one works (check-build, "Prove each journey")
+  Lenses     each lens the change will fire (review-change, "Pick the lenses") and how the build
+             meets its question; the review judges the diff by the same lenses
   Leaves out what you will not do, and why
           Tell main its id with SendMessage, then read code while main reads it. Before your
           first commit, read the thread: a main reply under the plan corrects it.
