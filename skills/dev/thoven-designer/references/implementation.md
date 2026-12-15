@@ -4,12 +4,12 @@ Use for a specific system lookup, component audit, or implementation check. Visu
 
 ## Pitfalls
 
-- Use the assigned colour step as is, without converting, re-measuring or comparing it to stock Tailwind; a suspected palette inconsistency goes to its own ticket. (LEARNINGS 2026-08-17)
-- In implementation take layout, copy, flow and every value from the Paper frame (`get_jsx`, `get_computed_styles`) at each width, desktop and phone, by SKILL.md "Authority". Take each loading, empty, error and pressed state the frame does not draw from `docs/design/async-states.md` and the shipped primitives (a save or send action copies the Send notes button, see Standing checks), never from a proto, whose states are a sketch. With no Paper frame, take values from tokens and ask Andres before adding a ramp role or hue to fit one. (LEARNINGS 2026-10-09, 2026-10-22; root LEARNINGS 2026-11-08)
+- Use the assigned colour step as is, without converting, re-measuring or comparing it to stock Tailwind; a suspected palette inconsistency is a Noticed line (law, "Stay on the outcome"). (LEARNINGS 2026-08-17)
+- In implementation take layout, copy, flow and every value from the Paper frame (`get_jsx`, `get_computed_styles`) at each width, desktop and phone, by SKILL.md "Authority". Take each loading, empty, error and pressed state the frame does not draw from `docs/design/async-states.md` and the shipped primitives (a save or send action copies the Send notes button, see Standing checks), never from a proto, whose states are a sketch. With no Paper frame, take values from tokens. (LEARNINGS 2026-10-09, 2026-10-22; root LEARNINGS 2026-11-08)
 - A Paper frame against a token module or shipped component is settled by the law's "Authority". When a decision and a proto or shipped component disagree with no frame to settle it, name the tier first: an enforced standard (the typefaces, anything with a token module and test) is a code defect, an emergent primitive means amend the decision, and Andres rules either way. (LEARNINGS 2026-08-28)
 - Give the ledge only to list rows that need action; every other row is flat, and each row shows the verb or its status mark, not both. A row's open action is a neutral 3D button, and the row highlight alone marks what is currently showing. (LEARNINGS 2026-08-11, 2026-10-22)
 - Render every stateful icon as a duo glyph through `components/ui/icon.tsx` with a hue, sitting straight on its row or panel with no tile behind it, and count two paths in the rendered SVG before calling the UI done. (LEARNINGS 2026-09-30, 2026-10-22)
-- Check every motion finding against `design/buttons.md` and `lib/press-tokens.ts` before relaying it, say who decided what, and give each verifier brief's MOTION section the same read. (LEARNINGS 2026-10-09)
+- Check every motion finding against `design/buttons.md` and `lib/press-tokens.ts` before relaying it and say who decided what. (LEARNINGS 2026-10-09)
 - When adding to a version Andres liked, give the new element one of that version's existing text styles and its spacing, at a peer's weight rather than a hero's. (LEARNINGS 2026-10-10)
 - Show an option the user cannot take as unselectable, like other unavailable options; a race the UI cannot prevent reads as an ordinary "just taken" and the options reload. (LEARNINGS 2026-10-14)
 
@@ -118,9 +118,7 @@ The browser is Andres's, not a scratch surface.
 
 - `components/ui/` holds primitives only (`__tests__/invariants/ui-boundary-scan.test.ts`).
 - A design that changes a component a page uses follows `DESIGN.md` “Changing a shared component” before anything is built.
-- Raw `<button>` only inside `components/ui/`. Chevrons, spinners and close buttons come from the component that owns them.
-- No raw colours. `bg-blue-600`, hand-rolled shadows and hex literals route through tokens. Write the palette name (`bg-amber-600`, `text-gray-500`, `border-gray-200`); the stock shadcn names (`bg-primary`, `text-muted-foreground`, `border-border`) are frozen.
-- `__tests__/library-use-scan.test.ts` enforces the three lines above per file: a file adds none, and a count only goes down.
+- Raw `<button>`, hand-drawn chevrons, spinners and close buttons, and raw colours (`bg-blue-600`, hand-rolled shadows, hex) fail `__tests__/library-use-scan.test.ts` and Oxlint ([check](check.md), step 2). Write the palette name (`bg-amber-600`); the stock shadcn names (`bg-primary`, `text-muted-foreground`, `border-border`) are frozen.
 - A new block gets a row in `design/blocks.registry.json` naming its purpose and who draws loading, empty and error, before `pnpm run design:catalogue` regenerates the index (frontend `CLAUDE.md`).
 - Focus rings are `:focus-visible` only.
 - The 44px tap minimum comes from the transparent hit-area pseudo-element in `design/buttons.md` (Hit target row). Never enlarge a component's visible size to meet it.
