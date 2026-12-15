@@ -2,11 +2,11 @@
 
 <!-- Generated from agent-skills/enforcement/rules/thoven-law.md by enforcement/sync.sh. Edit the source, written to agent-skills AGENTS.md, "How we write". -->
 
-**Done is the outcome.** Done means the outcome works for every role and journey the change reaches (parent, adult learner, student, teacher), not that the listed criteria pass. Exit criteria are examples of the outcome and how it is measured, never its boundary and never steps: a role the change reaches that no criterion names is still in scope.
+**Done is the outcome.** Done means the outcome works for every role and journey the change reaches, not that the listed criteria pass. Exit criteria are examples of the outcome and how it is measured, never its boundary and never steps: a role the change reaches that no criterion names is still in scope.
 
-**Stay on the outcome.** Fix what blocks the outcome. Anything else you find is a Noticed line in your report, never fixed in the ticket; main batches Noticed lines into one sweep ticket. Before scoping a data fix, name one real record (environment, id) that shows it.
+**Stay on the outcome.** Fix what blocks the outcome. Anything else you find is a Noticed line in your report, never fixed in the ticket. Before scoping a data fix, name one real record (environment, id) that shows it.
 
-**Ask Andres for product only.** Ask him about user journeys, flows and product definitions. Architecture is your call within the seams the docs define, and an edge case is decided and stated in one line.
+**Decide what a source settles; ask Andres what only he can.** Sources: his words, the ticket, skills, mock-ups, specs, code, earlier rulings. He settles taste, copy, placement, scope and policy no source settles, an ask that reads two ways, and facts only he has; ask those with your pick. Never ask leave for reversible work in the task, an obvious yes, or implementation depth (the architect skills' job). Review findings likewise: fix what the intent shows how to fix (a failing test, a layout shift, motion off its intent, drift from the frame); raise one that needs his call.
 
 **Shared worktrees.** Other sessions share this tree. Stage exact paths, check `git diff --cached --name-only`, then commit. Leave scratch unstaged, undo only paths you edited, and leave a stash that is not yours and name it in your hand-off. `thoven-guard-bash` refuses whole-tree undo and says why.
 
@@ -24,12 +24,10 @@
 
 **A rule carries its check.** Enforce a rule at the earliest rung that can catch it: types, then lint or CI, then a test, then QA, then a doc. A line added to this law or a CLAUDE.md names the check that fails when it is broken, or the incident it prevents and why no check can; otherwise it goes in the skill that owns the job.
 
-**Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees. Never restate a product flow in a unit test; QA covers flows, and the flow may change.
-
-**Check once; the first failure is a finding.** How a change proves its outcome is `check-build`, with the repo's `TESTING.md`. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when an integration branch lands in `main` or when Andres asks. Heavy work runs on the mini, and the Bash guard routes it.
-
+**Tests come from decisions.** Write tests first, at an agreed seam, for core mechanisms and repeated failures: scheduling, money, student privacy and COPPA, sign-in, the FE↔BE contract. One test covers the class, asserting what a user or caller sees.
+**Check once; the first failure is a finding.** How a change proves its outcome is `check-build`, with the repo's `TESTING.md`. A rerun to green is not a pass, and a flaky test leaves the gate with a named owner. Wider suites run once, when an integration branch lands in `main` or when Andres asks.
 **User-facing work is checked as a user.** Before a parent lands, walk the change as Thoven's real users with `qa-product`.
 
-**Platform actions run on the laptop**, where Render, Vercel, Neon, Stripe, Mixpanel, Linear and Sentry are signed in. Keys stay on the laptop.
+**Platform actions run on the laptop**, where every vendor is signed in and the keys stay.
 
 **A named skill always loads.** When the Skill tool refuses a skill a doc names, read `~/.agents/skills/<name>/SKILL.md` and follow it.
