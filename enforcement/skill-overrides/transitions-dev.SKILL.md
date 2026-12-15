@@ -199,7 +199,7 @@ The shared motion scale behind the thirty-six transitions, as transitions.dev pu
 When putting a transition into the frontend:
 
 1. **Read the snippet and its variables.** The reference file restates the `:root` variables it reads; [`_root.css`](./_root.css) holds them all. Done when you have every duration, easing, distance, scale and blur the snippet uses.
-2. **Land the values as tokens.** Reuse a token with the same usage, or add them to the surface's `lib/<surface>-tokens.ts` with a test beside it, as the other token modules do.
+2. **Land the values as tokens.** Reuse a token with the same usage, or add them to the surface's `lib/<surface>-tokens.ts`.
 3. **Build the choreography on the component.** Keep the snippet's properties, order and timing; express them as Tailwind classes reading the tokens, on the Base UI part's state attributes where the table in "In Thoven" puts it. Name each property a transition animates; Tailwind v4 emits `translate`, `scale` and `rotate` as their own properties, so list them (`transition-press` in `app/globals.css` is the pattern).
 4. **Reduced motion is gentler, not off.** Drop movement through space and keep opacity and colour, with `motion-reduce:` classes or `getTransition()`.
 5. **JS orchestration only where no primitive holds the state** (a shake replay, a success check, a tilt). Port the reference file's snippet into the component's handlers and read its timing from the token module.
@@ -221,41 +221,3 @@ Done when the transition runs from tokens on the real component, its reduced-mot
 - **Padding on the accordion grid track** — put padding on `.t-acc-panel-inner`, never on `.t-acc-panel`; padding on the `0fr` track leaves a residual height strip so the panel never fully closes.
 - **Morphing the accordion chevron's `d` path** — CSS `d:` path interpolation is Chromium-only, so it never animates on mobile Safari / Firefox. Flip the chevron vertically (`transform: scaleY(-1)`) instead — it passes through a flat line at the midpoint just like the path morph and works everywhere. Keep the path symmetric about its viewBox centre and add `vector-effect: non-scaling-stroke` so the stroke stays constant through the flip. This is what the snippet ships.
 
-## Reference files
-
-- [01-card-resize.md](./01-card-resize.md) — Card resize
-- [02-number-pop-in.md](./02-number-pop-in.md) — Number pop-in
-- [03-notification-badge.md](./03-notification-badge.md) — Notification badge
-- [04-text-states-swap.md](./04-text-states-swap.md) — Text states swap
-- [05-menu-dropdown.md](./05-menu-dropdown.md) — Menu dropdown
-- [06-modal.md](./06-modal.md) — Modal open / close
-- [07-panel-reveal.md](./07-panel-reveal.md) — Panel reveal
-- [08-page-side-by-side.md](./08-page-side-by-side.md) — Page side-by-side
-- [09-icon-swap.md](./09-icon-swap.md) — Icon swap
-- [10-success-check.md](./10-success-check.md) — Success check
-- [11-avatar-group-hover.md](./11-avatar-group-hover.md) — Avatar group hover
-- [12-error-state-shake.md](./12-error-state-shake.md) — Error state shake
-- [13-input-clear-dissolve.md](./13-input-clear-dissolve.md) — Input clear with dissolve
-- [14-skeleton-reveal.md](./14-skeleton-reveal.md) — Skeleton loader and reveal
-- [15-shimmer-text.md](./15-shimmer-text.md) — Shimmer text
-- [16-tabs-sliding.md](./16-tabs-sliding.md) — Tabs sliding
-- [17-tooltip.md](./17-tooltip.md) — Tooltip open/close
-- [18-texts-reveal.md](./18-texts-reveal.md) — Texts reveal
-- [19-card-tilt.md](./19-card-tilt.md) — Card hover tilt
-- [20-plus-menu-morph.md](./20-plus-menu-morph.md) — Plus to menu morph
-- [21-accordion.md](./21-accordion.md) — Accordion expand
-- [22-toast.md](./22-toast.md) — Toast open / close
-- [23-like-button.md](./23-like-button.md) — Like button
-- [24-learn-more-hover.md](./24-learn-more-hover.md) — Learn more hover
-- [25-checkbox-check.md](./25-checkbox-check.md) — Checkbox check
-- [26-spinning-counter.md](./26-spinning-counter.md) — Spinning counter
-- [36-number-subtle-change.md](./36-number-subtle-change.md) — Number subtle change
-- [27-toggle.md](./27-toggle.md) — Toggle
-- [28-thinking-states.md](./28-thinking-states.md) — Thinking states
-- [29-reasoning-stream.md](./29-reasoning-stream.md) — Reasoning stream
-- [30-streaming-text.md](./30-streaming-text.md) — Streaming text
-- [31-matrix-loader.md](./31-matrix-loader.md) — Matrix dot loader
-- [32-banner-stacking.md](./32-banner-stacking.md) — Banner stacking
-- [37-to-do-reorder.md](./37-to-do-reorder.md) — To-do reorder
-- [38-magnetic-slider.md](./38-magnetic-slider.md) — Magnetic slider
-- [_root.css](./_root.css) — every snippet's variables in one block, the values to read.
