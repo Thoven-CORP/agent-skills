@@ -13,59 +13,50 @@ import tempfile
 import time
 
 
-def run(args: list[str], *, cwd: Path, check: bool = False) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(args, cwd=cwd, text=True, capture_output=True, timeout=10)
-    if check and result.returncode:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"{args!r} failed")
-    return result
+def git(root: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True, timeout=10)
+    if result.returncode:
+        raise RuntimeError(os.fsdecode(result.stderr).strip() or f"git {args[0]} failed")
+    return os.fsdecode(result.stdout).removesuffix("\n")
 
 
-def git(root: Path, *args: str, check: bool = True) -> str:
-    return run(["git", "-C", str(root), *args], cwd=root, check=check).stdout.strip()
+def capture(root: Path, ref: str):
+    base = git(root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}")
+    head = git(root, "rev-parse", "--verify", "HEAD")
+    merge = git(root, "merge-base", base, head)
+    paths = set(git(root, "diff", "--name-only", "--no-renames", "-z", merge, head, "--").split("\0")[:-1])
+    status = git(root, "status", "--porcelain=v1", "--no-renames", "--untracked-files=all", "-z")
+    staged, unstaged = set(), set()
+    for entry in status.split("\0")[:-1]:
+        if entry[0] not in " ?":
+            staged.add(entry[3:])
+        if entry[1] != " ":
+            unstaged.add(entry[3:])
+    overlap = staged & unstaged
+    if overlap:
+        raise RuntimeError(f"staged and working files differ: {sorted(overlap)}")
 
-
-def find_root() -> Path:
-    return Path(git(Path.cwd(), "rev-parse", "--show-toplevel")).resolve()
-
-
-def merge_base(root: Path, base: str) -> str:
-    return git(root, "merge-base", base, "HEAD")
-
-
-def fingerprint(root: Path, base: str, merge: str) -> str:
-    digest = hashlib.sha256()
-    for value in (str(root), base, merge, git(root, "rev-parse", "HEAD"),
-                  git(root, "diff", "--binary", merge, "--"),
-                  git(root, "diff", "--cached", "--binary", "--"),
-                  git(root, "ls-files", "--stage", "-z")):
-        digest.update(value.encode())
-        digest.update(b"\0")
-    names = set(git(root, "ls-files", "-z").split("\0"))
-    names.update(git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0"))
-    for name in sorted(names - {""}):
+    # The index already records staged blobs and modes. Hash the actual files
+    # too, including untracked inputs and symlink targets, without binary diffs.
+    index = git(root, "ls-files", "--stage", "-z")
+    digest = hashlib.sha256(os.fsencode(index))
+    names = {entry.split("\t", 1)[1] for entry in index.split("\0")[:-1]}
+    for name in sorted(names | unstaged):
         path = root / name
-        digest.update(name.encode() + b"\0")
+        digest.update(os.fsencode(name) + b"\0")
         if not path.exists() and not path.is_symlink():
-            digest.update(b"deleted")
+            digest.update(b"deleted\0")
             continue
-        digest.update(str(path.lstat().st_mode).encode())
+        digest.update(str(path.lstat().st_mode).encode() + b"\0")
         if path.is_symlink():
-            digest.update(os.readlink(path).encode())
-            target = path.resolve()
-            if not target.is_relative_to(root):
+            if not path.resolve().is_relative_to(root):
                 raise RuntimeError(f"external symlink requires review: {name}")
+            digest.update(os.fsencode(os.readlink(path)) + b"\0")
         if path.is_file():
-            digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
-def changed_paths(root: Path, base: str, merge: str) -> list[str]:
-    names = set()
-    for args in (("diff", "--name-only", "-z", merge, "HEAD", "--"),
-                 ("diff", "--name-only", "-z", "HEAD", "--"),
-                 ("ls-files", "--others", "--exclude-standard", "-z")):
-        names.update(filter(None, git(root, *args).split("\0")))
-    return sorted(names)
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    identity = {"version": 1, "repo": str(root), "head": head, "base": base, "baseRef": ref,
+                "mergeBase": merge, "fingerprint": digest.hexdigest()}
+    return identity, checks_for(root, sorted(paths | staged | unstaged), merge)
 
 
 def evidence_path(root: Path) -> Path:
@@ -91,15 +82,9 @@ def write_receipt(path: Path, receipt: dict) -> None:
 def check_evidence(root: Path, supplied: dict) -> int:
     try:
         stored = json.loads(evidence_path(root).read_text())
-        base = git(root, "rev-parse", f"{stored['baseRef']}^{{commit}}")
-        merge = merge_base(root, base)
-        expected = checks_for(root, changed_paths(root, base, merge))
+        identity, expected = capture(root, stored["baseRef"])
         rows = stored["rows"]
-        valid = (stored == supplied and stored["version"] == 1
-                 and stored["repo"] == str(root) and stored["base"] == base
-                 and stored["head"] == git(root, "rev-parse", "HEAD")
-                 and stored["mergeBase"] == merge
-                 and stored["fingerprint"] == fingerprint(root, base, merge)
+        valid = (stored == supplied and identity.items() <= stored.items()
                  and stored["status"] == "PASS" and bool(expected)
                  and isinstance(stored["seconds"], (int, float))
                  and isinstance(rows, list)
@@ -112,19 +97,21 @@ def check_evidence(root: Path, supplied: dict) -> int:
     return 0 if valid else 1
 
 
-def checks_for(root: Path, paths: list[str]) -> list[tuple[str, list[str]]]:
+def checks_for(root: Path, paths: list[str], merge: str) -> list[tuple[str, list[str]]]:
     if not paths:
         return []
     existing = [p for p in paths if (root / p).is_file()]
-    checks: list[tuple[str, list[str]]] = [("diff-check", ["git", "diff", "--check", "HEAD"])]
+    checks: list[tuple[str, list[str]]] = [("diff-check", ["git", "diff", "--check", merge, "--"])]
 
     if any(p.startswith("herdr/plugins/thoven-workflow/verify/") and p.endswith(".py") for p in existing):
         checks.append(("done-verifier-tests", [sys.executable, "-m", "unittest", "discover", "-s", "herdr/plugins/thoven-workflow/verify", "-p", "test_*.py"]))
     for path in existing:
-        first = (root / path).read_text(errors="replace").splitlines()[:1]
-        if path.endswith(".py") or (first and "python3" in first[0] and first[0].startswith("#!")):
+        with (root / path).open(errors="replace") as source:
+            first = source.readline()
+        interpreter = first if first.startswith("#!") else ""
+        if path.endswith(".py") or "python3" in interpreter:
             checks.append((f"py-compile:{path}", [sys.executable, "-c", "import pathlib,sys; compile(pathlib.Path(sys.argv[1]).read_text(),sys.argv[1],'exec')", path]))
-        if path.endswith(".sh") or ("/" in path and ("/bin/" in f"/{path}" or "/hooks/" in f"/{path}") and first and first[0].startswith("#!") and ("bash" in first[0] or "sh" in first[0])):
+        if path.endswith(".sh") or ("sh" in interpreter and ("/bin/" in f"/{path}" or "/hooks/" in f"/{path}")):
             checks.append((f"shellcheck:{path}", ["shellcheck", path]))
     if any(path.endswith(("thoven-stale-refs", "thoven-stale-refs-test", "thoven-stale-ref-calls.py")) for path in paths):
         checks.append(("stale-refs-canaries", ["enforcement/bin/thoven-stale-refs-test"]))
@@ -165,21 +152,15 @@ def execute(command, root):
 
 
 def verify(root: Path, base: str) -> int:
-    base_ref = base
     started_all = time.monotonic()
     receipt_file = evidence_path(root)
     receipt_file.unlink(missing_ok=True)
     rows = []
     status = "BLOCKED"
-    initial_fingerprint = None
-    merge = None
-    head = git(root, "rev-parse", "HEAD")
+    identity = {"version": 1, "repo": str(root), "head": None, "base": base, "baseRef": base,
+                "mergeBase": None, "fingerprint": None}
     try:
-        base = git(root, "rev-parse", f"{base}^{{commit}}")
-        merge = merge_base(root, base)
-        paths = changed_paths(root, base, merge)
-        initial_fingerprint = fingerprint(root, base, merge)
-        plan = checks_for(root, paths)
+        identity, plan = capture(root, base)
         if not plan:
             raise RuntimeError("no changed paths; no verification claim")
         for row_id, command in plan:
@@ -189,14 +170,12 @@ def verify(root: Path, base: str) -> int:
                          "seconds": round(time.monotonic() - started, 3)})
             if code:
                 print(f"FAIL {row_id} (exit {code})\n{output}", file=sys.stderr)
-        if fingerprint(root, base, merge) != initial_fingerprint or changed_paths(root, base, merge) != paths:
+        if capture(root, base) != (identity, plan):
             raise RuntimeError("repository changed during verification")
         status = "PASS" if all(row["status"] == "PASS" for row in rows) else "FAIL"
     except (OSError, RuntimeError, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
         print(f"BLOCKED: {error}", file=sys.stderr)
-    receipt = {"version": 1, "repo": str(root), "head": head, "base": base, "baseRef": base_ref, "mergeBase": merge,
-               "fingerprint": initial_fingerprint, "seconds": round(time.monotonic() - started_all, 3),
-               "status": status, "rows": rows}
+    receipt = {**identity, "seconds": round(time.monotonic() - started_all, 3), "status": status, "rows": rows}
     if status == "PASS":
         write_receipt(receipt_file, receipt)
     print("THOVEN_VERIFY_BEGIN")
@@ -211,7 +190,7 @@ def interrupted(_signal, _frame):
 
 def main() -> int:
     signal.signal(signal.SIGTERM, interrupted)
-    root = find_root()
+    root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel")).resolve()
     if len(sys.argv) == 2 and sys.argv[1] == "--check-evidence":
         try:
             supplied = json.load(sys.stdin)
@@ -221,7 +200,7 @@ def main() -> int:
         if not isinstance(supplied, dict):
             return 2
         return check_evidence(root, supplied)
-    if len(sys.argv) > 3 or (len(sys.argv) > 1 and sys.argv[1] != "--base") or (len(sys.argv) > 1 and len(sys.argv) != 3):
+    if len(sys.argv) != 1 and (len(sys.argv) != 3 or sys.argv[1] != "--base"):
         print("usage: bin/verify [--base <ref>] | bin/verify --check-evidence", file=sys.stderr)
         return 2
     base = sys.argv[2] if len(sys.argv) == 3 else os.environ.get("THOVEN_VERIFY_BASE", "origin/main")
