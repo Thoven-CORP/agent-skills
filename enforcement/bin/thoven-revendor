@@ -33,12 +33,17 @@ for d in "${dirs[@]}"; do
   done
 done
 
-retired="$(git -C "$AS" show "$sha:scripts/assert-retired-skills-not-installable.sh" 2>/dev/null | grep -oE 'skills/(dev|exec)/[^/"]+/SKILL\.md' | cut -d/ -f3 | sort -u)"
-for n in $retired; do
+# A retired name is a literal path in the check's list. A pattern line (skills/dev/*/SKILL.md) is not a
+# name: unquoted, its "*" globbed the repo root and deleted backend's decisions skill (2026-12-15).
+# A skill that is live at this ref is never removed.
+live="$(for d in "${dirs[@]}"; do basename "$d"; done)"
+retired="$(git -C "$AS" show "$sha:scripts/assert-retired-skills-not-installable.sh" 2>/dev/null | grep -oE '"skills/(dev|exec)/[a-z0-9][a-z0-9._-]*/SKILL\.md"' | cut -d/ -f3 | sort -u | grep -vxF -f <(printf '%s\n' "$live"))"
+while IFS= read -r n; do
+  [ -n "$n" ] || continue
   t="$(target "$n")"
   [ -e "$CS/$t" ] && rm -rf "${CS:?}/$t" && echo "removed $t"
   for L in .claude/skills .agents/skills; do [ -L "$tree/$L/$t" ] && rm "$tree/$L/$t"; done
-done
+done <<< "$retired"
 
 if [ -f "$CS/NOTICE" ]; then
   awk -v sha="$sha" -v day="$(date +%Y-%m-%d)" '
