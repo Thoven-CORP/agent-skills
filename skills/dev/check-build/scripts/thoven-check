@@ -254,10 +254,6 @@ def execute(root, check, base, request_lock, timing):
             timing['runner_seconds'] += time.monotonic() - started
 
     kind, files = check['kind'], check['files']
-    if kind == 'related' and len(files) > 1:
-        results = [execute(root, {**check, 'files': [file]}, base, request_lock, timing) for file in files]
-        return (all(x[0] for x in results), sorted({f for x in results for f in x[1]}),
-                [f for x in results for f in x[2]], sum(x[3] for x in results))
     if kind == 'static':
         if any(not f.lower().endswith(('.md', '.mdx', '.txt', '.rst')) for f in files):
             return missing(files, 'unsupported static input')
@@ -275,14 +271,6 @@ def execute(root, check, base, request_lock, timing):
         report = Path(tmp) / 'result.json'
         if kind == 'rspec':
             cmd = ['bundle', 'exec', 'rspec', *files, '--format', 'json', '--out', str(report)]
-        else:
-            cmd = ['pnpm', 'exec', 'vitest', 'related' if kind == 'related' else 'run', *files]
-            if kind == 'related':
-                cmd.append('--run')
-            if kind == 'browser':
-                cmd += ['--config', 'vitest.browser.config.ts']
-            cmd += ['--reporter=json', '--outputFile=' + str(report)]
-        if kind == 'rspec':
             if os.environ.get('THOVEN_VERIFY_GATED') == '1':
                 raise ValueError('RSpec cannot acquire the shared verify lock inside a verify gate')
             lockpath = os.environ.get('THOVEN_VERIFY_LOCK', '/tmp/thoven-verify-%d.lock' % os.getuid())
@@ -294,6 +282,12 @@ def execute(root, check, base, request_lock, timing):
                 with test_environment(root, locks) as env:
                     p = run_selected(cmd, cwd=root, stdout=sys.stderr, stderr=sys.stderr, env=env, pass_fds=locks)
         else:
+            cmd = ['pnpm', 'exec', 'vitest', 'related' if kind == 'related' else 'run', *files]
+            if kind == 'related':
+                cmd.append('--run')
+            if kind == 'browser':
+                cmd += ['--config', 'vitest.browser.config.ts']
+            cmd += ['--reporter=json', '--outputFile=' + str(report)]
             # The unit config names its own report file. Keep both reporters in
             # the private run directory, and never reinstall under a frozen input.
             env = {**os.environ, 'VITEST_JSON_OUT': str(report), 'pnpm_config_verify_deps_before_run': 'false'}
@@ -301,22 +295,17 @@ def execute(root, check, base, request_lock, timing):
                                pass_fds=(request_lock.fileno(),))
         try:
             data = json.loads(report.read_text())
-            failures = []
             if kind == 'rspec':
                 examples = data['examples']
                 summary = data['summary']
                 actual = {str(Path(x['file_path']).as_posix()).removeprefix('./') for x in examples}
-                if any(Path(f).is_absolute() or '..' in Path(f).parts for f in actual):
-                    raise ValueError('report contains a file outside checkout')
                 count = len(examples)
                 failures = [{'file': str(x['file_path']).removeprefix('./'), 'line': x.get('line_number'),
                              'reason': 'RSpec example failed or pending'} for x in examples if x['status'] != 'passed']
-                good = bool(examples) and summary['example_count'] == len(examples) and summary['failure_count'] == 0 and summary['pending_count'] == 0 and summary['errors_outside_of_examples_count'] == 0 and all(x['status'] == 'passed' for x in examples) and set(files) <= actual
+                good = bool(examples) and summary['example_count'] == len(examples) and summary['failure_count'] == 0 and summary['pending_count'] == 0 and summary['errors_outside_of_examples_count'] == 0 and not failures
             else:
                 suites = data['testResults']
                 actual = {os.path.relpath(x['name'], root) for x in suites}
-                if any(Path(f).is_absolute() or '..' in Path(f).parts for f in actual):
-                    raise ValueError('report contains a file outside checkout')
                 assertions = [a for x in suites for a in x['assertionResults']]
                 count = len(assertions)
                 failures = []
@@ -326,10 +315,13 @@ def execute(root, check, base, request_lock, timing):
                         location = (failed[0].get('location') or {}) if failed else {}
                         failures.append({'file': os.path.relpath(suite['name'], root), 'line': location.get('line'),
                                          'reason': 'Vitest suite failed or skipped'})
-                good = data['success'] is True and bool(suites) and bool(assertions) and data['numTotalTests'] == len(assertions) and data['numPendingTests'] == 0 and data['numFailedTests'] == 0 and data.get('numTodoTests', 0) == 0 and data['numPassedTests'] == len(assertions) and all(x['status'] == 'passed' and x['assertionResults'] for x in suites) and all(a['status'] == 'passed' for a in assertions)
-                if kind != 'related':
-                    good = good and set(files) <= actual
-            ok = p.returncode == 0 and good
+                good = data['success'] is True and bool(suites) and bool(assertions) and data['numTotalTests'] == len(assertions) and data['numPendingTests'] == 0 and data['numFailedTests'] == 0 and data.get('numTodoTests', 0) == 0 and data['numPassedTests'] == len(assertions) and all(x['assertionResults'] for x in suites) and not failures
+            if any(Path(f).is_absolute() or '..' in Path(f).parts for f in actual):
+                raise ValueError('report contains a file outside checkout')
+            # Vitest reports the union of related tests. It cannot prove coverage per source.
+            if kind == 'related' and good and p.returncode == 0:
+                failures = [{'file': f, 'line': None, 'reason': 'confirm related coverage or run broader verification'} for f in files]
+            ok = p.returncode == 0 and good and kind != 'related' and set(files) <= actual
             if not ok and not failures:
                 failures = [{'file': files[0], 'line': None, 'reason': 'incomplete report or unsuccessful runner'}]
             return ok, sorted(actual), failures, count
