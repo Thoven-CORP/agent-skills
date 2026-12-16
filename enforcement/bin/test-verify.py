@@ -95,6 +95,29 @@ class VerifyReceiptTest(unittest.TestCase):
         self.assertEqual(1, failed.returncode)
         self.assertFalse(receipt_path.exists())
 
+    def test_committed_whitespace_is_checked_against_the_base(self):
+        (self.repo / "source.py").write_text("value = 2  \n")
+        self.git("commit", "-am", "accidental whitespace")
+        result = self.verify()
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("FAIL diff-check", result.stderr)
+
+    def test_hidden_staged_syntax_error_cannot_borrow_a_worktree_pass(self):
+        path = self.repo / "other.py"
+        path.write_text("def broken(:\n")
+        self.git("add", "other.py")
+        path.write_text("value = 3\n")
+        result = self.verify()
+        self.assertEqual(2, result.returncode, result.stdout)
+        self.assertIn("other.py", result.stderr)
+        self.assertFalse((self.repo / ".git/thoven-verify.json").exists())
+
+    def test_a_leading_space_is_part_of_the_changed_filename(self):
+        (self.repo / " broken.py").write_text("def broken(:\n")
+        result = self.verify()
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("FAIL py-compile: broken.py", result.stderr)
+
     def test_empty_and_rowless_receipts_are_refused(self):
         empty = self.verify("--check-evidence", input="{}")
         self.assertNotEqual(0, empty.returncode)
