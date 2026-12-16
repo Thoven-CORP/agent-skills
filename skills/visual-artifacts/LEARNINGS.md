@@ -5,6 +5,14 @@ New entries on top. Each one: what happened, why, what changed.
 
 ---
 
+## 2026-12-03 — a page in a Rex pane opens zoomed in; reset the zoom on every open
+
+**What happened.** Andres: "why is the artiffact opening in such a weird way its so zoomed in ... it keeps happening". `where-we-are.html` opened at 5x, 61 CSS px wide.
+**Why.** terminal-browser saves a zoom for each file path. When a new pane goes from its placeholder size to its real size, the app multiplies the page zoom and saves the result. Each reopen compounds it. No flag sets the zoom.
+**What changed.** `references/delivery.md` opens the pane with `rex run --json`, then sends `ctrl+0` to it, which returns the page to 1x and clears the saved zoom. Its done line now says "at 1x".
+
+---
+
 ## 2026-11-30 — the first screen is the picture; 150 words a section, checked
 
 > reflect · 2026-11-30 · 1c87b338 · correction · applied · seen 23

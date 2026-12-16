@@ -8,16 +8,23 @@ Keep the canonical file path stable while revising the same artifact. Report the
 
 Open a new completed artifact once, in the background, so the reader keeps their place.
 
-- In Rex, when `REX_BLOCK` is set and `terminal-browser` is on the PATH, run `rex run --split right -b "$REX_BLOCK" --focus=false -- terminal-browser open <absolute path>`. The pane opens beside the agent and focus stays where it was. A page with a recording or workbook answers takes the plain route until a pane has shown one.
+- In Rex, when `REX_BLOCK` is set and `terminal-browser` is on the PATH, open the pane, then reset its zoom:
+
+  ```bash
+  pane=$(rex run --json --split right -b "$REX_BLOCK" --focus=false -- terminal-browser open <absolute path> | jq -r '.block_ids[0]')
+  sleep 2; rex send-key -b "$pane" ctrl+0
+  ```
+
+  The pane opens beside the agent and focus stays where it was. terminal-browser saves a zoom for each file and multiplies it when a new pane takes its size, so a reopened page climbs to 5x; `ctrl+0` returns it to 1x and clears the saved zoom. A page with a recording or workbook answers takes the plain route until a pane has shown one.
 - Otherwise, in the Claude Code desktop app or without `terminal-browser`, run `open -g -a Dia <path>`. Dia opens behind the app. Use `open -g <path>` when Dia is missing.
 
-**Done when:** the page is open and the reply names the stable path.
+**Done when:** the page is open at 1x and the reply names the stable path.
 
 ### Update an open artifact
 
 Save the file, then refresh the reader's view.
 
-- In Rex, find the pane that shows the file, close it, and open the file again with the command above. An empty lookup means the reader closed the pane, so open the file again.
+- In Rex, find the pane that shows the file, close it, and open the file again with the two commands above. An empty lookup means the reader closed the pane, so open the file again.
 
   ```bash
   pane=$(terminal-browser ls --all --json | jq -r --arg u "file://<absolute path>" '.browsers[] | select(any(.tabs[]; .url == $u)) | .pane.pane')
