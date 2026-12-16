@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Gives a Mutagen test mirror on the mini the git state of the laptop checkout it copies.
+#
+# A mirror session ignores .git, so on the mini every check that asks git (ls-files, rev-parse,
+# git grep, a commit range against origin/main) failed for a reason no laptop or CI run has. On
+# 2026-12-02 that was 28 frontend test files and 14 backend examples (THV-2259), and a red test on
+# the mini stopped meaning a real failure.
+#
+# Usage: mirror-git SESSION...                 a `mutagen sync list` name: thoven-fe, thoven-be
+#        mirror-git --local CHECKOUT MIRROR    the same steps with no Mutagen and no ssh (the test)
+#
+# Run it after `mutagen sync flush`. For each session it:
+#   1. makes the mirror a git repository whose objects borrow from the mini's primary clone,
+#   2. pushes the checkout's HEAD and every origin branch it knows to it,
+#   3. points the mirror's branch and index at HEAD without writing a source file,
+#   4. restores the tracked files the session's ignores leave out (*.log and the like),
+#   5. compares, on both sides, the tracked files that differ from HEAD.
+# Exit 0: each mirror reports the same files as its checkout. 1: a mirror differs, and the paths are
+# printed. 2: no session given, or a session that is not a laptop-to-mini test mirror.
+set -uo pipefail
+
+die() { printf 'mirror-git: %s\n' "$1" >&2; exit 2; }
+
+# remote HOST COMMAND...: runs on the mini, or here when HOST is empty.
+remote() {
+  local host="$1"; shift
+  if [ -n "$host" ]; then ssh -o BatchMode=yes "$host" "$(printf '%q ' "$@")"; else "$@"; fi
+}
+
+# Tracked files whose working copy differs from HEAD. A file only added to the index is left out:
+# the mirror's index is HEAD, so it sees that file as untracked.
+differs() { git -C "$1" diff --name-only --no-renames --diff-filter=MDTU HEAD | LC_ALL=C sort; }
+
+PREPARE='set -eu; cd "$1"
+[ -d .git ] || git init -q .
+if [ -d "$2/.git/objects" ]; then echo "$2/.git/objects" > .git/objects/info/alternates; fi'
+
+# What an earlier run restored goes first, so a restored file never outlives its commit.
+POINT='set -eu; cd "$1"; sha="$2"; branch="$3"
+if [ -f .git/mirror-restored ]; then xargs -0 rm -f -- < .git/mirror-restored; fi
+if [ -n "$branch" ]; then
+  git symbolic-ref HEAD "refs/heads/$branch"; git update-ref "refs/heads/$branch" "$sha"
+else
+  git update-ref --no-deref HEAD "$sha"
+fi
+git read-tree "$sha"
+git update-index -q --refresh >/dev/null 2>&1 || true
+git ls-files -d -z'
+
+RESTORE='set -eu; cd "$1"
+cat > .git/mirror-restored
+xargs -0 git checkout-index -f -- < .git/mirror-restored'
+
+# sync_one CHECKOUT HOST MIRROR
+sync_one() {
+  local checkout="$1" host="$2" mirror="$3" sha branch clone url restored here there p
+  sha="$(git -C "$checkout" rev-parse HEAD 2>/dev/null)" || die "$checkout is not a git checkout"
+  branch="$(git -C "$checkout" symbolic-ref --quiet --short HEAD || true)"
+  # ~/thoven/mirrors/frontend borrows from ~/thoven/frontend, so a push carries only what GitHub lacks.
+  clone="$(dirname "$(dirname "$mirror")")/$(basename "$mirror")"
+  remote "$host" sh -c "$PREPARE" sh "$mirror" "$clone" || die "could not prepare $mirror"
+  url="${host:+$host:}$mirror"
+  # Every origin branch the checkout knows goes too, and one it no longer knows leaves: a check that
+  # asks whether a branch still exists (spec/mailers/senders_oracle_spec.rb) gets the laptop's answer.
+  # The checkout's own pre-push hook still runs; its output shows only when the push fails.
+  git -C "$checkout" push --quiet --force --prune "$url" "$sha:refs/mirror/head" \
+    'refs/remotes/origin/*:refs/remotes/origin/*' > "$tmp/push" 2>&1 \
+    || { cat "$tmp/push" >&2; die "could not push $sha to $url"; }
+  # Missing from the mirror and present in the checkout: a tracked file the session ignores.
+  restored=0
+  remote "$host" sh -c "$POINT" sh "$mirror" "$sha" "$branch" \
+    | while IFS= read -r -d '' p; do
+        if [ -e "$checkout/$p" ] || [ -L "$checkout/$p" ]; then printf '%s\0' "$p"; fi
+      done > "$tmp/restore"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || die "could not set $mirror to $sha"
+  remote "$host" sh -c "$RESTORE" sh "$mirror" < "$tmp/restore" || die "could not restore ignored files in $mirror"
+  restored="$(tr -cd '\0' < "$tmp/restore" | wc -c | tr -d ' ')"
+  here="$(differs "$checkout")"
+  there="$(remote "$host" git -C "$mirror" diff --name-only --no-renames --diff-filter=MDTU HEAD | LC_ALL=C sort)"
+  if [ "$here" = "$there" ]; then
+    printf 'mirror-git: %s at %s (%s), %s ignored tracked file(s) restored, matches the checkout\n' \
+      "$mirror" "${sha:0:9}" "${branch:-detached}" "$restored"
+    return 0
+  fi
+  printf 'mirror-git: %s at %s differs from %s. Tracked files that differ from HEAD on one side only:\n' \
+    "$mirror" "${sha:0:9}" "$checkout"
+  LC_ALL=C comm -3 <(printf '%s\n' "$here") <(printf '%s\n' "$there") \
+    | awk -F'\t' '{ if ($1 == "") print "  mirror only:   " $2; else print "  checkout only: " $1 }'
+  return 1
+}
+
+[ "$#" -gt 0 ] || die "no session given. Usage: mirror-git SESSION...  (names from `mutagen sync list`)"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/mirror-git.XXXXXX")" || exit 2
+trap 'rm -rf "$tmp"' EXIT
+status=0
+if [ "$1" = --local ]; then
+  [ "$#" -eq 3 ] || die "usage: mirror-git --local CHECKOUT MIRROR"
+  sync_one "$2" "" "$3" || status=1
+  exit "$status"
+fi
+for session in "$@"; do
+  line="$(mutagen sync list "$session" --template '{{range .}}{{.Alpha.Path}}|{{.Beta.Host}}|{{.Beta.Path}}{{end}}' 2>/dev/null)"
+  [ -n "$line" ] || die "no Mutagen session named $session"
+  IFS='|' read -r alpha host beta <<<"$line"
+  [ -n "$host" ] && [ -n "$beta" ] || die "$session has no remote mirror"
+  case "$beta" in */thoven/mirrors*/*|*/thoven-test-mirrors/*) ;; *) die "$session targets $beta, which is not a test mirror" ;; esac
+  sync_one "$alpha" "$host" "$beta" || status=1
+done
+exit "$status"

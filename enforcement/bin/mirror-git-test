@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Exercises mirror-git --local: a checkout and a mirror on this machine, no Mutagen and no ssh.
+set -uo pipefail
+
+TOOL="$(cd "$(dirname "$0")" && pwd)/mirror-git"
+T=$(mktemp -d /tmp/mirror-git-test.XXXXXX) || exit 1
+case "$T" in /tmp/mirror-git-test.*) ;; *) exit 1 ;; esac
+trap 'rm -rf "$T"' EXIT
+
+failures=0
+pass() { printf 'PASS %s\n' "$1"; }
+fail() { printf 'FAIL %s: %s\n' "$1" "$2"; failures=$((failures + 1)); }
+expect() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "got '$2', want '$3'"; fi; }
+has() { if grep -qF -- "$2" "$T/out"; then pass "$1"; else fail "$1" "'$2' not in the output: $(cat "$T/out")"; fi; }
+g() { git -C "$T/checkout" -c user.name=t -c user.email=t@example.test "$@"; }
+
+# A checkout with a commit on a branch, an origin/main, and a tracked file a mirror session ignores.
+git init -q -b work "$T/checkout"
+mkdir -p "$T/checkout/src" "$T/checkout/spec/ci"
+echo one > "$T/checkout/src/a.txt"; echo two > "$T/checkout/src/b.txt"; echo times > "$T/checkout/spec/ci/runtime.log"
+g add -A; g commit -q -m base
+g update-ref refs/remotes/origin/main HEAD
+g update-ref refs/remotes/origin/feature/open HEAD
+echo three > "$T/checkout/src/c.txt"; g add -A; g commit -q -m second
+sha=$(g rev-parse HEAD)
+
+# mirror: what a session delivers. No .git, and no *.log.
+mirror() { rm -rf "$T/mirror"; mkdir "$T/mirror"; (cd "$T/checkout" && tar cf - --exclude .git --exclude '*.log' .) | (cd "$T/mirror" && tar xf -); }
+run() { "$TOOL" "$@" > "$T/out" 2>&1; rc=$?; }
+
+run; expect "no session is refused" "$rc" 2
+run --local "$T/checkout"; expect "a missing mirror argument is refused" "$rc" 2
+mkdir "$T/plain"; run --local "$T/plain" "$T/plain"; expect "a folder that is not a checkout is refused" "$rc" 2
+
+mirror; run --local "$T/checkout" "$T/mirror"
+expect "a faithful mirror passes" "$rc" 0
+expect "the mirror's HEAD is the checkout's" "$(git -C "$T/mirror" rev-parse HEAD)" "$sha"
+expect "the mirror is on the checkout's branch" "$(git -C "$T/mirror" symbolic-ref --short HEAD)" work
+expect "the mirror lists every tracked file" "$(git -C "$T/mirror" ls-files | wc -l | tr -d ' ')" 4
+expect "the mirror holds origin/main" "$(git -C "$T/mirror" rev-parse origin/main)" "$(g rev-parse origin/main)"
+expect "the ignored tracked file is restored" "$(cat "$T/mirror/spec/ci/runtime.log" 2>/dev/null)" times
+expect "the mirror holds every origin branch" "$(git -C "$T/mirror" rev-parse --verify --quiet origin/feature/open)" "$(g rev-parse origin/main)"
+expect "git status in the mirror is clean" "$(git -C "$T/mirror" status --porcelain)" ""
+
+# The same uncommitted edit and deletion on both sides still match, and the deletion stays deleted.
+echo edited > "$T/checkout/src/a.txt"; rm "$T/checkout/src/b.txt"
+mirror; run --local "$T/checkout" "$T/mirror"
+expect "the same uncommitted edits on both sides pass" "$rc" 0
+expect "a file the checkout deleted is not restored" "$([ -e "$T/mirror/src/b.txt" ] && echo there || echo gone)" gone
+g checkout -q -- src
+
+# A mirror that missed a sync is named.
+mirror; echo stale > "$T/mirror/src/c.txt"; run --local "$T/checkout" "$T/mirror"
+expect "a mirror that differs fails" "$rc" 1
+has "the differing file is named" "mirror only:   src/c.txt"
+
+# A restored file follows its commit on the next run, in a mirror that keeps its .git between runs.
+mirror; run --local "$T/checkout" "$T/mirror"
+echo slower > "$T/checkout/spec/ci/runtime.log"; g commit -q -am third
+run --local "$T/checkout" "$T/mirror"
+expect "a second run on the same mirror passes" "$rc" 0
+g update-ref -d refs/remotes/origin/feature/open; run --local "$T/checkout" "$T/mirror"
+expect "an origin branch the checkout no longer knows leaves the mirror" "$(git -C "$T/mirror" rev-parse --verify --quiet origin/feature/open || echo gone)" gone
+expect "the restored file is the new commit's" "$(cat "$T/mirror/spec/ci/runtime.log" 2>/dev/null)" slower
+
+[ "$failures" -eq 0 ] && echo "mirror-git-test: all passed" || echo "mirror-git-test: $failures failed"
+exit "$failures"

@@ -20,12 +20,23 @@ Only unpushed edits take the mirror route. `mutagen sync list` shows a session p
 
 ```bash
 mutagen sync flush <session>...
+~/thoven/agent-skills/enforcement/bin/mirror-git <session>...
 mini-run -- thoven/bin/remote-check --label <name> --in frontend|backend --meta branch=<b> --meta head=<sha> -- <command>
 mutagen sync flush <session>...
 mini-run -- thoven/bin/remote-check --verify <run dir>
 ```
 
-Run it in the background and wait as SKILL.md, "Wait for a mini run", says. `--verify` prints STABLE when no laptop edit arrived mid-capture; CHANGED (exit 90) means rerun on a stable capture. Exit 91 is a missing mirror, 92 a failed dependency install. The run uses mini-local env, an isolated test database and unique ports, never production data.
+Run it in the background and wait as SKILL.md, "Wait for a mini run", says. `--verify` prints STABLE when no laptop edit arrived mid-capture; CHANGED (exit 90) means rerun on a stable capture. Exit 91 is a missing mirror, 92 a failed dependency install. The run uses an isolated test database and unique ports, never production data.
+
+`mirror-git` gives each mirror the checkout's HEAD, branch and `origin/main`, because the sessions ignore `.git` and a check that asks git otherwise fails on the mini alone. It exits 1 and names the tracked files that differ when a mirror is behind: flush and run it again.
+
+A backend spec run takes CI's environment and no `.env`, the values `.github/workflows/ci.yml` sets:
+
+```bash
+env RAILS_ENV=test DATABASE_URL=postgresql://localhost/postgres TEST_DATABASE_URL=postgresql://localhost/neondb_test_<label> DEVISE_JWT_SECRET_KEY=test-secret-key-for-ci-environment REDIS_URL=redis://localhost:6379/0 <command>
+```
+
+The mini's dev `.env` points mail links at its local stack and sets the boot variables, so specs that pass in CI fail under it (2026-12-02: 14 examples).
 
 For a browser check, the browser runs headless on the mini with a test profile. A laptop Chrome or Computer Use connector controls the laptop, not the mini. Before the browser launches, curl the target and stop on anything but 200: an expired preview token serves a sign-in wall that reads as a slow page. Mint a fresh preview token for each run, give each page load a timeout, and close the browser in a `finally`.
 
