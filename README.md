@@ -102,13 +102,14 @@ npx skills@latest update -g
 
 It updates only skills you already have and adds none. To rehearse it, run it with `HOME=<scratch dir>` and your real Node's `bin` first on `PATH`: a `mise` shim under a fake `HOME` has no Node and waits for ever. To add a new third-party package, use
 `npx skills@latest add <owner>/<repo> -g -y -a claude-code -a cursor`, then continue with steps 3 and 4.
-A machine set up before 2026-10-28 lacks the tstack PR skills and four Krehel design skills that
+A machine set up before 2026-10-28 lacks the tstack PR skills and the Krehel and Emil design skills that
 orchestrate and dispatch-work now route to. `pr-wait` needs `gh` and `python3`.
 
 ```bash
 npx skills@latest add t3dotgg/tstack -g -y -a claude-code -a cursor
 npx skills@latest add jakubkrehel/skills -g -y -a claude-code -a cursor \
-  --skill break --skill build-design --skill state-machine
+  --skill build-design --skill state-machine
+npx skills@latest add emilkowalski/skills -g -y -a claude-code -a cursor --skill break-ui
 ```
 
 `teardown` is our own copy in `skills/dev/teardown` (MIT, from `jakubkrehel/skills` at its 2026-11-12 removal; upstream deleted it, so it gets no updates). It installs with step 1.

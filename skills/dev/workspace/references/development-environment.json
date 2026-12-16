@@ -1406,12 +1406,6 @@
           "installedFolderHash": "b0f09524365df3e89a2846990922a25a781ece00"
         },
         {
-          "name": "sentry-setup-ai-monitoring",
-          "skillPath": "skills-legacy/sentry-setup-ai-monitoring/SKILL.md",
-          "installedFolderPresent": true,
-          "installedFolderHash": "34d1bb28f0449078423a69d0905cfbbf8a0d6e97"
-        },
-        {
           "name": "sentry-setup-releases",
           "skillPath": "src/skills/sentry-setup-releases/SKILL.md",
           "installedFolderPresent": true,
