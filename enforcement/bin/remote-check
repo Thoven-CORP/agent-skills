@@ -15,6 +15,9 @@ import time
 
 MIRRORS = Path(os.environ.get('THOVEN_MIRRORS', str(Path.home() / 'thoven/mirrors')))
 RUNS = Path(os.environ.get('THOVEN_RUNS', str(Path.home() / 'thoven/runs')))
+REPOS = ('frontend', 'backend')
+PREPARE = [('frontend', 'pnpm-lock.yaml', ['pnpm', 'install', '--frozen-lockfile']),
+           ('backend', 'Gemfile.lock', ['bundle', 'check'])]
 EXCLUDED = {'.git', '.ssh', '.aws', '.gnupg', '.docker', 'node_modules', '.next', '.turbo', 'coverage', 'playwright-report', '__artifacts__', '.cache', 'tmp', 'log', 'storage', '.bundle', '.netrc', '.npmrc', '.pgpass', '.envrc', 'master.key'}
 SECRET = re.compile(r'(secret|password|token|credential|api[_-]?key|private[_-]?key)', re.I)
 
@@ -30,7 +33,7 @@ def safe_env(run):
     env.update(PATH=f'{home}/.local/share/mise/shims:{home}/.local/bin:/opt/homebrew/bin:{os.defpath}',
                CI='true', BUNDLE_FROZEN='true', THOVEN_RUN_DIR=str(run),
                THOVEN_ARTIFACTS=str(run / 'artifacts'), THOVEN_CHECK_STORE=str(run / 'quarantine'))
-    for repo in ('frontend', 'backend'):
+    for repo in REPOS:
         for suffix in ('PATH', 'REPO'):
             env[f'THOVEN_{repo.upper()}_{suffix}'] = str(run / repo)
     return env
@@ -83,7 +86,7 @@ def fingerprint(root):
 
 
 def pair(root):
-    return {name: fingerprint(root / name) for name in ('frontend', 'backend')}
+    return {name: fingerprint(root / name) for name in REPOS}
 
 
 def save(path, data):
@@ -106,7 +109,7 @@ def run_dir(path):
 
 def cleanup(run, keep):
     if not keep:
-        for name in ('frontend', 'backend'):
+        for name in REPOS:
             shutil.rmtree(run / name, ignore_errors=True)
 
 
@@ -153,22 +156,29 @@ def run_command(cmd, cwd, env):
             raise ValueError('failed to remove isolated mirror database ' + name)
 
 
-def verify(path, mirrors, sessions):
+def finalize(path, mirrors=None, sessions=None):
     run = run_dir(path)
-    data = json.loads((run / 'run.json').read_text())
-    if data.get('complete') is not True or not isinstance(data.get('exit_code'), int) or data.get('postflight') != 'PENDING':
-        raise ValueError('run is incomplete or already finalized')
+    record = run / 'run.json'
+    data = json.loads(record.read_text())
+    if data.get('postflight') != 'PENDING':
+        raise ValueError('capture already finalized')
+    if mirrors is None:
+        data['postflight'] = 'DISCARDED'
+        save(record, data)
+        cleanup(run, False)
+        return 0
+    if data.get('complete') is not True or type(data.get('exit_code')) is not int:
+        raise ValueError('run is incomplete')
     output = (run / 'output.log').read_bytes()
     if hashlib.sha256(output).hexdigest() != data.get('output_sha256'):
         raise ValueError('captured output is missing or changed')
-    if (data.get('sessions') != sessions or data.get('fingerprints') != pair(mirrors)
-            or data.get('fingerprints') != pair(run)):
-        data['postflight'] = 'CHANGED'; save(run / 'run.json', data)
-        cleanup(run, data.get('keep_tree') is True)
+    stable = data.get('sessions') == sessions and data.get('fingerprints') == pair(mirrors) == pair(run)
+    data['postflight'] = 'STABLE' if stable else 'CHANGED'
+    save(record, data)
+    cleanup(run, data.get('keep_tree') is True)
+    if not stable:
         print('remote-check: CHANGED', file=sys.stderr)
         return 90
-    data['postflight'] = 'STABLE'; save(run / 'run.json', data)
-    cleanup(run, data.get('keep_tree') is True)
     sys.stdout.buffer.write(output)
     sys.stdout.buffer.flush()
     print('remote-check: STABLE', file=sys.stderr)
@@ -177,28 +187,21 @@ def verify(path, mirrors, sessions):
 
 def main(args):
     if len(args) == 2 and args[0] == '--discard':
-        run = run_dir(args[1])
-        data = json.loads((run / 'run.json').read_text())
-        if data.get('postflight') != 'PENDING':
-            raise ValueError('capture already finalized')
-        data['postflight'] = 'DISCARDED'
-        save(run / 'run.json', data)
-        cleanup(run, False)
-        return 0
+        return finalize(args[1])
     if len(args) >= 2 and args[0] == '--pair':
         sessions, args = args[1], args[2:]
     elif 'THOVEN_MIRRORS' in os.environ:
-        sessions = json.dumps([[name, str(MIRRORS / name)] for name in ('frontend', 'backend')])
+        sessions = json.dumps([[name, str(MIRRORS / name)] for name in REPOS])
     else:
         raise ValueError('mirror session pair required')
     mirrors = source_root(sessions)
     if args == ['--validate']:
         return 0
     if len(args) == 2 and args[0] == '--verify':
-        return verify(args[1], mirrors, sessions)
+        return finalize(args[1], mirrors, sessions)
     directory = 'frontend'; keep = False
     while args and args[0] != '--':
-        if args[0] == '--in' and len(args) >= 2 and args[1] in ('frontend', 'backend'):
+        if args[0] == '--in' and len(args) >= 2 and args[1] in REPOS:
             directory = args[1]; args = args[2:]
         elif args[0] == '--keep-tree': keep = True; args = args[1:]
         elif args[0] in ('--label', '--meta') and len(args) >= 2:
@@ -209,28 +212,32 @@ def main(args):
     run = Path(tempfile.mkdtemp(prefix='remote-check-', dir=RUNS))
     started = time.monotonic()
     before = pair(mirrors)
-    save(run / 'run.json', {'complete': False, 'postflight': 'PENDING', 'fingerprints': before, 'keep_tree': keep})
+    data = {'complete': False, 'postflight': 'PENDING', 'fingerprints': before, 'keep_tree': keep}
+    save(run / 'run.json', data)
     try:
-        for name in ('frontend', 'backend'): prepare_copy(mirrors / name, run / name)
-        if before != pair(mirrors) or before != pair(run): raise ValueError('mirror changed during capture')
+        for name in REPOS:
+            prepare_copy(mirrors / name, run / name)
+        if before != pair(mirrors) or before != pair(run):
+            raise ValueError('mirror changed during capture')
         env = safe_env(run)
         (run / 'artifacts').mkdir()
         prep = time.monotonic()
-        for name, lock, cmd in [('frontend', 'pnpm-lock.yaml', ['pnpm', 'install', '--frozen-lockfile']), ('backend', 'Gemfile.lock', ['bundle', 'check'])]:
-            if (run / name / lock).is_file():
-                code, output = invoke(cmd, run / name, env)
-                if code:
-                    (run / 'output.log').write_bytes(output)
-                    raise ValueError('dependency preparation failed in ' + name)
+        steps = [(name, cmd) for name, lock, cmd in PREPARE if (run / name / lock).is_file()]
+        for name, cmd in steps:
+            code, output = invoke(cmd, run / name, env)
+            if code:
+                (run / 'output.log').write_bytes(output)
+                raise ValueError('dependency preparation failed in ' + name)
         prep_seconds = time.monotonic() - prep
-        if before != pair(mirrors) or before != pair(run): raise ValueError('inputs changed during preparation')
+        if steps and (before != pair(mirrors) or before != pair(run)):
+            raise ValueError('inputs changed during preparation')
         command_start = time.monotonic()
         code, output = run_command(args[1:], run / directory, env)
         code = code if code >= 0 else 128 - code
         (run / 'output.log').write_bytes(output)
-        data = {'complete': True, 'sessions': sessions, 'exit_code': code, 'fingerprints': before, 'postflight': 'PENDING', 'keep_tree': keep,
-                'output_sha256': hashlib.sha256(output).hexdigest(), 'prepare_s': round(prep_seconds, 3),
-                'execute_s': round(time.monotonic() - command_start, 3), 'elapsed_s': round(time.monotonic() - started, 3)}
+        data.update(complete=True, sessions=sessions, exit_code=code, output_sha256=hashlib.sha256(output).hexdigest(),
+                    prepare_s=round(prep_seconds, 3), execute_s=round(time.monotonic() - command_start, 3),
+                    elapsed_s=round(time.monotonic() - started, 3))
         save(run / 'run.json', data)
         print(run)
         return code

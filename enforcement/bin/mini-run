@@ -126,29 +126,27 @@ if [ "$mirror" = 1 ]; then
         map([.identifier, .beta.path])'
   }
   sessions=$(mirror_pair) || { say "invalid, unhealthy or ambiguous mirror sessions"; exit 90; }
-  remote_tool=$(ssh "$ssh_host" 'd=$(mktemp -d "${TMPDIR:-/tmp}/thoven-remote-check.XXXXXXXX") || exit; cat > "$d/remote-check" && chmod 700 "$d/remote-check" && printf "%s" "$d/remote-check"' < "$script") || { say "could not transfer remote-check"; exit 91; }
-  case "$remote_tool" in */thoven-remote-check.*/remote-check) ;; *) say "invalid remote tool path"; exit 91 ;; esac
-  cleanup_mirror_tool() {
-    ssh "$ssh_host" "$(printf '%q ' rm -f "$remote_tool") && $(printf '%q ' rmdir "$(dirname "$remote_tool")")" </dev/null >/dev/null 2>&1 ||
-      say "could not clean up temporary remote tool"
+  # Pin one copy for both flights. No temporary executable or cleanup connection.
+  source_text=$(cat "$script") || exit 91
+  mirror_check() {
+    ssh "$ssh_host" "$(printf '%q ' python3 -c "$source_text" "$@")"
   }
-  trap cleanup_mirror_tool EXIT
-  ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --validate)" </dev/null || exit 90
+  mirror_check --pair "$sessions" --validate </dev/null || exit 90
   flush_pair() {
     mutagen sync flush "$fe_session" "$be_session" && [ "$(mirror_pair)" = "$sessions" ]
   }
   flush_pair || { say "initial mirror flush or identity check failed"; exit 90; }
   say "route=ssh host=$ssh_host mirror capture"
-  run_dir=$(ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --in "$mirror_in" -- "$@")")
+  run_dir=$(mirror_check --pair "$sessions" --in "$mirror_in" -- "$@")
   rc=$?
   if [ -z "$run_dir" ]; then say "capture did not finish"; [ "$rc" -ne 0 ] || rc=91; exit "$rc"; fi
   if ! flush_pair; then
     say "postflight flush or identity check failed"
-    ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --discard "$run_dir")" || say "could not discard incomplete capture"
+    mirror_check --discard "$run_dir" || say "could not discard incomplete capture"
     exit 90
   fi
   # Only --verify can publish output. A stable capture returns the command's own status.
-  ssh "$ssh_host" "$(printf '%q ' "$remote_tool" --pair "$sessions" --verify "$run_dir")"
+  mirror_check --pair "$sessions" --verify "$run_dir"
   verified=$?
   if [ "$verified" -ne 0 ]; then rc="$verified"; fi
   say "run=$run_dir exit=$rc"

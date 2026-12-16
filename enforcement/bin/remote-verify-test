@@ -69,9 +69,10 @@ exit 0
 SH
 chmod +x "$L/bin/verify"
 echo one > "$L/src/a.ts"
+echo obsolete > "$L/src/deleted.ts"
 printf '\x00\x01\x02png' > "$L/src/logo.png"
 echo 'EXAMPLE=1' > "$L/.env.example"
-g -C "$L" add bin/verify src/a.ts src/logo.png .env.example
+g -C "$L" add bin/verify src/a.ts src/deleted.ts src/logo.png .env.example
 g -C "$L" commit -q -m init
 g -C "$L" push -q origin main 2>/dev/null
 g -C "$L" checkout -q -b feature
@@ -116,6 +117,7 @@ if ls "$T"/mini/runs/remote-verify-*/verify.log >/dev/null 2>&1; then pass "b) l
 
 # Dirty tree: modified text, modified binary, new binary, new test file, and secrets.
 echo three >> "$L/src/a.ts"
+rm "$L/src/deleted.ts"
 printf '\x00\xff\xfe\x00changed' > "$L/src/logo.png"
 printf '\x89PNG\x00\x00new' > "$L/src/new.png"
 echo 'test("x", () => {})' > "$L/src/a.test.ts"
@@ -132,6 +134,7 @@ if [ -s "$T/ssh.stdin" ]; then fail "c) excluded tracked change" "sent an incomp
 has "c) tracked exclusion named" "$T/err" ".env.example"
 g -C "$L" show HEAD:.env.example > "$L/.env.example"
 run "${NOPROFILE[@]}"; expect_rc "c) dirty tree passes" $? 0
+lacks "c) tracked deletion reaches the mini" "$T/out" "src/deleted.ts="
 for f in src/a.ts src/logo.png src/new.png src/a.test.ts; do
   has "c) mini saw laptop's $f" "$T/out" "$f=$(g -C "$L" hash-object "$f")"
 done
@@ -298,7 +301,9 @@ run --host local --feedback --base main "${NOPROFILE[@]}"; rc=$?
 expect_rc "n) clean unpushed feedback succeeds" "$rc" 0
 has "n) feedback names checked head" "$T/out" "$feedback_head"
 if [ "$(g -C "$T/mini/frontend" rev-parse HEAD)" = "$feedback_primary" ]; then pass "n) primary clone unchanged"; else fail "n) primary clone unchanged" "HEAD moved"; fi
-run --host local --feedback --evidence-only --base main "${NOPROFILE[@]}"; rc=$?
+run --feedback --evidence-only --base main "${NOPROFILE[@]}"; rc=$?
+tar -tf "$T/ssh.stdin" > "$T/lookup.files" || fail "n) evidence request" "unreadable bundle"
+lacks "n) lookup sends no repository contents" "$T/lookup.files" objects.pack
 expect_rc "n) matching evidence is reusable" "$rc" 0
 has "n) reuse is reported" "$T/out" '"reuse": true'
 run --host local --feedback --evidence-only --base does-not-exist "${NOPROFILE[@]}"; rc=$?
