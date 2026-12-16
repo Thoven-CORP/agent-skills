@@ -66,14 +66,6 @@ class VerifyReceiptTest(unittest.TestCase):
                                 input=json.dumps(receipt), text=True, capture_output=True)
         self.assertEqual(0, public.returncode, public.stderr)
 
-        (self.repo / "source.py").write_text("value = 3\n")
-        stale = self.verify("--check-evidence", input=json.dumps(receipt))
-        self.assertNotEqual(0, stale.returncode)
-
-    def test_receipt_metadata_and_rows_cannot_be_edited(self):
-        result = self.verify()
-        self.assertEqual(0, result.returncode, result.stderr)
-        receipt = self.receipt_from(result.stdout)
         for mutate in (
             lambda item: item.update(head="other"),
             lambda item: item.update(base="missing-base"),
@@ -85,14 +77,17 @@ class VerifyReceiptTest(unittest.TestCase):
             rejected = self.verify("--check-evidence", input=json.dumps(changed))
             self.assertNotEqual(0, rejected.returncode)
 
-    def test_failed_run_invalidates_the_previous_pass_receipt(self):
-        first = self.verify()
-        self.assertEqual(0, first.returncode, first.stderr)
+        (self.repo / "source.py").write_text("value = 3\n")
+        stale = self.verify("--check-evidence", input=json.dumps(receipt))
+        self.assertNotEqual(0, stale.returncode)
+
+        (self.repo / "source.py").write_text("value = 2\n")
         receipt_path = self.repo / ".git" / "thoven-verify.json"
         self.assertTrue(receipt_path.exists())
-        (self.repo / "broken.py").write_text("def broken(:\n")
+        (self.repo / " broken.py").write_text("def broken(:\n")
         failed = self.verify()
         self.assertEqual(1, failed.returncode)
+        self.assertIn("FAIL py-compile: broken.py", failed.stderr)
         self.assertFalse(receipt_path.exists())
 
     def test_committed_whitespace_is_checked_against_the_base(self):
@@ -111,12 +106,6 @@ class VerifyReceiptTest(unittest.TestCase):
         self.assertEqual(2, result.returncode, result.stdout)
         self.assertIn("other.py", result.stderr)
         self.assertFalse((self.repo / ".git/thoven-verify.json").exists())
-
-    def test_a_leading_space_is_part_of_the_changed_filename(self):
-        (self.repo / " broken.py").write_text("def broken(:\n")
-        result = self.verify()
-        self.assertEqual(1, result.returncode, result.stdout)
-        self.assertIn("FAIL py-compile: broken.py", result.stderr)
 
     def test_empty_and_rowless_receipts_are_refused(self):
         empty = self.verify("--check-evidence", input="{}")

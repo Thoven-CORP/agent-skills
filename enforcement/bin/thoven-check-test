@@ -12,7 +12,7 @@ import tempfile
 import time
 import unittest
 
-CHECK = pathlib.Path(__file__).with_name('thoven-check')
+CHECK = pathlib.Path(__file__).resolve().parents[2] / 'skills/dev/check-build/scripts/thoven-check'
 
 class EvidenceTest(unittest.TestCase):
     def setUp(self):
@@ -21,9 +21,11 @@ class EvidenceTest(unittest.TestCase):
         self.env = os.environ.copy()
         for name in ('THOVEN_BACKEND_PATH', 'THOVEN_BACKEND_REPO', 'THOVEN_FRONTEND_PATH', 'THOVEN_FRONTEND_REPO'):
             self.env.pop(name, None)
-        self.env['THOVEN_CHECK_STORE'] = str(self.root / 'store')
+        self.store = self.root / 'store'
+        self.env['THOVEN_CHECK_STORE'] = str(self.store)
         self.repo = self.root / 'repo'
         self.repo.mkdir()
+        self.addCleanup(self.tmp.cleanup)
         self.git('init', '-q')
         self.git('config', 'user.email', 'test@example.invalid')
         self.git('config', 'user.name', 'Test')
@@ -37,9 +39,6 @@ class EvidenceTest(unittest.TestCase):
         self.base = self.git('rev-parse', 'HEAD').stdout.strip()
         (self.repo / 'a.md').write_text('changed')
         self.commit('change')
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def git(self, *args):
         return subprocess.run(['git', *args], cwd=self.repo, text=True, capture_output=True, check=True)
@@ -109,31 +108,21 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('untracked', (result.stdout + result.stderr).lower())
 
-    def test_legacy_bare_sha_cannot_be_used_as_evidence(self):
-        store = pathlib.Path(self.env['THOVEN_CHECK_STORE'])
-        store.mkdir()
+    def test_lookup_requires_the_exact_completed_capture(self):
+        self.store.mkdir()
         sha = self.git('rev-parse', 'HEAD').stdout.strip()
-        (store / (sha + '.log')).write_text('THOVEN_CHECK pass exit=0\n')
+        (self.store / (sha + '.log')).write_text('THOVEN_CHECK pass exit=0\n')
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
-
-    def test_corrupt_or_partial_capture_is_never_a_pass(self):
-        store = pathlib.Path(self.env['THOVEN_CHECK_STORE'])
-        store.mkdir()
-        (store / 'capture.json').write_text(json.dumps({'status': 'running', 'exit': 0}))
-        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
-
-    def test_success_reuse_and_changed_environment_invalidate(self):
-        first = self.run_check('--base', self.base)
-        self.assertEqual(first.returncode, 0, first.stderr)
-        second = self.run_check('--evidence-only', '--base', self.base)
-        self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertTrue(json.loads(second.stdout.splitlines()[0])['reuse'])
-        (self.repo / '.env.local').write_text('SECRET=changed\n')
-        self.git('add', '-f', '.env.local')
-        self.git('reset', '-q', '.env.local')
-        self.git('config', 'core.excludesfile', str(self.root / 'exclude'))
-        (self.root / 'exclude').write_text('.env.local\n')
-        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
+        result = self.run_check('--base', self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('THOVEN_CHECK_GROUP static pass selected=a.md', result.stderr)
+        capture = next(self.store.glob('*.json'))
+        altered = json.loads(capture.read_text())
+        altered['evidence']['results'] = []
+        for invalid in (altered, {'status': 'running', 'exit': 0}):
+            with self.subTest(capture=invalid.keys()):
+                capture.write_text(json.dumps(invalid))
+                self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
     def test_wrong_base_cannot_reuse_pass(self):
         (self.repo / 'a.md').write_text('bad whitespace  \n')
@@ -144,22 +133,43 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         self.assertEqual(self.run_check('--base', recent).returncode, 0)
         self.assertNotEqual(self.run_check('--base', self.base).returncode, 0)
 
-    def test_tampering_rejected(self):
+    def test_reuse_ignores_shell_noise_but_checks_installed_inputs_and_dotenv(self):
+        modules = self.repo / 'node_modules'
+        dependency, cache = modules / 'pkg/index.js', modules / '.cache/generated'
+        for path in (dependency, cache):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('one')
+        self.git('config', 'core.excludesfile', str(self.root / 'exclude'))
+        (self.root / 'exclude').write_text('.env.local\n')
         self.assertEqual(self.run_check('--base', self.base).returncode, 0)
-        capture = next(pathlib.Path(self.env['THOVEN_CHECK_STORE']).glob('*.json'))
-        data = json.loads(capture.read_text())
-        data['evidence']['results'] = []
-        capture.write_text(json.dumps(data))
-        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
-    def test_dependency_edit_with_restored_mtime_invalidates(self):
-        dependency = self.repo / 'node_modules/pkg/index.js'
-        dependency.parent.mkdir(parents=True)
-        dependency.write_text('one')
-        self.assertEqual(self.run_check('--base', self.base).returncode, 0)
+        def lookup():
+            return self.run_check('--evidence-only', '--base', self.base)
+
+        cache.write_text('two')
+        (modules / '.vite-temp').mkdir()
+        self.env.update(PWD='/different-shell-location', SHLVL='99', TERM='different')
+        reused = lookup()
+        self.assertEqual(reused.returncode, 0, reused.stderr)
+        self.assertTrue(json.loads(reused.stdout.splitlines()[0])['reuse'])
+
+        config = self.repo / '.env.local'
+        config.write_text('SECRET=changed\n')
+        self.assertNotEqual(lookup().returncode, 0)
+        config.unlink()
+        self.assertEqual(lookup().returncode, 0)
         original = dependency.stat()
         dependency.write_text('two')
         os.utime(dependency, ns=(original.st_atime_ns, original.st_mtime_ns))
+        self.assertNotEqual(lookup().returncode, 0)
+
+    def test_dependency_permission_change_invalidates(self):
+        runner = self.repo / 'node_modules/.bin/runner'
+        runner.parent.mkdir(parents=True)
+        runner.write_text('#!/bin/sh\n')
+        runner.chmod(0o755)
+        self.assertEqual(self.run_check('--base', self.base).returncode, 0)
+        runner.chmod(0o644)
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
     def test_linked_package_change_invalidates_even_with_a_cycle(self):
@@ -175,33 +185,6 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         self.assertEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
         dependency.write_text('two')
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
-
-    def test_dependency_permission_change_invalidates(self):
-        runner = self.repo / 'node_modules/.bin/runner'
-        runner.parent.mkdir(parents=True)
-        runner.write_text('#!/bin/sh\n')
-        runner.chmod(0o755)
-        self.assertEqual(self.run_check('--base', self.base).returncode, 0)
-        runner.chmod(0o644)
-        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
-
-    def test_shell_noise_and_generated_cache_do_not_invalidate(self):
-        cache = self.repo / 'node_modules/.cache/generated'
-        cache.parent.mkdir(parents=True)
-        cache.write_text('one')
-        self.assertEqual(self.run_check('--base', self.base).returncode, 0)
-        cache.write_text('two')
-        (self.repo / 'node_modules/.vite-temp').mkdir()
-        self.env['PWD'] = '/different-shell-location'
-        self.env['SHLVL'] = '99'
-        self.env['TERM'] = 'different'
-        result = self.run_check('--evidence-only', '--base', self.base)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_group_feedback_is_printed(self):
-        result = self.run_check('--base', self.base)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('THOVEN_CHECK_GROUP static pass selected=a.md', result.stderr)
 
     def test_rspec_rejects_remote_database_and_sets_local_test_database(self):
         be = self.root / 'backend'
@@ -292,26 +275,7 @@ open(sys.argv[sys.argv.index('--out') + 1], 'w').write(json.dumps(report))
         self.assertTrue(evidence['results'][0]['pass'])
         self.assertEqual(evidence['request']['plan']['unverified'], ['inspect risk'])
 
-    def test_incomplete_report_cannot_pass(self):
-        selector = self.repo / 'scripts/verify/diff.mjs'
-        selector.write_text('console.log(JSON.stringify({checks:[{kind:"unit",files:["a.test.ts"],reason:"unit"}],unverified:[],broadened:[]}))\n')
-        (self.repo / 'a.test.ts').write_text('test')
-        self.commit('suite')
-        bindir = self.root / 'bin'
-        bindir.mkdir()
-        pnpm = bindir / 'pnpm'
-        pnpm.write_text('#!/bin/sh\nif [ "$1" = --version ]; then echo fixture; exit; fi\nexit 0\n')
-        pnpm.chmod(0o755)
-        self.env['PATH'] = str(bindir) + os.pathsep + self.env['PATH']
-        result = self.run_check('--base', self.base)
-        self.assertNotEqual(result.returncode, 0)
-        evidence = json.loads(result.stdout.splitlines()[0])
-        self.assertFalse(evidence['results'][0]['pass'])
-        self.assertFalse(evidence['complete'])
-        self.assertIn('report', evidence['results'][0]['failures'][0]['reason'])
-        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
-
-    def test_skipped_report_cannot_pass(self):
+    def test_missing_or_skipped_reports_cannot_pass(self):
         selector = self.repo / 'scripts/verify/diff.mjs'
         selector.write_text('console.log(JSON.stringify({checks:[{kind:"unit",files:["a.test.ts"],reason:"unit"}],unverified:[],broadened:[]}))\n')
         (self.repo / 'a.test.ts').write_text('test')
@@ -324,6 +288,8 @@ import json, os, sys
 if '--version' in sys.argv:
     print('fixture')
     sys.exit(0)
+if os.environ.get('MISSING_REPORT'):
+    sys.exit(0)
 out = next(x.split('=', 1)[1] for x in sys.argv if x.startswith('--outputFile='))
 data = {'numTotalTests': 1, 'numPendingTests': 1, 'numFailedTests': 0, 'numPassedTests': 0,
         'testResults': [{'name': os.path.abspath('a.test.ts'), 'status': 'passed',
@@ -332,6 +298,15 @@ open(out, 'w').write(json.dumps(data))
 ''')
         pnpm.chmod(0o755)
         self.env['PATH'] = str(bindir) + os.pathsep + self.env['PATH']
+        self.env['MISSING_REPORT'] = '1'
+        result = self.run_check('--base', self.base)
+        self.assertNotEqual(result.returncode, 0)
+        evidence = json.loads(result.stdout.splitlines()[0])
+        self.assertFalse(evidence['results'][0]['pass'])
+        self.assertFalse(evidence['complete'])
+        self.assertIn('report', evidence['results'][0]['failures'][0]['reason'])
+        self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
+        del self.env['MISSING_REPORT']
         self.assertNotEqual(self.run_check('--base', self.base).returncode, 0)
 
     def test_pair_revision_invalidates_contract_evidence(self):
