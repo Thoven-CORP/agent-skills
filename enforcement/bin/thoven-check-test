@@ -14,38 +14,49 @@ import unittest
 
 CHECK = pathlib.Path(__file__).resolve().parents[2] / 'skills/dev/check-build/scripts/thoven-check'
 
+
+def git(repo, *args):
+    return subprocess.run(['git', *args], cwd=repo, text=True, capture_output=True, check=True)
+
+
+def commit(repo, message):
+    git(repo, 'add', '-A')
+    git(repo, 'commit', '-qm', message)
+
+
 class EvidenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Build the history once. Every test gets private files, refs, config and index.
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.empty = pathlib.Path(tmp.name) / 'empty'
+        cls.empty.mkdir()
+        git(cls.empty, 'init', '-q')
+        git(cls.empty, 'config', 'user.email', 'test@example.invalid')
+        git(cls.empty, 'config', 'user.name', 'Test')
+        cls.template = shutil.copytree(cls.empty, cls.empty.parent / 'template')
+        (cls.template / 'package.json').write_text('{}')
+        (cls.template / '.gitignore').write_text('node_modules/\n')
+        selector = cls.template / 'scripts/verify/diff.mjs'
+        selector.parent.mkdir(parents=True)
+        selector.write_text('console.log(JSON.stringify({checks:[{kind:"static",files:["a.md"],reason:"changed document"}],unverified:[],broadened:[]}))\n')
+        (cls.template / 'a.md').write_text('base')
+        commit(cls.template, 'base')
+        cls.base = git(cls.template, 'rev-parse', 'HEAD').stdout.strip()
+        (cls.template / 'a.md').write_text('changed')
+        commit(cls.template, 'change')
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.root = pathlib.Path(self.tmp.name)
         self.env = os.environ.copy()
         for name in ('THOVEN_BACKEND_PATH', 'THOVEN_BACKEND_REPO', 'THOVEN_FRONTEND_PATH', 'THOVEN_FRONTEND_REPO'):
             self.env.pop(name, None)
         self.store = self.root / 'store'
         self.env['THOVEN_CHECK_STORE'] = str(self.store)
-        self.repo = self.root / 'repo'
-        self.repo.mkdir()
-        self.addCleanup(self.tmp.cleanup)
-        self.git('init', '-q')
-        self.git('config', 'user.email', 'test@example.invalid')
-        self.git('config', 'user.name', 'Test')
-        (self.repo / 'package.json').write_text('{}')
-        (self.repo / '.gitignore').write_text('node_modules/\n')
-        selector = self.repo / 'scripts/verify/diff.mjs'
-        selector.parent.mkdir(parents=True)
-        selector.write_text('console.log(JSON.stringify({checks:[{kind:"static",files:["a.md"],reason:"changed document"}],unverified:[],broadened:[]}))\n')
-        (self.repo / 'a.md').write_text('base')
-        self.commit('base')
-        self.base = self.git('rev-parse', 'HEAD').stdout.strip()
-        (self.repo / 'a.md').write_text('changed')
-        self.commit('change')
-
-    def git(self, *args):
-        return subprocess.run(['git', *args], cwd=self.repo, text=True, capture_output=True, check=True)
-
-    def commit(self, message):
-        self.git('add', '-A')
-        self.git('commit', '-qm', message)
+        self.repo = shutil.copytree(self.template, self.root / 'repo')
 
     def run_check(self, *args):
         return subprocess.run([str(CHECK), *args], cwd=self.repo, env=self.env, text=True, capture_output=True)
@@ -58,7 +69,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_dependency_install_must_match_lockfile(self):
         (self.repo / 'pnpm-lock.yaml').write_text('expected')
-        self.commit('lockfile')
+        commit(self.repo, 'lockfile')
         installed = self.repo / 'node_modules/.pnpm/lock.yaml'
         installed.parent.mkdir(parents=True)
         installed.write_text('stale')
@@ -69,12 +80,12 @@ class EvidenceTest(unittest.TestCase):
     def test_selection_cannot_hide_a_nonzero_exit(self):
         selector = self.repo / 'scripts/verify/diff.mjs'
         selector.write_text('console.log(JSON.stringify({checks:[],unverified:["risk"],broadened:[]}));process.exitCode=7\n')
-        self.commit('broken selector')
+        commit(self.repo, 'broken selector')
         self.assertEqual(self.run_check('--base', self.base).returncode, 2)
 
     def test_base_moving_during_final_selection_discards_the_run(self):
         self.git_wrapper(0)
-        self.git('branch', 'review-base', self.base)
+        git(self.repo, 'branch', 'review-base', self.base)
         selector = self.repo / 'scripts/verify/diff.mjs'
         selector.write_text('''import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -82,16 +93,16 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
     execFileSync('git', ['branch', '-f', 'review-base', 'HEAD'])
 }
 ''' + selector.read_text())
-        self.commit('move the base in postflight')
+        commit(self.repo, 'move the base in postflight')
         result = self.run_check('--base', 'review-base')
-        self.assertEqual(self.git('rev-parse', 'review-base').stdout, self.git('rev-parse', 'HEAD').stdout)
+        self.assertEqual(git(self.repo, 'rev-parse', 'review-base').stdout, git(self.repo, 'rev-parse', 'HEAD').stdout)
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
     def test_first_failure_is_retained(self):
         counter = self.git_wrapper(0)
         (self.repo / 'a.md').write_text('bad whitespace  \n')
-        self.commit('trailing spaces')
+        commit(self.repo, 'trailing spaces')
         first = self.run_check('--base', self.base)
         again = self.run_check('--base', self.base)
         self.assertEqual((first.returncode, again.returncode), (1, 1))
@@ -110,7 +121,7 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
 
     def test_lookup_requires_the_exact_completed_capture(self):
         self.store.mkdir()
-        sha = self.git('rev-parse', 'HEAD').stdout.strip()
+        sha = git(self.repo, 'rev-parse', 'HEAD').stdout.strip()
         (self.store / (sha + '.log')).write_text('THOVEN_CHECK pass exit=0\n')
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
         result = self.run_check('--base', self.base)
@@ -126,10 +137,10 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
 
     def test_wrong_base_cannot_reuse_pass(self):
         (self.repo / 'a.md').write_text('bad whitespace  \n')
-        self.commit('bad')
-        recent = self.git('rev-parse', 'HEAD').stdout.strip()
+        commit(self.repo, 'bad')
+        recent = git(self.repo, 'rev-parse', 'HEAD').stdout.strip()
         (self.repo / 'other.md').write_text('clean\n')
-        self.commit('other')
+        commit(self.repo, 'other')
         self.assertEqual(self.run_check('--base', recent).returncode, 0)
         self.assertNotEqual(self.run_check('--base', self.base).returncode, 0)
 
@@ -139,7 +150,7 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         for path in (dependency, cache):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('one')
-        self.git('config', 'core.excludesfile', str(self.root / 'exclude'))
+        git(self.repo, 'config', 'core.excludesfile', str(self.root / 'exclude'))
         (self.root / 'exclude').write_text('.env.local\n')
         self.assertEqual(self.run_check('--base', self.base).returncode, 0)
 
@@ -187,13 +198,7 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
     def test_rspec_rejects_remote_database_and_sets_local_test_database(self):
-        be = self.root / 'backend'
-        be.mkdir()
-        def bgit(*args):
-            return subprocess.run(['git', *args], cwd=be, check=True, capture_output=True)
-        bgit('init', '-q')
-        bgit('config', 'user.email', 'test@example.invalid')
-        bgit('config', 'user.name', 'Test')
+        be = shutil.copytree(self.empty, self.root / 'backend')
         (be / 'Gemfile').write_text('')
         (be / 'bin').mkdir()
         selector = be / 'bin/verify'
@@ -201,18 +206,15 @@ if (existsSync(process.env.THOVEN_TEST_COUNTER)) {
         selector.chmod(0o755)
         (be / 'spec').mkdir()
         (be / 'spec/a_spec.rb').write_text('test')
-        bgit('add', '-A')
-        bgit('commit', '-qm', 'base')
+        commit(be, 'base')
         (be / 'a.rb').write_text('changed')
-        bgit('add', '-A')
-        bgit('commit', '-qm', 'change')
+        commit(be, 'change')
         bindir = self.root / 'bin'
         bindir.mkdir()
         for tool in [bindir / 'createdb', be / 'bin/rails', bindir / 'dropdb']:
             tool.write_text('#!/bin/sh\necho "${0##*/} $* $DATABASE_URL" >> "$TRACE"\n')
             tool.chmod(0o755)
-        bgit('add', 'bin/rails')
-        bgit('commit', '-qm', 'test database preparation')
+        commit(be, 'test database preparation')
         self.env['TRACE'] = str(self.root / 'trace')
         bundle = bindir / 'bundle'
         bundle.write_text('''#!/usr/bin/env python3
@@ -268,7 +270,7 @@ open(sys.argv[sys.argv.index('--out') + 1], 'w').write(json.dumps(report))
     def test_mixed_unverified_still_executes_available_check(self):
         selector = self.repo / 'scripts/verify/diff.mjs'
         selector.write_text('console.log(JSON.stringify({checks:[{kind:"static",files:["a.md"],reason:"docs"}],unverified:["inspect risk"],broadened:[]})); process.exit(1)\n')
-        self.commit('unverified')
+        commit(self.repo, 'unverified')
         result = self.run_check('--base', self.base)
         self.assertNotEqual(result.returncode, 0)
         evidence = json.loads(result.stdout.splitlines()[0])
@@ -279,7 +281,7 @@ open(sys.argv[sys.argv.index('--out') + 1], 'w').write(json.dumps(report))
         selector = self.repo / 'scripts/verify/diff.mjs'
         selector.write_text('console.log(JSON.stringify({checks:[{kind:"unit",files:["a.test.ts"],reason:"unit"}],unverified:[],broadened:[]}))\n')
         (self.repo / 'a.test.ts').write_text('test')
-        self.commit('suite')
+        commit(self.repo, 'suite')
         bindir = self.root / 'bin'
         bindir.mkdir()
         pnpm = bindir / 'pnpm'
@@ -310,24 +312,16 @@ open(out, 'w').write(json.dumps(data))
         self.assertNotEqual(self.run_check('--base', self.base).returncode, 0)
 
     def test_pair_revision_invalidates_contract_evidence(self):
-        pair = self.root / 'pair'
-        pair.mkdir()
-        def pair_git(*args):
-            subprocess.run(['git', *args], cwd=pair, check=True, capture_output=True)
-        pair_git('init', '-q')
-        pair_git('config', 'user.email', 'test@example.invalid')
-        pair_git('config', 'user.name', 'Test')
+        pair = shutil.copytree(self.empty, self.root / 'pair')
         (pair / 'schema').write_text('one')
-        pair_git('add', 'schema')
-        pair_git('commit', '-qm', 'first')
+        commit(pair, 'first')
         (self.repo / 'contract.md').write_text('change')
-        self.commit('contract')
+        commit(self.repo, 'contract')
         self.env['THOVEN_BACKEND_PATH'] = str(pair)
         result = self.run_check('--base', self.base)
         self.assertEqual(result.returncode, 0, result.stderr)
         (pair / 'schema').write_text('two')
-        pair_git('add', 'schema')
-        pair_git('commit', '-qm', 'second')
+        commit(pair, 'second')
         self.assertNotEqual(self.run_check('--evidence-only', '--base', self.base).returncode, 0)
 
     def git_wrapper(self, delay):
