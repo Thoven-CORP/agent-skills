@@ -26,11 +26,6 @@
       "description": "Learning-science help: apply EdTech learning principles, be taught or drilled Socratically, and run a multi-session course on a topic."
     },
     {
-      "name": "thoven-engineering",
-      "source": "./plugins/thoven-engineering",
-      "description": "Engineering routes that dispatch-work and orchestrate call in a cloud session: how, architect, swarm, interrogate, poteto-mode and building-components, copied from upstream with Thoven's overrides applied."
-    },
-    {
       "name": "emil",
       "source": {
         "source": "github",
