@@ -1,0 +1,19 @@
+Third-party skills copied for the thoven-engineering plugin
+===========================================================
+
+Cloud sessions install skills only from plugins, so the routes dispatch-work and
+orchestrate call are copied here with Thoven's changes already applied: the whole-file
+rewrites in enforcement/skill-overrides/ (swarm, interrogate, poteto-mode) and the
+patch table in enforcement/hooks/reapply-skill-patches.py. To refresh, copy upstream
+into a scratch HOME, run that script with HOME set to it, copy the result here, and add
+`metadata:\n  internal: true` to each SKILL.md frontmatter so `npx skills` does not install
+these copies over a laptop's upstream installs.
+
+1. pstack, Lauren Tan (MIT). Full text in LICENSE-pstack.
+   Source: https://github.com/cursor/plugins at 6e5454d3122958dd6a90e7299668a37cf2440ec3 (2026-12-21).
+   how, architect, swarm, interrogate from pstack/skills/; poteto-mode from
+   harness/pstack/claude-code/skills/.
+
+2. components.build, Vercel, Inc. (Apache-2.0). Full text in LICENSE-components-build.
+   Source: https://github.com/vercel/components.build at 0861fbcfe4f78c50eaafc202f5fb7661d641ddff (2026-12-21).
+   building-components from skills/.

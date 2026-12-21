@@ -13,7 +13,7 @@
     {
       "name": "thoven-product",
       "source": "./plugins/thoven-product",
-      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, product-strategy brainstorming, the Thoven product map, the user journeys a change reaches and legal-risk triage."
+      "description": "Decide what to build and weigh the strategy: Andres's product fundamentals, the Thoven product map, the user journeys a change reaches and legal-risk triage."
     },
     {
       "name": "thoven-research",
@@ -24,6 +24,11 @@
       "name": "thoven-learning",
       "source": "./plugins/thoven-learning",
       "description": "Learning-science help: apply EdTech learning principles, be taught or drilled Socratically, and run a multi-session course on a topic."
+    },
+    {
+      "name": "thoven-engineering",
+      "source": "./plugins/thoven-engineering",
+      "description": "Engineering routes that dispatch-work and orchestrate call in a cloud session: how, architect, swarm, interrogate, poteto-mode and building-components, copied from upstream with Thoven's overrides applied."
     },
     {
       "name": "emil",

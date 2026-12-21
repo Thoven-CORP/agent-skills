@@ -1,0 +1,7 @@
+{
+  "name": "thoven-engineering",
+  "description": "Engineering routes that dispatch-work and orchestrate call in a cloud session: how, architect, swarm, interrogate, poteto-mode and building-components, copied from upstream with Thoven's overrides applied.",
+  "author": {
+    "name": "Thoven"
+  }
+}
