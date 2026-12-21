@@ -1,6 +1,8 @@
 ---
 name: swarm
 description: "Run a multi-stage parallel swarm: optional pre-scout, parallel cheap workers across disjoint lenses or slices, one lossless strong synthesis pass, and optional post-review spikes. Use for /swarm, 'swarm this', 'Both' or 'verify both repos', parallel coverage, races, gauntlets, exploration, and checks split across workers or remote checkouts at pinned SHAs."
+metadata:
+  internal: true
 ---
 
 <!-- Upstream: https://skills.kitlangton.com/skills/swarm/SKILL.md (sha256: 3ea508e555674a988757d1b740bb6169f5a541770c1cf861200fe1661cefbd8b, captured 2026-12-10). Adapted for Thoven / Claude Code + poteto-mode: maps Code Mode agent() and llm() to Claude Code Agent tool + disk artifacts (or Code Mode / workflow runner where available), reads ~/.claude/pstack-models.md for tiers, and keeps race modes, dispatched-build board-thread check replies, SHA/method discipline, and process cleanup. -->
