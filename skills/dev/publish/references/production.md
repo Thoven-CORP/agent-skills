@@ -116,6 +116,8 @@ Andres declares a rollback. An agent proposes one when production went live on a
 
 The fix goes into `main` as a PR and reaches production through a normal promote.
 
+**Schema floor.** After THV-2807's migration `20261219120000` dropped the `plg_leads` view, rolling back to a release older than `prod/2026-12-19-3` needs that migration run down first: the older release still reads and writes `plg_leads`, so `--schema-stays` does not cover it.
+
 ## Changelog
 
 Production stamps no version. Release notes live on GitHub Releases, one per `prod/` tag in each repo, written by step 11 with `gh release create`. Step 1 synthesises the list from the merged PRs and their Linear tickets. Nothing writes to either repo's `CHANGELOG.md`, a retired file that points at Releases: a shared changelog conflicted on most merges and cost each release a docs-only PR.
