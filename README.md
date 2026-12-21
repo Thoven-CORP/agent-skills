@@ -63,6 +63,7 @@ This repo is also a Claude Code plugin marketplace, `thoven-skills`. Each plugin
 | `thoven-product` | 4 | Product fundamentals, product map, user journeys, legal-risk triage |
 | `thoven-research` | 4 | Cited research, multi-agent research, market and investor research, text-thread analysis |
 | `thoven-learning` | 3 | Learning science, Socratic tutor, courses |
+| `thoven-engineering` | 6 | Third party, copied with Thoven's overrides (`skills/vendor/`): how, architect, swarm, interrogate, poteto-mode, building-components, for cloud sessions |
 | `emil` | 20 | Third party (Emil Kowalski): animation, gestures, prototyping, design review |
 | `interfaces` | 16 | Third party (Jakub Krehel): typography, colour, layout, accessibility, explain-interface, variants |
 
