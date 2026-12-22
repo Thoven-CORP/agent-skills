@@ -1,6 +1,7 @@
 ---
 name: compose-screen
-description: Designs the whole screen before its parts, and keeps it quiet: what leads, what sits together, what is taken away. Use whenever a screen, popup, panel, card, component or flow is designed, redesigned, rethought or simplified, when one reads as busy, noisy, cluttered, stacked or "Frankenstein", and before one is briefed, drawn or built, even when the ask only says "design", "mock up" or "build".
+description: >-
+  Designs the whole screen before its parts, and keeps it quiet by deciding what leads, what sits together and what is taken away. Use whenever a screen, popup, panel, card, component or flow is designed, redesigned, rethought or simplified, when one reads as busy, noisy, cluttered, stacked or "Frankenstein", and before one is briefed, drawn or built, even when the ask only says "design", "mock up" or "build".
 ---
 
 # Compose screen
