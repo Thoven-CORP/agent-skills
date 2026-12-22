@@ -49,7 +49,7 @@ consumer's retry policy.
 
 | State | Use | Authority |
 |---|---|---|
-| Known collection shape | Reserved row skeletons | `components/shared/RowSkeleton.tsx` |
+| Known collection shape | Reserved row skeletons | `Skeleton` from `skullet/react`; `components/shared/RowSkeleton.tsx` is deprecated |
 | Unknown Material collection size | Text shimmer | `components/ui/shimmer-text.tsx` |
 | Held action and success feedback | The canonical button states | `components/ui/thoven-button.tsx` |
 | Notification feed unusable | Inline recovery inside the rows region | `components/teacher/NotificationsPanel/NotificationsUnavailableState.tsx` |
