@@ -9,9 +9,9 @@ description: >-
 
 ## Pitfalls
 
-- Grill toward his goal: his examples illustrate it and never become items of their own. Leave items he called resolved closed, and keep your own findings in a separate list labelled as yours. (LEARNINGS 2026-10-08, 2026-11-30)
-- Before putting a fork to Andres, read the Linear Project description and parent decisions, grep prior session transcripts and Mem0 for a ruling, state it in plain words with its date, and ask only what it leaves open. (LEARNINGS 2026-09-14)
-- No issue means a brainstorm: skip the gate, ask, write nothing. (LEARNINGS 2026-11-30)
+- Grill toward his goal: his examples illustrate it and never become items of their own. Leave items he called resolved closed, and keep your own findings in a separate list labelled as yours.
+- Before putting a fork to Andres, read the Linear Project description and parent decisions, grep prior session transcripts and Mem0 for a ruling, state it in plain words with its date, and ask only what it leaves open.
+- No issue means a brainstorm: skip the gate, ask, write nothing.
 
 ## Session gate
 

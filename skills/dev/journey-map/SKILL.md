@@ -9,8 +9,8 @@ A tester who knows the code walks the paths an engineer thinks of. This skill ma
 
 ## Pitfalls
 
-- List every way into a flow (a public-page button clicked while signed out, the dashboard, an email or gift link), write a journey for each, walk each to its end, and check that only one flow is on screen at a time. (LEARNINGS 2026-11-30)
-- Seed each persona with the longest real body for every text field its journeys show (session notes, messages, bios), with the maximum length read from production. (LEARNINGS 2026-11-30)
+- List every way into a flow (a public-page button clicked while signed out, the dashboard, an email or gift link), write a journey for each, walk each to its end, and check that only one flow is on screen at a time.
+- Seed each persona with the longest real body for every text field its journeys show (session notes, messages, bios), with the maximum length read from production.
 
 ## Inputs
 

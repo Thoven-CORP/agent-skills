@@ -18,6 +18,6 @@ A standing check on every proposed edit, from Anthropic's "Unhobbling agent harn
 | Effort | Was the line added to fix shallow work that a higher effort setting would fix? |
 | Problem reports | Does an unattended run have a named way to report a broken file, credential or tool? |
 
-A line added after a real failure (a LEARNINGS entry or a commit naming an incident) is cut only with evidence that the failure no longer happens or that another home holds it.
+A line added after a real failure (its commit names the incident) is cut only with evidence that the failure no longer happens or that another home holds it.
 
 The lens does not override the law, `andres-mode` or this skill. Where it conflicts with one of them (a fixed reviewer panel, say), the finding goes to Ask with the quote from each side.

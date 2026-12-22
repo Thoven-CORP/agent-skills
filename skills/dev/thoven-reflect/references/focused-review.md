@@ -1,6 +1,6 @@
 # Focused review
 
-Use when Andres names a skill to reflect on. Resolve its actual path and window before mining. Read its purpose, current `SKILL.md` instructions and `LEARNINGS.md` if present. An explicit date range wins; otherwise use the last seven days, independent of the global weekly checkpoint. Treat a date-only end as inclusive in the user's local timezone. Report the resolved range and target.
+Use when Andres names a skill to reflect on. Resolve its actual path and window before mining. Read its purpose and current `SKILL.md` instructions. An explicit date range wins; otherwise use the last seven days, independent of the global weekly checkpoint. Treat a date-only end as inclusive in the user's local timezone. Report the resolved range and target.
 
 Use the existing miner with `--since` and a unique per-run output directory. Include relevant corrections in sessions that actually loaded the target and relevant cases where it should have fired or a task exposed its capability gap, even if it did not load. `skills.tsv` and last-loaded skill are leads, not proof that the target caused an outcome; inspect nearby transcript context to establish attribution.
 

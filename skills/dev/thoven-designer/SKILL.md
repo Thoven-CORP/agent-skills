@@ -9,9 +9,9 @@ Judge a surface on the rendered page, never on its class list or its token match
 
 ## Pitfalls
 
-- Open a variant with two lists before drawing. First, what the surface shows and does today, for each role and each way in, grouped by what belongs together with parallel tables merged into one structure; anything new is a question for Andres, not part of the design. Second, its grammar (one navigation pattern, one step marker, the button variants), each used one way. Builders who skipped the lists mapped every field onto the screen and let features creep in. (LEARNINGS 2026-11-30, 2026-12-08)
-- For a small choice inside a design, such as a control row's treatment, order or selection, draw two to four variants in chat as ASCII and build only the one Andres picks. (LEARNINGS 2026-12-08)
-- A lab is a dev route, `app/dev/<topic>-lab/page.dev.tsx`, built from shipped components inside the real page frame. The installed `lab` skill runs the Microschool strategy lab and has no part in design work. (LEARNINGS 2026-12-08)
+- Open a variant with two lists before drawing. First, what the surface shows and does today, for each role and each way in, grouped by what belongs together with parallel tables merged into one structure; anything new is a question for Andres, not part of the design. Second, its grammar (one navigation pattern, one step marker, the button variants), each used one way. Builders who skipped the lists mapped every field onto the screen and let features creep in.
+- For a small choice inside a design, such as a control row's treatment, order or selection, draw two to four variants in chat as ASCII and build only the one Andres picks.
+- A lab is a dev route, `app/dev/<topic>-lab/page.dev.tsx`, built from shipped components inside the real page frame. The installed `lab` skill runs the Microschool strategy lab and has no part in design work.
 
 ## Authority
 
@@ -37,7 +37,7 @@ The law's "Authority" ranks code on `main`, frames, labs and docs, and says when
 | Any surface you built or changed, before you say it is done | [check](references/check.md) |
 | Drawing, editing or importing a Paper frame | [paper](references/paper.md) |
 | A value, a lock, an existing component, an audit of a file | [implementation](references/implementation.md) |
-| The classifier is undecided, or the work belongs to another skill | [sources](references/sources.md) |
+| Nothing above fits, or the work belongs to another skill | [sources](references/sources.md) |
 
 Open every row the task touches, not the first.
 

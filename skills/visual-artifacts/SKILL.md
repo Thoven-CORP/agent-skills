@@ -9,7 +9,7 @@ An artifact is a reading view. Decisions move to Linear or tldraw. The default d
 
 ## Pitfalls
 
-- Build a findings or diagnosis page as one picture per cause, his note numbers as labels, causes in journey order. (LEARNINGS 2026-11-30)
+- Build a findings or diagnosis page as one picture per cause, his note numbers as labels, causes in journey order.
 
 ## Steps
 

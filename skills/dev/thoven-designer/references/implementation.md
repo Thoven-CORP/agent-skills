@@ -4,42 +4,20 @@ Use for a specific system lookup, component audit, or implementation check. Visu
 
 ## Pitfalls
 
-- Use the assigned colour step as is, without converting, re-measuring or comparing it to stock Tailwind; a suspected palette inconsistency is a Noticed line (law, "Stay on the outcome"). (LEARNINGS 2026-08-17)
-- In implementation take layout, copy, flow and every value from the Paper frame (`get_jsx`, `get_computed_styles`) at each width, desktop and phone, by SKILL.md "Authority". Take each loading, empty, error and pressed state the frame does not draw from `docs/design/async-states.md` and the shipped primitives (a save or send action copies the Send notes button, see Standing checks), never from a proto, whose states are a sketch. With no Paper frame, take values from tokens. (LEARNINGS 2026-10-09, 2026-10-22; root LEARNINGS 2026-11-08)
-- A Paper frame against a token module or shipped component is settled by the law's "Authority". When a decision and a proto or shipped component disagree with no frame to settle it, name the tier first: an enforced standard (the typefaces, anything with a token module and test) is a code defect, an emergent primitive means amend the decision, and Andres rules either way. (LEARNINGS 2026-08-28)
-- Give the ledge only to list rows that need action; every other row is flat, and each row shows the verb or its status mark, not both. A row's open action is a neutral 3D button, and the row highlight alone marks what is currently showing. (LEARNINGS 2026-08-11, 2026-10-22)
-- Render every stateful icon as a duo glyph through `components/ui/icon.tsx` with a hue, sitting straight on its row or panel with no tile behind it, and count two paths in the rendered SVG before calling the UI done. (LEARNINGS 2026-09-30, 2026-10-22)
-- Check every motion finding against `design/buttons.md` and `lib/press-tokens.ts` before relaying it and say who decided what. (LEARNINGS 2026-10-09)
-- When adding to a version Andres liked, give the new element one of that version's existing text styles and its spacing, at a peer's weight rather than a hero's. (LEARNINGS 2026-10-10)
-- Show an option the user cannot take as unselectable, like other unavailable options; a race the UI cannot prevent reads as an ordinary "just taken" and the options reload. (LEARNINGS 2026-10-14)
+- Use the assigned colour step as is, without converting, re-measuring or comparing it to stock Tailwind; a suspected palette inconsistency is a Noticed line (law, "Stay on the outcome").
+- In implementation take layout, copy, flow and every value from the Paper frame (`get_jsx`, `get_computed_styles`) at each width, desktop and phone, by SKILL.md "Authority". Take each loading, empty, error and pressed state the frame does not draw from `docs/design/async-states.md` and the shipped primitives (a save or send action copies the Send notes button, see Standing checks), never from a proto, whose states are a sketch. With no Paper frame, take values from tokens.
+- A Paper frame against a token module or shipped component is settled by the law's "Authority". When a decision and a proto or shipped component disagree with no frame to settle it, name the tier first: an enforced standard (the typefaces, anything with a token module and test) is a code defect, an emergent primitive means amend the decision, and Andres rules either way.
+- Give the ledge only to list rows that need action; every other row is flat, and each row shows the verb or its status mark, not both. A row's open action is a neutral 3D button, and the row highlight alone marks what is currently showing.
+- Render every stateful icon as a duo glyph through `components/ui/icon.tsx` with a hue, sitting straight on its row or panel with no tile behind it, and count two paths in the rendered SVG before calling the UI done.
+- Check every motion finding against `design/buttons.md` and `lib/press-tokens.ts` before relaying it and say who decided what.
+- When adding to a version Andres liked, give the new element one of that version's existing text styles and its spacing, at a peer's weight rather than a hero's.
+- Show an option the user cannot take as unselectable, like other unavailable options; a race the UI cannot prevent reads as an ordinary "just taken" and the options reload.
 
-## Classify, then open one file
+## Open one file
 
-Before reading the design system, run:
+Take the row that matches the question and read the owning code and tests before derived prose. Design and critique go back to [SKILL.md](../SKILL.md#design-and-critique); work that belongs to another skill follows [Route out](sources.md#route-out). When no row fits, [sources.md](sources.md) locates the owner.
 
-```bash
-classify ~/.agents/skills/thoven-designer/evals/classifier.json
-```
-
-stdin is the question. Done when a JSON record is in context.
-
-Resolve the task path before using the source suggestion. If `status` is `answered`
-and `fork` is binding:
-
-- `fork` = `design_here` and binding → return to [Design and critique](../SKILL.md#design-and-critique).
-- `fork` = `route_to_skill` and binding → read [Route out](sources.md#route-out) and invoke that skill.
-- `fork` = `needs_andres` and binding → stop and ask. Do not invent a lock.
-- `fork` = `answer_here` and binding → use `source`: open its mapped owner when binding,
-  otherwise read [sources.md](sources.md) to locate the owner. For a lookup, read the owning
-  code and tests before derived prose.
-
-The classifier's `source` answer applies only to the lookup path. Design and critique choose
-their references through the main workflow, including the Paper frame comparison when an approved design applies.
-
-If `status` is `undecided` or `fork` is non-binding, resolve the task from the request and
-the main workflow; use [sources.md](sources.md) for lookup owners and specialist routing.
-
-| `source` | Open |
+| Question | Open |
 |---|---|
 | `colour_palette` | `tools/build-palette.mjs` and `__tests__/palette.test.ts` |
 | `type_ramp` | `app/globals.css` type roles; `__tests__/type-roles.test.ts` and `lib/cn-type-roles.test.ts`; role selection in `design/typography.md` |
@@ -75,7 +53,7 @@ other affected pages without turning into a platform-wide migration.
 Given a file:
 
 1. Read the file first.
-2. For each concern actually present, open the binding source from the classify table above. Not the derived doc.
+2. For each concern actually present, open the binding source from the table above. Not the derived doc.
 3. Classify every finding. Hard violation (enforced lock). Drift (declared lock). Unruled (needs a decision, not a score).
 4. Run [Silent failures](#silent-failures).
 5. Give `file:line` and the source that makes it a finding.

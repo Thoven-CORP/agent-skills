@@ -36,5 +36,5 @@ A user-facing parent is walked once, before it lands, on every journey `journey-
 
 ## Pitfalls
 
-- Treat a Neon branch of production as a copy of production's PII: it carries production's role password, so reset the branch role's password before any agent sees its connection string. (LEARNINGS 2026-11-09)
-- Run a journey that locks, drains or spends an account on a seeded throwaway account, never on the accounts publish's smoke logs in with. (LEARNINGS 2026-11-09)
+- Treat a Neon branch of production as a copy of production's PII: it carries production's role password, so reset the branch role's password before any agent sees its connection string.
+- Run a journey that locks, drains or spends an account on a seeded throwaway account, never on the accounts publish's smoke logs in with.

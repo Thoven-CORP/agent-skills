@@ -14,10 +14,10 @@ the ticket. The thread is the build's one log: no brief, state, report or eviden
 
 ## Pitfalls
 
-- Make a small visual correction from Andres yourself, exactly as worded, and measure its computed style before you report. Dispatch multi-file builds only. (LEARNINGS 2026-10-01)
-- Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens). (LEARNINGS 2026-11-23)
-- Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it. (LEARNINGS 2026-10-03, 2026-10-22)
-- Findings, from Andres or a review, go through [review.md](references/review.md) "Handling findings" before any fix dispatches; each fix goes out through [brief.md](references/brief.md) "Fix round", one cause per builder. (LEARNINGS 2026-11-30, 2026-12-03)
+- Make a small visual correction from Andres yourself, exactly as worded, and measure its computed style before you report. Dispatch multi-file builds only.
+- Builders in parallel in one tree each own named files; name one owner for each shared file (`globals.css`, `components/ui/*`, the colour tokens).
+- Right before `gh pr merge`, list the ticket's Linear comments: a ruling newer than the last commit holds the merge until the diff applies it.
+- Findings, from Andres or a review, go through [review.md](references/review.md) "Handling findings" before any fix dispatches; each fix goes out through [brief.md](references/brief.md) "Fix round", one cause per builder.
 
 ## 1. Ready, then pick the model
 
@@ -57,7 +57,8 @@ Progress.
 Read the thread with `vb read "<thread id>"`. The builder's first reply is its PLAN (`kind=plan`,
 brief.md): read it when it arrives and reply under it with any correction, above all a role or
 journey it left out. A `kind=question` reply gets an answer in the thread and its id by SendMessage.
-A `kind=problem` reply names a broken file, credential, permission or tool: fix it or route the
+To stop a builder, or hand its tree to another session, use `TaskStop`: a message waits until its next tool
+round. A `kind=problem` reply names a broken file, credential, permission or tool: fix it or route the
 builder around it, and fix this skill's tooling when the fault is there. The REPORT is the last
 reply, `kind=report`, and the builder's final message names it.
 

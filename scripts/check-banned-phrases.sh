@@ -8,8 +8,8 @@
 # Usage:
 #   check-banned-phrases.sh [PATH ...]
 #
-# With no PATH it scans this repo's skills/, enforcement/ and root README,
-# LEARNINGS and AGENTS files. At land, pass ~/thoven/CLAUDE.md and each product
+# With no PATH it scans this repo's skills/, enforcement/ and root README
+# and AGENTS files. At land, pass ~/thoven/CLAUDE.md and each product
 # tree's CLAUDE.md and .cursor/skills/ as PATHs. archive/ is history and is
 # skipped. Every text file is read, whatever its extension (grep -I skips binaries).
 # "Andres ruled" is banned only in the law, CLAUDE.md, DESIGN.md and any .md under a
@@ -47,7 +47,7 @@ add() {
 if [[ "$#" -eq 0 ]]; then
   add "$root/skills"
   add "$root/enforcement"
-  for f in README.md LEARNINGS.md AGENTS.md; do add "$root/$f"; done
+  for f in README.md AGENTS.md; do add "$root/$f"; done
 else
   for p in "$@"; do add "$p"; done
 fi

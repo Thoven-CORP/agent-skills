@@ -20,7 +20,7 @@ it does not say.
   the build ends; cold setup was most of a mini run's 8 to 15 minutes (THV-2193). A commit never
   waits on a mini run.
 - On the laptop, use the server the brief's SERVER line names and start no server or browser of
-  your own (LEARNINGS 2026-12-03). A browser walk runs on the mini.
+  your own. A browser walk runs on the mini.
 - A log too big for your context goes to a subagent, and you keep its summary.
 - Before any capture, temporary checkout, install or build, read
   [check-build: disk budget](../../check-build/references/disk-budget.md).

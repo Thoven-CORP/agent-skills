@@ -1,6 +1,6 @@
 # Designer sources (fallback)
 
-For lookup and compliance, read this file when `classify` returns `undecided` or a non-binding answer. Binding lookup answers name the source to open. Design and critique stay in [SKILL.md](../SKILL.md#design-and-critique).
+For lookup and compliance, read this file when no row in [implementation](implementation.md) fits the question. Design and critique stay in [SKILL.md](../SKILL.md#design-and-critique).
 
 ## Where the system lives
 

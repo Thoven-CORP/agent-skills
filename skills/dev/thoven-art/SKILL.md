@@ -9,7 +9,7 @@ Every picture a family sees belongs to one **family**: the six homepage instrume
 
 ## Pitfalls
 
-- Ship each placed raster as WebP or AVIF at 2x its drawn size, loaded when its surface opens, never on page mount. (LEARNINGS 2026-12-03)
+- Ship each placed raster as WebP or AVIF at 2x its drawn size, loaded when its surface opens, never on page mount.
 
 **Branches.**
 - **Use** (a design needs art) runs steps 1, 2, then 5 for anything placed.

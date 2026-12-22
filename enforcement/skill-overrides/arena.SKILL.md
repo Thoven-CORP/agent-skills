@@ -7,7 +7,7 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 ## Pitfalls
 
-- Cite a reproduction for every known cause the Phase A brief names; have the Phase C judge trace each claimed mechanism to where it mounts; and in Phase F observe every rubric criterion on the real route (a pre-tap fetch shows in the HAR), never from the code. (enforcement LEARNINGS 2026-12-03)
+- Cite a reproduction for every known cause the Phase A brief names; have the Phase C judge trace each claimed mechanism to where it mounts; and in Phase F observe every rubric criterion on the real route (a pre-tap fetch shows in the HAR), never from the code.
 
 ## Phase A: Frame
 

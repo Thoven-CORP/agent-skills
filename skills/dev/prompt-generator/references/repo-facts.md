@@ -26,7 +26,7 @@ Rules a ticket names when they apply:
 - A service returns `{ success: true, data: ... }` or `{ success: false, error: "...", code: "..." }`.
 - A serializer includes `JSONAPI::Serializer`. An error renders `{ error: "..." }` with a status.
 - Specs use RSpec and FactoryBot, `type: :request` for the API, and the `sign_in(user)` helper.
-- A migration runs in both environments: `rails db:migrate` and `RAILS_ENV=production rails db:migrate`.
+- Run a migration locally with `rails db:migrate`. Production migrates only through the release: never run `RAILS_ENV=production rails db:migrate` (backend `CLAUDE.md`).
 
 Context files, read when the ticket reaches their domain:
 

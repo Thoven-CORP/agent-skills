@@ -16,15 +16,15 @@ Board cleanup, which lines tickets up with their pull requests, branches and wor
 
 ## Pitfalls
 
-- When Andres describes a problem and asks for a ticket, write it with what is known and the candidates named as candidates; investigate or grill only when he asks, because he is building the board and the session that owns the ticket does the digging. (LEARNINGS 2026-09-03)
-- A finding outside the outcome is a Noticed line, and main batches the Noticed lines into one sweep ticket (law, "Stay on the outcome"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups"). (LEARNINGS 2026-09-29, 2026-11-12, 2026-11-23, 2026-12-03)
+- When Andres describes a problem and asks for a ticket, write it with what is known and the candidates named as candidates; investigate or grill only when he asks, because he is building the board and the session that owns the ticket does the digging.
+- A finding outside the outcome is a Noticed line, and main batches the Noticed lines into one sweep ticket (law, "Stay on the outcome"); a `Follow-up` or `Tech debt` ticket waits for Andres's yes (WORKFLOW.md, "Follow-ups").
 - A ticket is Done when its outcome works for every role and journey it reaches (law, "Done is the outcome"). Close a done or stale ticket with one evidence line instead of moving it.
 - Related tickets cut in one pass go under one parent issue.
-- After every merge or promote, check the Project's open tickets against the merged diff by id and file path, and put each one it fixed into the write set with its SHA in the same turn; say how each review finding was settled: fixed, a Noticed line, or asked. (LEARNINGS 2026-09-29)
-- Close a research ticket once its findings are build tickets, and cancel the tickets the research made stale. (LEARNINGS 2026-10-03)
-- When an issue has no `Writes to:` line, write the spec into its Linear description below Andres's text with `Writes to: this ticket`, through `save_issue` patch ops, then check its embeds survived. (LEARNINGS 2026-10-03)
-- While Andres holds writes, keep the held list in a file in the session's scratchpad, which survives compaction, and show it to him when the hold lifts. (LEARNINGS 2026-12-03)
-- A design ticket's exit criteria point at the Paper page or lab where Andres reviews the design (law, "Authority"), never at a comment. (LEARNINGS 2026-12-03)
+- After every merge or promote, check the Project's open tickets against the merged diff by id and file path, and put each one it fixed into the write set with its SHA in the same turn; say how each review finding was settled: fixed, a Noticed line, or asked.
+- Close a research ticket once its findings are build tickets, and cancel the tickets the research made stale.
+- When an issue has no `Writes to:` line, write the spec into its Linear description below Andres's text with `Writes to: this ticket`, through `save_issue` patch ops, then check its embeds survived.
+- While Andres holds writes, keep the held list in a file in the session's scratchpad, which survives compaction, and show it to him when the hold lifts.
+- A design ticket's exit criteria point at the Paper page or lab where Andres reviews the design (law, "Authority"), never at a comment.
 
 ## Project setup and live context
 
@@ -88,7 +88,7 @@ At the end of a session, or on a `log` ask, add one entry to the Project's Sessi
    asks. Then run one mem0 search (`search_memories`, query: the Project name and the next issue id). It is recall,
    not record. The reply is eight lines at most, in plain product words as `andres-mode`'s status line says
    (`/catch-up`): one ASCII flow per parent, ending in its status (`Guards ── built ── reviewed ── fixed ── IN REVIEW`),
-   then what waits on him. A ticket id appears only where he must act. (LEARNINGS 2026-12-02)
+   then what waits on him. A ticket id appears only where he must act.
 4. For capture, close, or the Session Index, mine first, then show one exact Project-scoped write set. List every
    decision and status change in this session, including a recalled one from step 3. Mark each one written, amended,
    missing, or contradicted against the Spec and Architecture. Each missing one is a write-set entry. A decision already

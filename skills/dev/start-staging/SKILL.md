@@ -24,7 +24,8 @@ Each kind of work has one tool. The controller owns holds, leases and safe shutd
 | Deploy a backend SHA | `render deploys create` (step 4) |
 | Run Rails code on staging | a Render one-off job (`render jobs`), read via `render` plugin MCP or `render logs` |
 | Wake, sleep, hold, release a hold, probe the job runner | the controller, `bin/staging-lifecycle` on the laptop |
-| Inspect frontend deployments/env; deploy or promote | `vercel` plugin MCP (`mcp__plugin_vercel_vercel__*`) for inspection; `vercel` CLI for `deploy` / `promote` |
+| Deploy a frontend SHA | `publish`'s `scripts/staging-frontend.sh` (step 5) |
+| Inspect frontend deployments/env; roll back | `vercel` plugin MCP (`mcp__plugin_vercel_vercel__*`) for inspection; `vercel promote` to roll back |
 
 The staging resources, as the CLI sees them. `thoven-api-staging` is the combined web service, `thoven-keyvalue-staging` its Key Value, and `thoven-worker-staging` the legacy worker, which stays `suspended`:
 
@@ -53,15 +54,15 @@ render services -e evm-dao4703m8hqs73d71rfg -o json --confirm \
 
    Done when the provider status is `live` at that SHA, `/up` answers HTTP 200, `/health` `revision.sha` matches, and the controller's `probe --apply` prints `worker execution readiness: verified on thoven-api-staging`. The legacy worker stays suspended. Approved migrations run only through web pre-deploy.
 
-5. **Deploy the frontend.** First record the deployment staging serves now: `vercel inspect staging.thoven.co --scope andres-3203s-projects` prints its `url`. That URL is step 6's rollback. Then use a clean checkout of the pinned frontend SHA under existing worktree rules. Vercel uploads local source; a SHA label cannot prove a dirty checkout. Explicitly target staging and withhold domain assignment:
+5. **Deploy the frontend.** First record the deployment staging serves now: `vercel inspect staging.thoven.co --scope andres-3203s-projects` prints its `url`. That URL is step 6's rollback. Then:
 
    ```sh
-   vercel deploy <clean-frontend-checkout> --project thoven-staging --scope andres-3203s-projects --prod --skip-domain
+   ~/thoven/agent-skills/skills/dev/publish/scripts/staging-frontend.sh <frontend-full-sha>
    ```
 
-   Require `Ready`, correct project identity and source provenance. Check the deployment URL's `/api/version`. CLI uploads may omit Git metadata; use supported build metadata/environment configuration to supply the truthful checked-out SHA, and verify the response. Access protected deployments through authenticated CLI access. Done when the candidate is `Ready`, belongs to `thoven-staging`, and serves the pinned SHA at its `/api/version`.
+   It builds the commit from GitHub, never from a local checkout, so untracked and ignored files stay out, and it puts the build on `staging.thoven.co` as soon as it is ready. It takes only a merge point on `main`; for any other commit, stop and tell Andres. Done when it prints `staging serves <sha9>` or `staging already serves <sha9>`.
 
-6. **Verify and expose.** Check the candidate version, its staging backend configuration, and an existing staging login plus a harmless authenticated backend read. A frontend `/api/health` 200 does not check Rails. When the candidate URL is protected or outside the Rails CORS allowlist, leave CORS as it is: verify its version through authenticated CLI access and check backend authentication directly, then run the browser integration check on `staging.thoven.co` right after the domain switch. Verify the candidate belongs to `thoven-staging` and use a checkout whose resolved Vercel link is that same project for `vercel promote <candidate-url> --cwd <staging-linked-checkout> --scope andres-3203s-projects`. Recheck `staging.thoven.co/api/version` and prove authenticated API-dependent behavior in a browser after promotion; a direct backend read alone cannot establish frontend readiness. When a check fails after the switch, promote step 5's recorded URL back with `vercel promote <recorded-url> --cwd <staging-linked-checkout> --scope andres-3203s-projects` and report the failure.
+6. **Verify.** On `staging.thoven.co`, check `/api/version`, that it talks to the staging backend, and that an existing staging account signs in and loads an API-backed screen. A frontend `/api/health` 200 does not check Rails, and a direct backend read alone does not prove the frontend. When a check fails, put step 5's recorded URL back with `vercel promote <recorded-url> --cwd <staging-linked-checkout> --scope andres-3203s-projects`, from a checkout linked to `thoven-staging`, and report the failure.
 
    Once verified, release only this operation's deployment hold. Continuing QA/release work maintains its own bounded hold. Done when `staging.thoven.co/api/version` shows the frontend SHA, an existing staging account signs in in a browser, an API-backed screen loads, and you report the URL, both SHAs, actual expiry with timezone and remaining holds. Startup readiness is separate from full release QA and production publication.
 

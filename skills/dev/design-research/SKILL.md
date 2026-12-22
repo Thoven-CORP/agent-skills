@@ -9,9 +9,9 @@ Pulls screens, flows and brand data from outside products, judges each against T
 
 ## Pitfalls
 
-- Start inspiration research from Andres's reference images and frontend `DESIGN.md` "Feel", put his picks on the board first, and open and judge every pulled image against them before keeping it. (LEARNINGS 2026-10-09)
-- Keep every variant of a surface in one hue, amber first; vary layering, contrast, layout, copy and details, and make hue a later pass. (LEARNINGS 2026-10-09)
-- When the design work is a dump of UI cuts and moves, skip research and edit the components directly, one commit per dump section, with no engineering steps added. (LEARNINGS 2026-09-03)
+- Start inspiration research from Andres's reference images and frontend `DESIGN.md` "Feel", put his picks on the board first, and open and judge every pulled image against them before keeping it.
+- Keep every variant of a surface in one hue, amber first; vary layering, contrast, layout, copy and details, and make hue a later pass.
+- When the design work is a dump of UI cuts and moves, skip research and edit the components directly, one commit per dump section, with no engineering steps added.
 
 ## Backends
 

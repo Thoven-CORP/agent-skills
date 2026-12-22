@@ -41,7 +41,7 @@ Compare first useful feedback and verification per change on matched inputs. Tra
 
 - Save the `Randomized with seed` line and the failure message from a spec's first failing run, and rerun that seed to reproduce it. A failure that does not reproduce on the seed leaves the gate through the quarantine with an owner ticket (`TESTING.md`). Keep batch output whole, since a filter that drops the seed loses the repro. (2026-11-18)
 - Prove a failure was already on `main` without touching the shared tree: `git show origin/main:<file> | bin/rubocop --stdin <file>` for lint, a detached worktree for specs, because overwriting a file to see the base can eat another session's edit. (2026-11-18)
-- A fix justified by one browser's behaviour is proven in that browser, or the report names the browser it ran in. (LEARNINGS 2026-08-08)
+- A fix justified by one browser's behaviour is proven in that browser, or the report names the browser it ran in.
 
 ## References
 

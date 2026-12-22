@@ -2,7 +2,7 @@
 
 - `skills/dev/`: Thoven engineering and personal-dev workflow.
 - `skills/exec/`: executive assistant, outreach, CFO, fundraising.
-- `archive/`: retired skills (`SKILL.md.archived` only), never installable. See `archive/README.md`.
+- `archive/`: retired skills (`SKILL.md.archived` only) and old incident logs (`archive/learnings/`), never installable. See `archive/README.md`.
 
 Nested BE/FE skills (one name, two workflows): `publish`, `orchestrate`, `prompt-generator`. Detect Rails or Next.js and load only the matching `references/` file.
 
@@ -10,15 +10,14 @@ This repo takes no PRs and runs no CI: commit exact paths in a worktree cut from
 
 ## How we write
 
-Everything an agent reads (skills, the law, CLAUDE.md, DESIGN.md, briefs) follows these rules. Agents write it; use `writing-for-agents` and poteto-mode's "Authoring a skill" playbook.
+Write for a capable colleague who is new to Thoven. Tell them what they cannot find in the code: what we are trying to do, what has bitten us, and what Andres prefers.
 
-- Teach how to do the work. A check belongs in code (the law's "A rule carries its check"), and the doc names it in one line.
-- Be strict. Write the number or the named thing: "under 300 ms", "`ThovenDialog`". Never "reasonably", "where appropriate" or "tasteful": the agent cannot act on them. Where context should decide, name what to weigh instead of a fixed answer.
-- Say when a rule applies and why, a clause each, unless its words already say it. A rule with its reason extends to cases nobody wrote down.
-- Every line changes what the agent does. Cut what the agent already knows or does unasked: re-checking mid-task, writing out its reasoning, reviewing each step.
-- Subtract before you add. A new rule names the rule it replaces, and a rule that a principle already covers is deleted. Each rule and fact has one home; other files point at it, a standards doc by heading, and never copy it. Values live in code, and docs name them.
-- "Always" and "never" state scope: the rule has no exception. A rule carries its weight in its reason, never in IMPORTANT, MUST, CRITICAL, capitals or bold.
-- One job per skill, named verb-object: `check-build`, `qa-product`.
+- Give the intent and the reason. Leave the method to the agent unless one exact order is the only safe one, as in a production deploy.
+- If a rule must never break, build the check. The check's message is the documentation, so delete the prose.
+- One home per fact. Before adding a line, remove one.
+- One incident is not a rule. Fix the cause. Write something down only when it will happen again and the code cannot show it.
+- A skill is short enough to read in a minute. If it needs a history, git has it.
+- Before a skill lands, try it on two or three real tasks with and without it. Keep it only if it helps.
 
 ## Skill shape
 

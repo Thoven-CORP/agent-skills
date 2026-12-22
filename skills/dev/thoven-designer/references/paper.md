@@ -28,7 +28,12 @@ Use when creating or editing a Paper file, or importing a frame into code.
   starting from an old version ("brought back v1 as v3").
 - **Exports land in `~/Downloads`.** Paper `export` and `export_combined_pdf` take no output path
   and return the path they wrote. `mv` each returned path into the task's scratch directory, so
-  `~/Downloads` holds only Andres's own files (LEARNINGS 2026-11-12).
+  `~/Downloads` holds only Andres's own files.
+- **Phone sits beside desktop** in the same step. A state that exists shows its real screen; one that
+  does not is a labelled empty box with no invented copy.
+- **A different project gets a new file**, and one agent writes in a file at a time. Skip chained
+  drop-shadows: they froze Paper.
+- **Andres reviews in Paper itself**: no exports for him, no tags or notes inside a mock.
 - **Thoven art is the real asset.** Anything that has Thoven art, such as the Passport cover, uses
   its real image, exported from its Paper file or taken from `design/art`, and greyed out when it is
   not made yet. Never draw a stand-in, because it hides how the real art reads at that size

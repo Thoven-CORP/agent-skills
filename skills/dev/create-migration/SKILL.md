@@ -7,6 +7,8 @@ description: Create standardized Rails migrations following project conventions 
 
 Generate Rails 7.2 migrations that follow this project's database conventions.
 
+**On a Neon copy of production**, migrate with `RAILS_ENV=test`, `DATABASE_URL` and `TEST_DATABASE_URL` both set to the branch and `PROD_DATABASE_URL` unset. In development a job or email can reach a real parent.
+
 ## Required Conventions
 
 ### 1. UUID Primary Keys

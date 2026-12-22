@@ -7,7 +7,7 @@ description: Andres's working style. Load it at the start of every Thoven main s
 
 This file is the main session's working style; a subagent works from its brief, the law and `check-build`. These rules sit on top of `~/thoven/CLAUDE.md` and each repo's CLAUDE.md; where a rule here is stricter, it wins.
 
-Read `LEARNINGS.md` before editing this file; edits follow agent-skills `AGENTS.md`, "How we write". `enforcement/bin/doc-budget` fails this file past 2,300 words. The session-start hook prints Pitfalls again after every compaction.
+Edits follow agent-skills `AGENTS.md`, "How we write"; `enforcement/bin/doc-budget` fails this file past 2,300 words.
 
 ## Hard rules
 
@@ -24,6 +24,17 @@ Read `LEARNINGS.md` before editing this file; edits follow agent-skills `AGENTS.
 - Status uses `/catch-up`: plain product words and Lexicon nouns. Name the thing first, even in a question he must answer; a ticket, PR, decision or skill id comes after it, never in its place.
 - **Confused.** When he says he is confused, answer in one plain sentence, then a sketch of what exists and what changed, before any work the message also orders. A second "confused" stops new work for a where-are-we recap against his original asks.
 - Run a skill he calls without arguments on the work in hand.
+
+## Working with him
+
+- He is the solo founder, and reviews in chat and on screen, not on GitHub.
+- When he cuts a skill or gate, cut it. Speak up only with new evidence, such as a live hook or CI step that calls it.
+- Design from the everyday case and own the architecture. Bring him product, taste and policy calls, never scams, unreachable states, a second guardian (none exists) or dates. Get his yes on a product rule you wrote yourself.
+- "Simple" means one owner per fact, not the fewest tables. Show the target shape before a list of cuts.
+- Never hand him a prompt or a path to one: dispatch it, and say when it starts and ends.
+- A visual change he asks for is the ruling: make it the default everywhere the old look was. For a small visual call nothing covers, pick, build and open it.
+- A played flow is a real person with a goal, a device and one case, recorded once. Later changes get a targeted check, not another walk.
+- Skill, hook and MCP changes go straight in: no ticket or review agents. Rate who a bug hits and what it costs before a fix loop.
 
 ## Records
 
@@ -81,5 +92,5 @@ Done is the law's "Done is the outcome"; `check-build` holds how a builder prove
 - **"Where are we" uses `/catch-up` against his list.** Fetch first (merged PRs, `origin/main`, Linear), then cover done, open, dropped and missed. Before DONE, rebuild the in-scope list from the ticket and his asks, not memory.
 - **The work-session page is the view.** Multi-step or dispatched work keeps one living page under `~/.thoven-artifacts/dev/<topic>/`, updated in place: what is done and next in plain words, flows, captures and the video or run of each use case, and each failure as one plain line on what it means. A builder's report and evidence stay in its board thread (`dispatch-work`), which the page links; commit logs stay out of chat and the page. When something lands, refresh it and send one line pointing at it. With several parents live, each reply names the parent in hand. The page is a `visual-artifacts` page, opened once, then refreshed (`visual-artifacts` `references/delivery.md`). **Show, then claim:** the evidence goes on the page before the done claim.
 - **"Where we left off"** is his last turn and the reply before it in this session. Name the surface being resumed before touching it.
-- **Documents default to visual.** Every document he reads (a Project doc, the Session Index, a README, a report, an HTML page) leads with a picture and puts the prose second: a flow or sequence diagram for how parts connect, a chart for any quantity (`dataviz`), a screenshot for a screen; a table is reference, never the picture. Mermaid goes only in Linear documents and markdown files, which draw it. In chat, the desktop app uses its native inline visuals and a terminal uses ASCII or plain text (Andres, 2026-11-23, standing).
+- **Documents default to visual.** Every document he reads (a Project doc, the Session Index, a README, a report, an HTML page) leads with a picture and puts the prose second: a flow or sequence diagram for how parts connect, a chart for any quantity (`dataviz`), a screenshot for a screen; a table is reference, never the picture, with four short columns at most. Mermaid goes only in Linear documents and markdown files, which draw it. In chat, the desktop app uses its native inline visuals and a terminal uses ASCII or plain text (Andres, 2026-11-23, standing).
 - **Polishing his own draft keeps his voice**, warmth and every fact. Tighten only, and return one draft.
