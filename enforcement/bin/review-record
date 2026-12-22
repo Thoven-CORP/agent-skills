@@ -11,7 +11,10 @@
 # writes the record when it names at least one path and every path is a doc (*.md, docs/), a skill
 # (skills/, .cursor/skills/, .claude/skills/, .agents/skills/) or .goosehints. An empty diff, a path
 # outside those, or a base that does not resolve is refused, so a record never stands for code unseen.
-# Exit 0 written, 2 refused (no sha, not a commit here, not in a git work tree, or a diff --docs-only refuses).
+# Without --docs-only, new-comments reads the same diff and a ruling, incident or history note in an
+# added code comment is refused.
+# Exit 0 written, 2 refused (no sha, not a commit here, not in a git work tree, a diff --docs-only refuses,
+# or a comment new-comments refuses).
 set -uo pipefail
 
 say() { printf 'review-record: %s\n' "$*" >&2; }
@@ -24,8 +27,8 @@ git rev-parse --show-toplevel >/dev/null 2>&1 || { say "$PWD is not in a git wor
 sha="$(git rev-parse --verify --quiet "$1^{commit}")" || { say "$1 is not a commit in this tree"; exit 2; }
 
 line="${2:-review passed}"
+base_ref="${REVIEW_BASE:-origin/main}"
 if [ "$docs_only" = 1 ]; then
-  base_ref="${REVIEW_BASE:-origin/main}"
   base="$(git merge-base "$base_ref" "$sha" 2>/dev/null)" || { say "--docs-only: $base_ref has no merge base with ${sha:0:9}; fetch it first"; exit 2; }
   paths="$(git diff --name-only --no-renames "$base" "$sha")" || exit 2
   [ -n "$paths" ] || { say "--docs-only: ${sha:0:9} changes nothing against $base_ref, so there is no diff to vouch for"; exit 2; }
@@ -39,6 +42,9 @@ if [ "$docs_only" = 1 ]; then
   done <<<"$paths"
   [ -z "$outside" ] || { say "--docs-only: not docs, skills or hint files:$outside. Run review-change for this diff."; exit 2; }
   line="docs-only diff, $(printf '%s\n' "$paths" | wc -l | tr -d ' ') paths, no review"
+elif ! "$(dirname "$0")/new-comments" "$base_ref" "$sha"; then
+  say "no record for ${sha:0:9}. Fix what new-comments printed above, commit only that, and run review-record again on the new sha with the same count line. If the lines came from the branch this PR targets, not from yours, set REVIEW_BASE=origin/<that branch>."
+  exit 2
 fi
 
 dir="$(git rev-parse --path-format=absolute --git-common-dir)/thoven"

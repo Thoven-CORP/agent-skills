@@ -62,7 +62,8 @@ merge or watch a PR. A dispatched pane commits only; its main session pushes and
   `--rebase` and no `--disable-auto` until the PR's tree holds `review-<sha>` for the SHA it names with
   `--match-head-commit`, under `$(git rev-parse --git-common-dir)/thoven/`. `enforcement/bin/review-record`
   writes it after a `review-change` pass, or with `--docs-only` for a diff of only docs, skills and
-  `.goosehints` (it reads the diff and refuses an empty one or any other path). Nothing else writes it;
+  `.goosehints` (it reads the diff and refuses an empty one or any other path). For code it first runs
+  `new-comments`, which refuses a ruling, incident or history note in an added comment. Nothing else writes it;
   the guard refuses a command that names the path. The order is: merge `origin/main` into the branch,
   run `review-change`, then `gh pr merge <n> --auto --match-head-commit $(git rev-parse HEAD)` and
   `pr-queue-wait`; a new commit needs a new record. The guard also refuses `--admin`, and a

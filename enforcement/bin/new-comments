@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Refuses ruling, incident and history notes in the code comments a branch adds.
+
+  new-comments <base> <head>
+
+Reads git diff <base>...<head> and prints file:line, what fired and the comment, for each added comment
+line that holds a ticket id, a ruling, an owner's name, a date, a commit or history wording. A comment
+whose text is also on a removed line was moved, not written. Comments a tool or a licence needs are left
+alone, and so is comment text inside a string, CSS in a template literal included.
+Exit 0 clean, 1 findings, 2 refused (bad usage, a ref that does not resolve, or an empty diff).
+"""
+import re
+import subprocess
+import sys
+
+CODE = re.compile(r"\.(rb|rake|tsx?|jsx?|mjs|cjs|css)$")
+SKIP = re.compile(
+    r"(^|/)(node_modules|vendor|vendored|generated|fixtures?|__snapshots__)/|^wireframe/"
+    r"|^\.(agents|claude|codex|cursor)/|^db/(migrate/|schema\.rb)|[.\-_]generated\.|\.min\.\w+$")
+GENERATED = re.compile(r"@generated|auto-?generated|do not (hand-?)?edit", re.I)
+KEEP = re.compile(
+    r"^(eslint|oxlint|prettier-|biome-|stylelint|@ts-|@vite|@vitest|@jest|@deprecated|@public|@license|@preserve"
+    r"|webpack|turbopack|v8 ignore|c8 ignore|istanbul|:nocov:|rubocop:|steep:|typed:|frozen_string_literal"
+    r"|encoding:|shareable_constant|brakeman|[0-9a-f]{7,40}$)|copyright|spdx-|\(MIT\b|THIRD_PARTY_NOTICES", re.I)
+
+MONTH = (r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?"
+         r"|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
+DATE = r"(?:\b20\d\d-\d\d(?:-\d\d)?\b|" + MONTH + r" \d{1,2}\b|" + MONTH + r",? 20\d\d\b)"
+# Names and dates that are sample data: quoted, with a weekday, or with a clock time.
+SAMPLE = re.compile(
+    r'"[^"]*"|`[^`]*`|\'[^\'\s]*\'|\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? ' + DATE
+    + "|" + DATE + r"(?:,?(?: at)? \d{1,2}(?::\d\d| ?[AP]M)| is a | slot\b| [ECMP][DS]T\b)")
+# A test or a seed explains its own data in month-day dates, so there only a full date counts.
+TEST = re.compile(r"(^|/)(spec|tests?|__tests__|seeds)/|\.test\.|test_data|\.rake$")
+MONTH_DAY = re.compile(MONTH + r" \d{1,2}\b(?!,? 20\d\d)")
+PATTERNS = [
+    ("ticket id", re.compile(r"\bTHV-\d+", re.I)),
+    ("ruling", re.compile(r"\bADR\b|\bADR-?\d|\bruled\b(?! out)|\brulings?\b", re.I)),
+    ("name", re.compile(r"\bAndr[eé]s\b(?! Mart)")),
+    ("date", re.compile(DATE)),
+    ("commit", re.compile(r"(?<![\w#/=-])(?<!\w@)(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![\w-])")),
+    ("history", re.compile(
+        r"(?<=[^\s,—–-] )(?<!\bis )(?<!\bare )(?<!\bbe )(?<!\bwas )(?<!\bwere )(?<!\bbeen )(?<!when )(?<!only )"
+        r"(?<!never )(?<!commonly )(?:used to|USED TO)\b|\bPreviously\b|\b(?:was|were) previously\b|\b[Ff]ormerly\b"
+        r"|\b[Pp]ost-?mortem|\b[Bb]efore (?:this (?:change|fix|PR|commit)|the fix)\b")),
+]
+
+
+def git(*args):
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True)
+
+
+def refuse(why):
+    print("new-comments: refused, " + why, file=sys.stderr)
+    sys.exit(2)
+
+
+def ruby_comments(text):
+    heredoc, block = [], False
+    for n, line in enumerate(text.split("\n"), 1):
+        if heredoc:
+            if line.strip() == heredoc[0]:
+                heredoc.pop(0)
+            continue
+        if line.startswith("=begin") or line.startswith("=end"):
+            block = line.startswith("=begin")
+            continue
+        if block:
+            yield n, line
+            continue
+        if line == "__END__":
+            return
+        quote, i = None, 0
+        while i < len(line):
+            c = line[i]
+            if c == "\\":
+                i += 1
+            elif quote:
+                quote = None if c == quote else quote
+            elif c in "\"'`":
+                quote = c
+            elif c == "#" and (i == 0 or line[i - 1].isspace()) and line[i + 1:i + 2] != "{":
+                yield n, line[i + 1:]
+                break
+            i += 1
+        heredoc = re.findall(r"<<[~-][\"'`]?([A-Za-z_]\w*)", line[:i])
+
+
+REGEX = re.compile(r"/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/")
+
+
+def js_comments(text, css):
+    """Comments of JS, TS or CSS. depth holds a brace count for each open template expression."""
+    n, i, end, depth, code = 1, 0, len(text), [], ""
+    template = False
+    while i < end:
+        c, two = text[i], text[i:i + 2]
+        if template:
+            if c == "\\":
+                n += text[i + 1:i + 2] == "\n"
+                i += 2
+                continue
+            if two == "${":
+                depth.append(0)
+                template, i = False, i + 2
+                continue
+            template = c != "`"
+        elif two == "/*":
+            stop = text.find("*/", i + 2)
+            stop = end if stop < 0 else stop
+            for k, part in enumerate(text[i + 2:stop].split("\n")):
+                yield n + k, part
+            n += text.count("\n", i, stop)
+            i = stop + 2
+            continue
+        elif two == "//" and not css and text[i - 1:i] != ":":
+            stop = text.find("\n", i)
+            stop = end if stop < 0 else stop
+            yield n, text[i + 2:stop]
+            i = stop
+            continue
+        elif c in "\"'":
+            i += 1
+            while i < end and text[i] not in (c, "\n"):
+                i += 2 if text[i] == "\\" else 1
+            if text[i:i + 1] == c:
+                i += 1
+            code = c
+            continue
+        elif c == "/" and not css and (code in ("", *"(,=:[!&|?{;") or re.search(r"\breturn\s*$", text[max(0, i - 12):i])):
+            m = REGEX.match(text, i)
+            if m:
+                i, code = m.end(), "/"
+                continue
+        elif c == "`" and not css:
+            template = True
+        elif depth and c == "{":
+            depth[-1] += 1
+        elif depth and c == "}":
+            if depth[-1] == 0:
+                depth.pop()
+                template = True
+            else:
+                depth[-1] -= 1
+        n += c == "\n"
+        code = code if c.isspace() else c
+        i += 1
+
+
+def comments(path, text):
+    if path.endswith((".rb", ".rake")):
+        found = ruby_comments(text)
+    else:
+        found = js_comments(text, path.endswith(".css"))
+    for n, comment in found:
+        yield n, re.sub(r"^(?:[*/!]+|#+(?=\s))\s*", "", comment.strip()).strip()
+
+
+def changed_lines(diff):
+    """{(side, path): set of line numbers} from a -U0 diff; side is 0 for removed, 1 for added."""
+    lines, paths, left = {}, [None, None], 0
+    for line in diff.split("\n"):
+        if left and line[:1] in "+-":
+            left -= 1
+        elif line.startswith("--- ") or line.startswith("+++ "):
+            paths[line[0] == "+"] = line[6:].rstrip("\t")
+        elif line.startswith("@@"):
+            ranges = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))?", line).groups()
+            for side in (0, 1):
+                start, count = int(ranges[side * 2]), int(ranges[side * 2 + 1] or 1)
+                left += count
+                if count:
+                    lines.setdefault((side, paths[side]), set()).update(range(start, start + count))
+    return lines
+
+
+def main():
+    if len(sys.argv) != 3:
+        refuse("usage: new-comments <base> <head>")
+    base, head = sys.argv[1:]
+    for ref in (base, head):
+        if git("rev-parse", "--verify", "--quiet", ref + "^{commit}").returncode:
+            refuse(ref + " is not a commit in this tree; fetch it first")
+    start = git("merge-base", base, head).stdout.decode().strip()
+    if not start:
+        refuse(base + " and " + head + " share no history")
+    diff = git("diff", "-U0", "--no-renames", "--no-ext-diff", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", start, head)
+    if diff.returncode or not diff.stdout.strip():
+        refuse("git diff " + base + "..." + head + " is empty, so there is nothing to vouch for")
+
+    sides = ([], [])
+    for (side, path), numbers in changed_lines(diff.stdout.decode("utf-8", "replace")).items():
+        if not CODE.search(path) or SKIP.search(path):
+            continue
+        text = git("show", (head if side else start) + ":" + path).stdout.decode("utf-8", "replace")
+        if GENERATED.search(text[:400]):
+            continue
+        sides[side].extend((path, n, c) for n, c in comments(path, text) if n in numbers and c)
+    moved = {c for _, _, c in sides[0]}
+
+    findings = 0
+    for path, n, comment in sides[1]:
+        if comment in moved or KEEP.search(comment):
+            continue
+        prose = SAMPLE.sub(" ", comment)
+        if TEST.search(path):
+            prose = MONTH_DAY.sub(" ", prose)
+        fired = [name for name, pattern in PATTERNS if pattern.search(prose if name in ("name", "date") else comment)]
+        if fired:
+            findings += 1
+            print("%s:%d: [%s] %s" % (path, n, ", ".join(fired), comment))
+    if findings:
+        print("new-comments: %d to fix. Delete each comment above, or rewrite it to state the fact with no ticket, ruling,"
+              " name, date, commit or history (git and Linear keep those), then commit." % findings, file=sys.stderr)
+        sys.exit(1)
+
+
+main()

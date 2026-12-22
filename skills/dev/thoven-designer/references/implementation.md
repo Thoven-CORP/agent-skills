@@ -94,7 +94,7 @@ The browser is Andres's, not a scratch surface.
 
 ## Standing checks
 
-- `components/ui/` holds primitives only (`__tests__/invariants/ui-boundary-scan.test.ts`).
+- `components/ui/` holds primitives only (the `ui-imports-nothing-above` rule in `.dependency-cruiser.cjs`).
 - A design that changes a component a page uses follows `DESIGN.md` “Changing a shared component” before anything is built.
 - Raw `<button>`, hand-drawn chevrons, spinners and close buttons, and raw colours (`bg-blue-600`, hand-rolled shadows, hex) fail `__tests__/library-use-scan.test.ts` and Oxlint ([check](check.md), step 2). Write the palette name (`bg-amber-600`); the stock shadcn names (`bg-primary`, `text-muted-foreground`, `border-border`) are frozen.
 - A new block gets a row in `design/blocks.registry.json` naming its purpose and who draws loading, empty and error, before `pnpm run design:catalogue` regenerates the index (frontend `CLAUDE.md`).

@@ -34,6 +34,8 @@ for r in "$FE" "$BE"; do g init -q -b main "$r"; done
 mkdir -p "$FE/scripts/ci" && printf '#!/bin/sh\n' >"$FE/scripts/ci/pre-enqueue.sh"
 g -C "$FE" add -A && g -C "$FE" commit -q -m init
 g -C "$BE" commit -q --allow-empty -m init
+g -C "$BE" update-ref refs/remotes/origin/main HEAD
+echo 'A = 1' >"$BE/a.rb" && g -C "$BE" add a.rb && g -C "$BE" commit -q -m work
 FE_WT="$TMP/thoven/frontend-thv-9"
 g -C "$FE" worktree add -q "$FE_WT" -b thv-9
 fe_head="$(git -C "$FE_WT" rev-parse HEAD)"

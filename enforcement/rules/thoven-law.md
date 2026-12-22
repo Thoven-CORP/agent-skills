@@ -10,7 +10,7 @@
 
 **Authority.** What runs on `main` is the truth. A frame or doc older than the code is stale: say so. A frame Andres picked wins on how something looks.
 
-**Change code at its owner.** Fix the shared part instead of working around it, and delete what you replace. A test in `config/merge-check-protected.txt` changes only with Andres.
+**Change code at its owner.** Fix the shared part instead of working around it, and delete what you replace. Code comments carry no ruling, incident, date or ticket id: git and Linear hold the history. A test in `config/merge-check-protected.txt` changes only with Andres.
 
 **Some things need his yes every time:** a production deploy, a production migration, a bulk email or text, and anything that touches money or children's data. Production moves only through `/publish`.
 

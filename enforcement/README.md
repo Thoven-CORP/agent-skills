@@ -23,6 +23,14 @@ harness that was not running it.
 
 `check.sh` runs `bin/doc-budget` first. It fails when an always-loaded file passes its word budget (law 320, frontend CLAUDE.md 700, backend 850, root 150, andres-mode 600) or when one sentence appears word for word in two of them, because every session pays for these files each turn and a copied sentence drifts into two meanings. It refuses an empty or missing file. `bin/doc-budget-test` feeds it each case. Point it at worktrees with `THOVEN_LAW_REPOS`, as for `sync.sh`.
 
+## Comment check
+
+`bin/new-comments <base> <head>` reads the comments a branch adds to Ruby, TypeScript, JavaScript and CSS and
+prints each one that holds a ticket id, a ruling, Andres's name, a date, a commit or history wording.
+`bin/review-record` runs it before it writes a code record, so both product repos are held to it at the merge
+gate. Bare "incident", "outage", "regression" and "no longer" do not fire: the code uses them for what it does
+now. `bin/new-comments-test` proves it in a throwaway repo.
+
 ## The hooks
 
 `thoven-track-edits` runs after `Edit`, `Write` and `Bash`. It records which

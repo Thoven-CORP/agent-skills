@@ -29,7 +29,7 @@ the first file to open for "what exists".
 | Type ramp, fonts, weights | `app/globals.css` type roles; `__tests__/type-roles.test.ts`; `lib/cn-type-roles.test.ts` | `design/typography.md` |
 | Existing content-title roles and `text-supporting` colour (muted is state-specific) | `app/globals.css` semantic colour aliases and existing type roles | `design/typography.md` and `design/color.md` |
 | Buttons, ledges, variants | `thovenButtonTokens` in `lib/live-lesson-tokens.ts:53`; `components/ui/thoven-button.tsx`; `__tests__/design-system-doc.test.ts` | `design/buttons.md` |
-| Icons, the two tiers, K2 | `lib/icon-tokens.ts`; `__tests__/icon-tier-scan.test.ts`, `__tests__/openmoji-icon-map.test.ts` | `DESIGN.md#icons` |
+| Icons, the two tiers, K2 | `lib/icon-tokens.ts`; `__tests__/icon-tier-scan.test.ts` | `DESIGN.md#icons` |
 | Motion, springs, reduced motion | `lib/motion-config.ts` | `DESIGN.md#motion` |
 | Async loading, unavailable, degraded, action, field-error, and empty states | `components/ui/shimmer-text.tsx`; `components/shared/RowSkeleton.tsx`; `Skeleton` from `skullet/react` for a page or section whose shape is known; `components/ui/thoven-button.tsx`; the owning feature component listed below. The loader for a waiting control outside `ThovenButton` is not ruled, and `components/ui/spinner.tsx` is not it | `docs/design/async-states.md` |
 | Layout, viewport, spacing | *(no token module)* | `design/layout.md` |

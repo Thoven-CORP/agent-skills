@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016 # fixture code is text, unexpanded on purpose
+# new-comments fires on each kind of history note in an added comment, stays quiet on moved comments,
+# strings and tool directives, and refuses a ref that does not resolve or an empty diff.
+set -uo pipefail
+
+TOOL="$(cd "$(dirname "$0")" && pwd)/new-comments"
+T="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$T"' EXIT
+
+failed=0
+ok() { printf 'ok %s\n' "$1"; }
+fail() { printf 'FAIL %s: got %s\n' "$1" "$2"; failed=1; }
+expect() { if [ "$2" = "$3" ]; then ok "$1"; else fail "$1" "'$2' (want '$3')"; fi; }
+
+R="$T/repo"
+g() { git -C "$R" -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
+git init -q -b main "$R"
+printf '# Kept since THV-7.\nOLD = 1\n' >"$R/old.rb"
+g add -A && g commit -q -m init
+
+# run <path> <content>: new-comments on a branch from main that adds the file; prints "<exit> <what fired>"
+run() {
+  g checkout -q -B work main
+  mkdir -p "$R/$(dirname "$1")" && printf '%s\n' "$2" >"$R/$1"
+  g add -A && g commit -q -m work
+  local out rc
+  out="$(cd "$R" && "$TOOL" main work 2>/dev/null)"; rc=$?
+  printf '%s' "$rc$(sed -n 's/^[^[]*:[0-9]*: \[\([^]]*\)\].*/ \1/p' <<<"$out" | tr -d '\n')"
+}
+
+expect "a ticket id fires" "$(run a.rb '# Kids are named, THV-123.')" "1 ticket id"
+expect "a trailing comment fires" "$(run a.ts 'const a = 1 // THV-123')" "1 ticket id"
+expect "a ruling fires" "$(run a.ts '// Ruled: one tile per row.')" "1 ruling"
+expect "an ADR fires" "$(run a.rb '# One index holds the slot (ADR-004).')" "1 ruling"
+expect "ruled out is plain English" "$(run a.rb '# A blank zone is ruled out above.')" "0"
+expect "the owner's name fires" "$(run a.tsx 'const a = <p>{/* Andres picked the tile */}</p>')" "1 name"
+expect "a date fires" "$(run a.css '/* Flat until 2026-09-16. */')" "1 date"
+expect "a month and day fires" "$(run a.ts '// From the Dec 11 frame.')" "1 date"
+expect "a weekday or a clock time is sample data" "$(run a.ts '// Tuesday, November 24 at 4:00 PM')" "0"
+expect "a month and day in a test is its own data" "$(run spec/a_spec.rb '# 13:00 in Los Angeles on Oct 12.')" "0"
+expect "a full date in a test fires" "$(run spec/a_spec.rb '# Broke on 2026-07-17.')" "1 date"
+expect "a dated outage fires" "$(run a.rb '# The 2026-09-01 outage: the socket was open.')" "1 date"
+expect "a postmortem fires" "$(run a.rb '# See the postmortem.')" "1 history"
+expect "a commit fires" "$(run a.rb '# The bug 6326d7d8 fixed.')" "1 commit"
+expect "a pinned upstream is not a commit note" "$(run a.ts '// From github.com/a/b@764823f, src/x.ts')" "0"
+expect "an id alone keys a table, not a commit note" "$(run a.rb 'a # 01c05bdd35')" "0"
+expect "used to fires" "$(run a.rb '# This path used to log a warning.')" "1 history"
+expect "used to as a purpose does not" "$(run a.rb '# The key is used to sign.')" "0"
+expect "previously fires" "$(run a.rb '# Previously a job sent it.')" "1 history"
+expect "before this change fires" "$(run a.rb '# Same as before this change.')" "1 history"
+expect "every line of a block comment is read" "$(run a.ts '/*
+ * One.
+ * THV-9
+ */')" "1 ticket id"
+expect "the finding names file and line" "$(run dir/a.rb '# THV-1' >/dev/null; cd "$R" && "$TOOL" main work 2>/dev/null)" "dir/a.rb:1: [ticket id] THV-1"
+expect "one line says how to fix it" "$(cd "$R" && "$TOOL" main work 2>&1 >/dev/null | grep -c 'Delete each comment above, or rewrite it')" "1"
+
+expect "a plain comment is clean" "$(run a.rb '# Safari fires blur before click.')" "0"
+expect "a Ruby string is not a comment" "$(run a.rb 'A = "x # THV-1 #{b} # THV-2"')" "0"
+expect "a Ruby heredoc is not a comment" "$(run a.rb 'A = <<~TXT
+  # THV-1
+TXT')" "0"
+expect "a comment after a heredoc is read" "$(run a.rb 'A = <<~TXT
+  x
+TXT
+# THV-1')" "1 ticket id"
+expect "a JS string is not a comment" "$(run a.ts 'const a = "// THV-1", b = "it'"'"'s /* THV-2 */"')" "0"
+expect "a template literal is not a comment" "$(run a.ts 'const a = `
+// THV-1 ${b({ c: "}" })} // THV-2
+`')" "0"
+expect "a comment after a template is read" "$(run a.ts 'const a = `${b}` // THV-1')" "1 ticket id"
+expect "a URL is not a comment" "$(run a.tsx 'const a = <a href="https://x.co/THV-1">https://x.co/THV-2</a>')" "0"
+expect "a regex is not a comment" "$(run a.ts 'const a = /["`]\/\/ THV-1/')" "0"
+expect "a hex colour is not a comment" "$(run a.ts 'const a = "#abc1234"')" "0"
+expect "a hex colour in a comment is not a commit" "$(run a.css '/* #1a2b3c4d over white */')" "0"
+expect "a lint directive is left alone" "$(run a.ts '// eslint-disable-next-line no-x -- THV-1')" "0"
+expect "a type directive is left alone" "$(run a.ts '// @ts-expect-error THV-1')" "0"
+expect "a rubocop directive is left alone" "$(run a.rb 'a # rubocop:disable X -- THV-1')" "0"
+expect "a deprecation is left alone" "$(run a.ts '/** @deprecated since THV-1 */')" "0"
+expect "a licence is left alone" "$(run a.ts '// Copyright 2026-01-01 Andres')" "0"
+expect "a shebang is left alone" "$(run a.mjs '#!/usr/bin/env node')" "0"
+expect "a migration is skipped" "$(run db/migrate/1_a.rb '# THV-1')" "0"
+expect "vendored code is skipped" "$(run public/vendor/a.js '// THV-1')" "0"
+expect "a generated file is skipped" "$(run a.ts '// @generated
+// THV-1')" "0"
+expect "a file that is not code is clean" "$(run a.md 'THV-1')" "0"
+
+g checkout -q -B work main
+mkdir "$R/lib" && g mv old.rb lib/new.rb && g commit -q -m move
+expect "a moved comment is not new" "$(cd "$R" && "$TOOL" main work >/dev/null 2>&1; echo $?)" 0
+printf '# Kept since THV-7 and THV-8.\nOLD = 1\n' >"$R/lib/new.rb" && g commit -q -am reword
+expect "a moved and reworded comment is new" "$(cd "$R" && "$TOOL" main work >/dev/null 2>&1; echo $?)" 1
+
+g checkout -q -B work main
+expect "an empty diff is refused" "$(cd "$R" && "$TOOL" main work >/dev/null 2>&1; echo $?)" 2
+expect "a bad base is refused" "$(cd "$R" && "$TOOL" nope work >/dev/null 2>&1; echo $?)" 2
+expect "a bad head is refused" "$(cd "$R" && "$TOOL" main nope >/dev/null 2>&1; echo $?)" 2
+expect "a missing argument is refused" "$(cd "$R" && "$TOOL" main >/dev/null 2>&1; echo $?)" 2
+
+[ "$failed" -eq 0 ] || exit 1
+echo "all passed"

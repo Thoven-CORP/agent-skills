@@ -2,6 +2,7 @@
 # review-record refuses empty input and a ref that is not a commit, and writes the record for the
 # full SHA under the git common dir, so a linked worktree and its main checkout share it. With --docs-only
 # it writes only for a diff that names at least one path, every one a doc, a skill or a hint file.
+# Without it, a comment that new-comments refuses means no record.
 set -uo pipefail
 
 TOOL="$(cd "$(dirname "$0")" && pwd)/review-record"
@@ -18,6 +19,9 @@ g() { git -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.hooks
 g init -q -b main "$T/repo"
 g -C "$T/repo" commit -q --allow-empty -m init
 g -C "$T/repo" worktree add -q "$T/wt" -b work
+echo 'A = 1 # Safari fires blur before click.' >"$T/wt/a.rb"
+g -C "$T/wt" add a.rb && g -C "$T/wt" commit -q -m work
+export REVIEW_BASE=main
 sha="$(git -C "$T/wt" rev-parse HEAD)"
 mkdir -p "$T/plain"
 
@@ -30,8 +34,7 @@ expect "nothing is written on a refusal" "$(ls "$T/repo/.git/thoven" 2>/dev/null
 expect "a short sha is written" "$(cd "$T/wt" && rc "$TOOL" "${sha:0:9}" "Standards 0, Spec 0")" 0
 expect "the record sits under the common dir at the full sha" "$(cat "$T/repo/.git/thoven/review-$sha" 2>/dev/null)" "Standards 0, Spec 0"
 
-# --docs-only: the base is the repo's main; each case is its own branch cut from it.
-export REVIEW_BASE=main
+# The base is the repo's main; each case is its own branch cut from it.
 rec() { ls "$T/repo/.git/thoven" 2>/dev/null | grep -c "^review-$1\$" | tr -d ' '; }
 branch() { g -C "$T/repo" worktree add -q "$T/$1" -b "$1" main; }
 commit_files() { # <worktree> <path>...
@@ -43,6 +46,20 @@ commit_files() { # <worktree> <path>...
 branch empty; g -C "$T/empty" commit -q --allow-empty -m empty; esha="$(git -C "$T/empty" rev-parse HEAD)"
 expect "--docs-only on an empty diff is refused" "$(cd "$T/empty" && rc "$TOOL" --docs-only "$esha")" 2
 expect "an empty diff writes no record" "$(rec "$esha")" 0
+
+expect "an empty diff is refused without --docs-only too" "$(cd "$T/empty" && rc "$TOOL" "$esha")" 2
+expect "a base that does not resolve is refused" "$(cd "$T/wt" && REVIEW_BASE=nope rc "$TOOL" "$sha")" 2
+
+branch noted; echo '# Kids are named, THV-123.' >"$T/noted/b.rb"
+g -C "$T/noted" add b.rb && g -C "$T/noted" commit -q -m c
+nsha="$(git -C "$T/noted" rev-parse HEAD)"
+out="$(cd "$T/noted" && "$TOOL" "$nsha" 2>&1)"
+expect "a new comment with a ticket id is refused" "$(cd "$T/noted" && rc "$TOOL" "$nsha")" 2
+expect "a refused comment writes no record" "$(rec "$nsha")" 0
+expect "the refusal prints the comment" "$(grep -c '^b.rb:1: \[ticket id\]' <<<"$out")" 1
+expect "the refusal says what to run next" "$(grep -c 'run review-record again on the new sha' <<<"$out")" 1
+echo '# Kids are named.' >"$T/noted/b.rb"; g -C "$T/noted" commit -q -am fix
+expect "the fixed branch is written" "$(cd "$T/noted" && rc "$TOOL" "$(git -C "$T/noted" rev-parse HEAD)")" 0
 
 branch docs; commit_files docs README.md docs/a.d2 skills/x/SKILL.md .cursor/skills/y/LEARNINGS.md .goosehints
 dsha="$(git -C "$T/docs" rev-parse HEAD)"
