@@ -26,4 +26,4 @@ Every spacing or size value reaches code through `rem()` in `lib/density-tokens.
 
 ## One screen
 
-Write one-screen acceptance as "fits without scrolling at every desktop viewport" and shrink the content until it does: an inner scroll hides what sits below its edge, and Andres rejected exactly that on THV-903 (2026-09-28). Phones may scroll the page.
+Write one-screen acceptance as "fits without scrolling at every desktop viewport" and change the layout until it does: an inner scroll hides what sits below its edge, and Andres rejected exactly that on THV-903 (2026-09-28). Phones may scroll the page.

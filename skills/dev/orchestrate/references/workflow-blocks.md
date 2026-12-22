@@ -23,7 +23,7 @@ A block holds when each clause of its When line holds: the question it names tak
 When two or more blocks hold, merge their steps into one list. Done when `scripts/workflow-blocks.py check` passes on it.
 
 - Each skill leads one step. A skill two blocks share, or a modifier repeats, keeps one step.
-- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /thoven-designer, /state-brief, /blast-radius, /interrogate), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
+- Order the list by the moment each skill fires (the index's Fires at column): first what reads or plans before the first edit (/architect, /api-design, /codebase-design, /compose-screen, /thoven-designer, /state-brief, /blast-radius, /interrogate), then the build, then what checks the built work before DONE. Within a moment, keep the order the blocks are listed here.
 - The plain build steps become one step.
 - Quality passes are not steps (below).
 - Steps from a block that runs in main go under Main steps, after the Checks. The brief leaves Main steps out, so the builder never loads them; main runs them after the builder's REPORT.
@@ -37,18 +37,18 @@ Each step names its skill with a leading slash, then why it runs and when it is 
 - **When:** kind build · surface component · decision settled.
 - **Runs:** builder.
 
-1. /thoven-designer: why the build starts from the shared component and tokens, done when the frame or component, its call sites and its tokens are named in the report.
+1. /thoven-designer: why the component fits the page that holds it, done when the report names that page and what on it stays. A page nobody has settled goes to /compose-screen first.
 2. /building-components: why the API composes and every state is reachable, done when every state renders in the lab.
 3. /animate: why a moving part gets one motion decision, done when duration, easing and reduced motion are set. Skip when nothing moves.
 4. /better-accessibility: why a keyboard and a screen reader reach every control, done when the keyboard path completes the task.
 
 ### screen-from-frame
 
-- **When:** kind build · surface screen · decision settled · signal frame.
+- **When:** kind build · surface screen.
 - **Runs:** builder.
 
-1. /thoven-designer: why the screen reuses the system, done when the shared components and tokens it uses are named in the report.
-2. /build-design: why a new screen is built from its frame under the law's "Authority", done when each frame region renders in code.
+1. /compose-screen: why the page is designed before its parts are named, done when the report shows the grey page and what leads it. Skip when the brief carries a picked frame or grey page.
+2. /build-design: why a new screen is built from its frame under the law's "Authority", done when each frame region renders in code. Skip when no frame exists.
 3. /state-machine: why every state is seen once, done when the switcher shows every state. Skip under four reachable states.
 4. /qa-design: why the built screen is judged by eye against its frame under the law's "Authority", done when each lens has a verdict.
 

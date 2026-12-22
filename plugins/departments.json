@@ -11,6 +11,7 @@
       "name": "thoven-design",
       "description": "Design a Thoven screen: the Paper designer, the art library, branding and copy, cutting AI tells from drafts, design research, interface craft, design QA and teardowns of how things work.",
       "skills": [
+        "dev/compose-screen",
         "dev/thoven-designer",
         "dev/thoven-art",
         "dev/thoven-branding",

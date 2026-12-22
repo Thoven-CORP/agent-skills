@@ -219,7 +219,7 @@ Principles: experience-first, subtract-before-you-add
 Steps
 
 1. /architect: why the card's props and slots are fixed before code, done when the types are in the report.
-2. /thoven-designer: why, build from the Paper frame "Lesson card" under the law's "Authority". Done when the frame and tokens are named in the report.
+2. /thoven-designer: why, build from the Paper frame "Lesson card" under the law's "Authority". Done when the report names the page it sits on and what on that page stays.
 3. /building-components: why, one composable card with slots. Done when the lab shows all 4 states.
 4. /animate: why the card's entrance is one motion decision, done when duration, easing and reduced motion are set.
 5. /better-accessibility: why the start button works from a keyboard, done when the keyboard path starts a lesson.

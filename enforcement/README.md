@@ -37,8 +37,8 @@ now. `bin/new-comments-test` proves it in a throwaway repo.
 source files a session touched, including tracked deletions, and keeps a
 diagnostic log of check commands under `/tmp/claude-thoven/<session>/`. It reads `git status --porcelain` rather than the
 tool arguments, because auto mode writes files with `cat` and heredocs and a hook
-watching only `Edit` sees nothing. It injects one line pointing at the
-`thoven-designer` skill the first time a component is touched.
+watching only `Edit` sees nothing. It injects one line pointing at
+`compose-screen` and `thoven-designer` the first time a component is touched.
 A `Bash` call is charged only with the files that changed while it ran: the same script runs
 with `--pre` before the call and stamps its start, and `PostToolUse` keeps files newer than
 that stamp (the session start when there is none).

@@ -6,7 +6,7 @@ Use when creating or editing a Paper file, or importing a frame into code.
   into it first, and build its screens from them.
 - **Build editable layouts**, nested so each part can be changed on its own, rather than static
   frames.
-- **A part that exists in code is copied, never redrawn** (SKILL.md, "Scope"). Take it from its live
+- **A part that exists in code is copied, never redrawn** (SKILL.md, "What to reuse"). Take it from its live
   page or the frame it already has in Paper, values and all, because a lookalike drifts and "this is why it looks
   poor" (Andres, 2026-11-18, on a marketplace card drawn from memory, said several times).
 - **Desktop frames are a 1280×720 window**, the browser window on a 1280×800 laptop, the smallest

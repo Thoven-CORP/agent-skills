@@ -35,7 +35,7 @@ you can name the model, the effort and why.
 
 ## 2. Brief
 
-1. Read the ticket, the Active docs it links, and the Project's latest Update. Check each against the code on `main` (law, "Authority"). A ruling the docs lack goes in with `workspace` `update THV-n grill`.
+1. Read the ticket, the Active docs it links, and the Project's latest Update. Check each against the code on `main` (law, "Authority"). A ruling the docs lack goes in with `workspace` `update THV-n grill`. A ticket that lays out a screen nobody has settled runs `compose-screen` first, and its grey page goes in the brief.
 2. Fill [references/brief.md](references/brief.md) and post it as the root of the build's thread.
 
 **Done when:** the brief has no `<<…>>` slot left. A slot you cannot fill means the ticket is not ready.

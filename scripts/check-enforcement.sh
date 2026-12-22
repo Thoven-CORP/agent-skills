@@ -37,6 +37,7 @@ for a in explorer; do [ -f "$HOME/.claude/agents/$a.md" ] && pass "agents/$a.md 
 echo "== 5 THV-598 rules"
 grep -lE '^paths:' "$HOME"/.claude/rules/*.md 2>/dev/null | grep -q . && pass "rules with paths: exist" || fail "no path-scoped rules"
 grep -qs 'components/\*\*' "$HOME/.claude/rules/thoven-ui.md" && grep -qs 'thoven-designer' "$HOME/.claude/rules/thoven-ui.md" && pass "thoven-ui rule scoped to components and points at designer" || fail "thoven-ui rule wrong"
+diff -q "$HOME/.claude/rules/thoven-ui.md" "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/enforcement/rules/thoven-ui.md" >/dev/null 2>&1 && pass "installed thoven-ui rule matches its source" || fail "installed thoven-ui rule differs from enforcement/rules/thoven-ui.md"
 grep -qs 'graphify affected' "$HOME/.claude/rules/thoven-graph.md" && pass "thoven-graph rule names graphify affected" || fail "thoven-graph rule wrong"
 
 echo "== 7 THV-640 router destinations"

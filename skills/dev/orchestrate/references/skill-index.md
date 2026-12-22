@@ -52,7 +52,8 @@ The one list of routed Thoven skills, grouped by where they sit in a feature's l
 
 | Skill | Job | Use for | Not for | Fires at |
 | -- | -- | -- | -- | -- |
-| `/thoven-designer` | Design and check a Thoven surface against the system | Designing or brainstorming in Paper; finding the shared component or token; critiquing a surface; comparing a build with its frame. | Building the screen in code from a frame (`/build-design`). | Before the first edit to a component or a design value, so the build starts from a `current` row of the generated design catalogue. |
+| `/compose-screen` | Design the whole screen before its parts | A screen, popup, panel, card or flow being designed, redesigned or simplified, or one that reads as busy. | Judging or checking a built surface (`/thoven-designer`). | Before a screen's layout is briefed, drawn or built. |
+| `/thoven-designer` | Design and check a Thoven surface against the system | Drawing in Paper; finding the shared component or token; critiquing a surface; comparing a build with its frame. | Laying out a new or redesigned screen (`/compose-screen`); building it from a frame (`/build-design`). | Before the first edit to a component or a design value. |
 | `/prototype` | Build divergent versions of a surface behind a picker | A surface whose direction is still open. | Variants of one component on one axis (`/variant`). |  |
 | `/variant` | Iterate on variants of a component in its page | Three variants of the component being built, differing on one axis: motion, colour, type, layout or structure. | Whole-surface directions (`/prototype`). |  |
 | `/explain-interface` | Explain how a site or effect was built | A live URL or screenshot, ours or another product's: its stack, or the layers behind one effect. | Collecting references across products (`/design-research`). |  |

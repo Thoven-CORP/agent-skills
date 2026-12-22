@@ -15,7 +15,7 @@ Use for a specific system lookup, component audit, or implementation check. Visu
 
 ## Open one file
 
-Take the row that matches the question and read the owning code and tests before derived prose. Design and critique go back to [SKILL.md](../SKILL.md#design-and-critique); work that belongs to another skill follows [Route out](sources.md#route-out). When no row fits, [sources.md](sources.md) locates the owner.
+Take the row that matches the question and read the owning code and tests before derived prose. Design and critique go back to [SKILL.md](../SKILL.md#critique); work that belongs to another skill follows [Route out](sources.md#route-out). When no row fits, [sources.md](sources.md) locates the owner.
 
 | Question | Open |
 |---|---|
@@ -96,7 +96,7 @@ The browser is Andres's, not a scratch surface.
 
 - `components/ui/` holds primitives only (the `ui-imports-nothing-above` rule in `.dependency-cruiser.cjs`).
 - A design that changes a component a page uses follows `DESIGN.md` “Changing a shared component” before anything is built.
-- Raw `<button>`, hand-drawn chevrons, spinners and close buttons, and raw colours (`bg-blue-600`, hand-rolled shadows, hex) fail `__tests__/library-use-scan.test.ts` and Oxlint ([check](check.md), step 2). Write the palette name (`bg-amber-600`); the stock shadcn names (`bg-primary`, `text-muted-foreground`, `border-border`) are frozen.
+- Raw `<button>`, hand-drawn chevrons, spinners and close buttons, and raw colours (`bg-blue-600`, hand-rolled shadows, hex) fail `__tests__/library-use-scan.test.ts` and Oxlint ([check](check.md), step 3). Write the palette name (`bg-amber-600`); the stock shadcn names (`bg-primary`, `text-muted-foreground`, `border-border`) are frozen.
 - A new block gets a row in `design/blocks.registry.json` naming its purpose and who draws loading, empty and error, before `pnpm run design:catalogue` regenerates the index (frontend `CLAUDE.md`).
 - Focus rings are `:focus-visible` only.
 - The 44px tap minimum comes from the transparent hit-area pseudo-element in `design/buttons.md` (Hit target row). Never enlarge a component's visible size to meet it.

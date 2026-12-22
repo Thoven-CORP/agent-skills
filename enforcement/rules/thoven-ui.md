@@ -4,5 +4,5 @@ paths:
   - "**/app/**/*.tsx"
 ---
 
-Before changing a component, run the `thoven-designer` skill to find the binding token file for the value in question.
+Before you lay out or restyle a screen, run `compose-screen`; before you change a component, run `thoven-designer`.
 Prove the change with the `check-build` skill.

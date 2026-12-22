@@ -39,7 +39,7 @@ After an action, the dialog confirms it: the title says what happened, one line 
 
 Why: Andres, 2026-11-24, on Makeup offered: "makeup offered is centred, an icon with a circle: the empty state layout, not the confirmation". An empty state reads "nothing here".
 
-Catch: your look at the page ([check](check.md), step 4).
+Catch: your look at the page ([check](check.md), step 1).
 
 ## Gaps
 

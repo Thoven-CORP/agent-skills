@@ -1,6 +1,6 @@
 # Designer sources (fallback)
 
-For lookup and compliance, read this file when no row in [implementation](implementation.md) fits the question. Design and critique stay in [SKILL.md](../SKILL.md#design-and-critique).
+For lookup and compliance, read this file when no row in [implementation](implementation.md) fits the question. Design and critique stay in [SKILL.md](../SKILL.md#critique).
 
 ## Where the system lives
 
@@ -139,7 +139,7 @@ Route to the narrow skill, not the broad one.
 | Building a new surface end to end | `building-components` |
 | Building a prototype | `prototype` |
 | Motion: naming / finding / building / checking | `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` · `review-animations` |
-| Whole-surface design and critique | [Thoven Designer](../SKILL.md#design-and-critique); use specialist skills to support a concern |
+| Whole-surface design and critique | [Thoven Designer](../SKILL.md#critique); use specialist skills to support a concern |
 
 ## Common mistakes
 
