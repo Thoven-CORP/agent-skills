@@ -319,6 +319,11 @@ PATCHES = [
     ),
     (
         "building-components",
+        "## References\n",
+        "## Thoven tabs\n\nUse `UnderlineTabs` from `components/ui/underline-tabs.tsx` for section navigation. Follow the Controls section of the frontend `DESIGN.md` for routes, view switches and in-page panels. The generic ARIA examples below are for reference only.\n\n## References\n",
+    ),
+    (
+        "building-components",
         "- Setting up design tokens and theming systems\n",
         "- Setting up design tokens and theming systems\n- Changing a shared component because a Paper or Figma frame needs a value it cannot express: change the component to the frame's values, never bend the frame to the component, and keep its other callers working\n",
     ),

@@ -29,7 +29,7 @@ You will want to add: a card to hold it, a line to divide it, a label to explain
 1. **Know what stays.** Walk the live flow. The shipped screen that can hold the change keeps it. A layout is settled only when Andres picked it; a prototype or a ticket picture is an idea. For a flow, settle the layout on its two hardest screens, then build the rest on it.
 2. **Decide what leads.** Say who opens this and the one thing they came to finish. Say everything once: a choice and its recap, or a title and its subtitle, are one thing. Something new that nobody asked for is a question for Andres.
 3. **Lay out the whole screen in grey**, with the real words, on a phone and on a desktop, before any component is named. It works when the order still reads with the words blurred.
-4. **Fill it plainly, then take away.** Use the system's finished parts. When one does not fit, change the part and keep the screen; an old part in the code is not a precedent (`DESIGN.md` "Still building this system"). Then use the rendered screen: press things, open things, pick things. Wherever two cues tell the person the same thing, remove one.
+4. **Fill it plainly, then take away.** Choose by what changes. Switching sections uses `UnderlineTabs`. Filtering one list uses a filter control. See `DESIGN.md` under Controls. When one does not fit, change the part and keep the screen; an old part in the code is not a precedent (`DESIGN.md` "Still building this system"). Then use the rendered screen: press things, open things, pick things. Wherever two cues tell the person the same thing, remove one.
 
 When the work is a single component, judge it on the busiest screen it lives on, never alone on a blank page.
 

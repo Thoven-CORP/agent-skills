@@ -97,13 +97,10 @@ order, stop at the first hit:
 1. **`design/components.md`**, then `design/blocks.md` for a composite. Build on a `current` row. A
    `deprecated` row names its replacement. An `unused` row has no caller yet: read it before
    building on it.
-2. **The known-drift problem.** Count both sides before concluding nothing exists - the real
-   shared component usually exists and is outnumbered by hand-rolled copies. As of 2026-08-04:
-   7 real `Dialog`/`ResponsiveDialog` against **95** hand-rolled `fixed inset-0` modals, with
-   *zero* overlap; 7 real Tabs against 19 hand-rolled. Grepping for the pattern finds the copies;
-   grepping for the import finds the real one. Do both.
-   Before grepping for component copies or imports at all, `graphify query` the component node —
-   missing-import edges surface hand-rolls that grep cannot see.
+2. **Find the shared component and its copies.** Start with `graphify query` for the component,
+   then check the current imports and markup. For sections, look for `UnderlineTabs` in
+   `components/ui/underline-tabs.tsx`. For a compact filter, look for `SegmentedControl`.
+   The Controls section in `DESIGN.md` explains which to use.
    The hand-built buttons, spinners, chevrons and close buttons, the imports of a deprecated
    component and the off-palette colours are counted per file in
    `__tests__/library-use-scan-baseline.json`; `pnpm run design:audit` prints today's totals. A
