@@ -9,7 +9,7 @@ Main reads the REPORT's Proof rows against the PLAN: every role and journey the 
 proof at the head SHA, and a role the change reaches that the PLAN missed is a finding. A check the
 thread already shows passing at the head SHA (a `kind=check` reply) is cited by its reply id, not
 rerun; a later commit reruns only the checks whose files it touched. Main runs what is missing
-itself, under the law's "Check once". The review sets the brief's CHECK lines beside the Proof
+itself. The review sets the brief's CHECK lines beside the Proof
 rows, value against value.
 
 **Done when:** every journey has a verdict with its proof at the head SHA.

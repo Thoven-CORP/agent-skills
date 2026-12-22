@@ -37,6 +37,10 @@ expect "empty input outside Thoven exits 0" "$code" 0
 expect "empty input outside Thoven prints nothing" "$out" ""
 expect "empty input falls back to the working directory" \
   "$(cd "$H/thoven/frontend" && run "" | grep -c '^- Pitfall one\.$')" 1
+printf -- '---\nname: andres-mode\ndescription: x\n---\n\n# Andres mode\n\nIntro.\n\n- Last rule.\n' > "$SKILL"
+out="$(run "$(payload "$H/thoven/frontend")")"
+expect "a short skill is printed whole" "$(grep -c -e '^Intro\.$' -e '^- Last rule\.$' <<<"$out")" 2
+expect "a short skill prints no frontmatter and no read directive" "$(grep -c -e '^name:' -e 'with your file-read tool' <<<"$out")" 0
 rm "$SKILL"
 out="$(run "$(payload "$H/thoven/frontend")")"; code=$?
 expect "a missing skill exits 0" "$code" 0

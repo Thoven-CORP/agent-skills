@@ -4,8 +4,8 @@
 # from its brief and standing.md.
 # Three main sessions on 2026-10-21/22 never loaded it, so its rules went unread; the description
 # alone did not fire reliably (THV-1361). Silent elsewhere and when the skill is not installed.
-# It prints a read directive and the Pitfalls, not the whole skill: Claude Code keeps only a 2 KB
-# preview of hook output over its limit, and the 12 KB body was cut there.
+# A skill too long for hook output is not printed: Claude Code keeps only a 2 KB preview of output
+# over its limit, and a 12 KB body was cut there.
 #   claude, codex  SessionStart, matcher startup|clear|compact; plain stdout becomes context.
 payload="$(cat)"
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)"
@@ -17,5 +17,11 @@ case "$cwd" in
 esac
 skill="$HOME/.agents/skills/andres-mode/SKILL.md"
 [ -f "$skill" ] || exit 0
+# The whole skill when it fits in the output every CLI keeps; else a read directive and the Pitfalls.
+body="$(awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$skill")"
+if [ "$(printf '%s' "$body" | wc -c)" -lt 3500 ]; then
+  printf 'The andres-mode skill (%s), in full. Follow it for this session:\n%s\n' "$skill" "$body"
+  exit 0
+fi
 printf 'Read %s in full with your file-read tool before your first reply, and follow it as if you had invoked the andres-mode skill. A SessionStart hook loaded it for this session. Its Pitfalls:\n\n' "$skill"
 awk '/^## Pitfalls/ { p = 1; next } p && /^## / { exit } p && NF' "$skill"

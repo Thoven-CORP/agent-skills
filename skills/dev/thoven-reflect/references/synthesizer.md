@@ -16,7 +16,7 @@ Respect the supplied target, window and coverage limitations; refer outside owne
 - **Smallest change**: take the first that fixes the cause: `cut:` the text that caused it, `fix:` the code, a check, then `rewrite:` one sentence. One incident is not a rule: at `seen` 1 a lesson earns a cut, a fix, or a correction to text that teaches the wrong thing, and otherwise is rejected as `once`. A `rewrite:` row that adds a line names the line it replaces. An escaped defect lands on the skill that should have caught it.
 - **Tooling defect**: a bug in a script, hook or config this run can reach (a miner filter, a wrong flag, a broken path) goes to Fix in this run, with the test that goes red on it.
 - **Harness lens**: an Accepted or Fix row passes `references/harness-lens.md`; a row that adds a ritual, booster, scripted step or mandatory delegation is rewritten or rejected, and a conflict between the lens and the law, `andres-mode` or this skill goes to Ask with both quotes.
-- **Mechanism**: a mechanical lesson seen twice goes to the earliest rung that catches it, a lint or codemod (law, "A rule carries its check"), routed `fix: <path>` with its test.
+- **Mechanism**: a mechanical lesson seen twice goes to the earliest rung that catches it, a lint or codemod (agent-skills `AGENTS.md`, "How we write"), routed `fix: <path>` with its test.
 - **Not a skill lesson**: a product defect goes to Ask with the ticket it belongs to, proposed as that ticket's sub-issue; a product ruling goes to Ask with where it belongs in the Spec; a fact about Andres or a project goes to `memory`.
 
 Every finding lands in exactly one section. Copy the judgment lens's build rows into Builds with a total row. Output exactly this, one sentence per cell:

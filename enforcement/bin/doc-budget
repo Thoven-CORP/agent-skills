@@ -21,7 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 HOME = Path.home()
-BUDGET = {"law": 800, "fe": 2200, "be": 2500, "root": 600, "andres": 2300}
+BUDGET = {"law": 320, "fe": 700, "be": 850, "root": 150, "andres": 600}
 LAW_BLOCK = re.compile(r"<!-- thoven-law:start.*?<!-- thoven-law:end -->", re.S)
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 MIN_WORDS = 8

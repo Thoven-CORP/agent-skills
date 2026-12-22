@@ -21,7 +21,7 @@ harness that was not running it.
 
 ## Word budget
 
-`check.sh` runs `bin/doc-budget` first. It fails when an always-loaded file passes its word budget (law 800, frontend CLAUDE.md 2,200, backend 2,500, root 600, andres-mode 2,300) or when one sentence appears word for word in two of them, because every session pays for these files each turn and a copied sentence drifts into two meanings. It refuses an empty or missing file. `bin/doc-budget-test` feeds it each case. Point it at worktrees with `THOVEN_LAW_REPOS`, as for `sync.sh`.
+`check.sh` runs `bin/doc-budget` first. It fails when an always-loaded file passes its word budget (law 320, frontend CLAUDE.md 700, backend 850, root 150, andres-mode 600) or when one sentence appears word for word in two of them, because every session pays for these files each turn and a copied sentence drifts into two meanings. It refuses an empty or missing file. `bin/doc-budget-test` feeds it each case. Point it at worktrees with `THOVEN_LAW_REPOS`, as for `sync.sh`.
 
 ## The hooks
 
@@ -71,9 +71,9 @@ rulings matter most. It reuses the plugin's scope and its per-session "already s
 nothing is injected twice. It is silent on any failure: recall is a bonus, never a gate.
 
 `thoven-andres-mode` runs on `SessionStart` (startup, clear, compact) in Claude and Codex. For a
-session in `~/thoven` or `~`, it tells the agent to read the installed andres-mode skill and prints
-its Pitfalls, which both CLIs add to context, because the skill's description alone did not fire.
-It stays near 2 KB, since Claude Code keeps only a 2 KB preview of longer hook output. Codex sees the
+session in `~/thoven` or `~`, it prints the installed andres-mode skill, which both CLIs add to context, because the
+skill's description alone did not fire. A skill over 3,500 bytes gets a read directive and its
+Pitfalls instead, since Claude Code keeps only a 2 KB preview of longer hook output. Codex sees the
 skill because it is in `scripts/apply-skill-visibility.sh`'s visible core. `bin/thoven-andres-mode-test` covers it.
 
 `thoven-frame-work` runs on `UserPromptSubmit`. Once per session, when a prompt in `~/thoven` names

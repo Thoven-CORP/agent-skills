@@ -4,7 +4,7 @@ How work is tracked at Thoven. Linear holds current requirements, accepted decis
 
 A ticket links the Spec and Architecture headings it builds, so a decision has one current copy. `SKILL.md`, "Writing to Linear", names one home per kind of writing.
 
-The rules on pointing at sources and on where a fact lives are in `~/thoven/agent-skills/enforcement/rules/thoven-law.md`, "Records".
+Linear holds the record, and each fact has one home that other places point at. How a Project document is written: [writing-standard.md](writing-standard.md).
 
 ```
   Initiative      Thoven 2.0                  the release arc
