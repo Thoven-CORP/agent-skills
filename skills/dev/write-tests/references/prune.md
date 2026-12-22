@@ -1,6 +1,6 @@
 # Prune tests
 
-For an audit, a pruning pass over one area (one feature or domain across both repos), or a refactor that touches tests. Optimise for confidence, not deletion count. Consolidate only when a named surviving check covers the same observable contract, or explain why no meaningful contract is guarded; preserve independent behaviours and protected tests.
+For an audit, a pruning pass over one area (one feature or domain across both repos), or a refactor that touches tests. Optimise for confidence, not deletion count. Consolidate only when a named surviving check covers the same observable contract, or explain why no meaningful contract is guarded; preserve independent behaviours, and treat a protected test as the law says.
 
 ## Retention bar
 
@@ -23,7 +23,7 @@ Read every test in full with its production owner, callers, overlapping tests, C
 - `C` consolidate, naming the owner that absorbs it;
 - `D` delete, naming the proof that remains or why no contract exists.
 
-Judge by assertions, not names. Each `D` names its test, what it detects, and surviving equivalent proof or why it guards no meaningful contract. Preserve protected tests unless Andres approves a change.
+Judge by assertions, not names. Each `D` names its test, what it detects, and surviving equivalent proof or why it guards no meaningful contract. A protected test on money, sign-in, consent or children's data changes only with Andres; any other needs its surviving test named and shown to fail for the same break.
 
 **Done when:** every declaration has a mark and an evidence line.
 
