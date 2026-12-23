@@ -16,7 +16,7 @@ agents:
 # next `npx skills update` reinstalls it. To bring one back: delete its line, run
 # sync.sh --apply, and install it.
 exclude:
-  - agent-sdk-create-agent
+  - - agent-sdk-create-agent
   - agentation-self-driving
   - anatomy
   - angel-graph-scout
@@ -46,6 +46,16 @@ exclude:
   - fine-tuning-expert
   - generate-synthetic-data
   - geo-audit
+  - geo-brand-mentions
+  - geo-citability
+  - geo-compare
+  - geo-content
+  - geo-crawlers
+  - geo-llmstxt
+  - geo-platform-optimizer
+  - geo-report
+  - geo-schema
+  - geo-technical
   - get-pr-comments
   - goal-creator
   - graduate
