@@ -14,9 +14,10 @@ agents:
 # To archive one: add it here, run sync.sh --apply, copy its folder to the archive, then
 # `npx skills remove <name> -g -y`. Removing only the folder leaves its lock row, and the
 # next `npx skills update` reinstalls it. To bring one back: delete its line, run
-# sync.sh --apply, and install it.
+# sync.sh --apply, and install it. After any edit run `npx skills config validate`: one bad
+# line makes the installer ignore the whole list.
 exclude:
-  - - agent-sdk-create-agent
+  - agent-sdk-create-agent
   - agentation-self-driving
   - anatomy
   - angel-graph-scout
