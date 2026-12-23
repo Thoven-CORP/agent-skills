@@ -20,6 +20,9 @@ usage: mini-run [--ssh] [--label NAME] -- COMMAND [ARG...]
   --stop NAME    kill only the process tree recorded as NAME, when its pid still has the recorded
                  start time, then drop the record.
 
+  A command, or a .sh script it runs, that holds a whole test suite is refused before it starts,
+  unless Andres asked and THOVEN_ANDRES_ASKED=1 is in front.
+
   The laptop profile (~/.config/thoven/host.json, env MINI_RUN_PROFILE) names two hosts:
     heavyHost   the ssh alias of the mini (required)
     rexHost     the host label that `rex hosts` prints, not the ssh alias (optional)
@@ -74,6 +77,7 @@ kt() { for c in $(pgrep -P "$1"); do kt "$c"; done; kill -TERM "$1" 2>/dev/null;
 kt "$p"; rm -f "$f"; echo "stopped $0"' "$stop"
 else
   [ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
+  asked_for=("$@")
   if [ -n "$label" ] && [ "$mirror" = 0 ]; then
     # shellcheck disable=SC2016 # expands on the mini
     set -- sh -c "$ls_of"'
@@ -97,6 +101,24 @@ profile="${MINI_RUN_PROFILE:-$HOME/.config/thoven/host.json}"
 ssh_host="$(jq -r '.heavyHost? // "" | strings' "$profile" 2>/dev/null)" || ssh_host=""
 rex_host="$(jq -r '.rexHost? // "" | strings' "$profile" 2>/dev/null)" || rex_host=""
 [ -n "$ssh_host" ] || { say "$profile has no heavyHost; only a laptop profile runs this"; exit 2; }
+
+# The guard's whole-suite rule reads a command's words, so a script on the mini would hide a suite from it.
+refuse_suite() {
+  local reason
+  reason="$(jq -n --arg c "$1" --arg d "$HOME/thoven" '{cwd: $d, tool_input: {command: $c}}' |
+    THOVEN_GUARD_ONLY=suite "$(cd "$(dirname "$0")" && pwd)/../hooks/thoven-guard-bash" |
+    jq -r '.hookSpecificOutput.permissionDecisionReason? // empty')"
+  [ -z "$reason" ] || { say "refused, nothing ran: $reason"; exit 2; }
+}
+if [ -z "$stop" ]; then
+  refuse_suite "${asked_for[*]}"
+  for arg in "${asked_for[@]}"; do
+    case "$arg" in
+      *[[:space:]]*) refuse_suite "$arg" ;;
+      *.sh) refuse_suite "$(ssh "$ssh_host" "$(printf '%q ' cat -- "$arg")" 2>/dev/null </dev/null)" ;;
+    esac
+  done
+fi
 
 if [ "$mirror" = 1 ]; then
   [ -z "$stop$label" ] || { say "--mirror cannot label or stop a run"; exit 2; }

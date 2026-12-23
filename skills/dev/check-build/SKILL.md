@@ -27,7 +27,7 @@ For a defect, show the behavior on the base beside the corrected result on the h
 - Commit the change. From the laptop run `remote-verify --feedback --base <comparison ref>`, including for an unpushed commit. On the mini use `scripts/thoven-check --base <comparison ref>` from this skill against the clean checkout. Standalone changes compare to the target branch. Project tickets compare to their integration branch. Combined verification compares the integration branch to `origin/main`.
 - `node scripts/verify/diff.mjs --feedback-plan --base <ref>` or `bin/verify --feedback-plan --base <ref>` shows selection, reasons, broadening and gaps. Check the actual results for execution. Each new RSpec run prepares a private local test database.
 - Add `--evidence-only` to the feedback command for lookup without installing dependencies or running tests. Share completed results only for a matching resolved base, snapshot, inputs and checks. The coordinator owns combined verification. Staged checks, review, integration, queue and nightly gates stay independent.
-- A full suite or full verify runs only when an integration branch lands in `main` or Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify").
+- A full suite or full verify runs only when Andres asks ([references/branch-lands.md](references/branch-lands.md), "Full verify").
 
 **Done when** the matching check passes or you have named and escalated each first failure or missing guarantee. Widen coverage for every `unverified` risk. A partial selection cannot pass.
 

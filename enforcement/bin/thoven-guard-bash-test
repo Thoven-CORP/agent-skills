@@ -194,61 +194,16 @@ expect "bin/rspec after cd is refused" "$(decision claude "cd backend && bin/rsp
 expect "vitest run on a file is allowed" "$(decision claude "pnpm vitest run __tests__/route-list.test.ts")" "allow"
 expect "test:run with a path is allowed" "$(decision claude "pnpm run test:run __tests__/a.test.ts")" "allow"
 expect "rspec on a spec is allowed" "$(decision claude "bundle exec rspec spec/models/user_spec.rb")" "allow"
-expect "THOVEN_FULL_SUITE=1 allows the full suite" "$(decision claude "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
+expect "THOVEN_FULL_SUITE=1 no longer grants a full suite" "$(decision claude "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
+expect "THOVEN_ANDRES_ASKED=1 allows the full suite" "$(decision claude "THOVEN_ANDRES_ASKED=1 bundle exec rspec")" "allow"
+expect "four folders count as a whole suite" "$(decision claude "bundle exec rspec spec/models spec/services spec/jobs spec/requests")" "deny"
+expect "three folders stay focused" "$(decision claude "bundle exec rspec spec/models spec/services spec/jobs")" "allow"
+expect "many files stay focused" "$(decision claude "pnpm vitest run a.test.ts b.test.tsx c.test.ts d.test.ts e.test.ts")" "allow"
+expect "a full verify is refused" "$(decision claude "remote-verify --base origin/main")" "deny"
+expect "a focused verify is allowed" "$(decision claude "remote-verify --feedback --base origin/main")" "allow"
+expect "a full verify Andres asked for is allowed" "$(decision claude "THOVEN_ANDRES_ASKED=1 remote-verify --base origin/main")" "allow"
+expect "verify help is allowed" "$(decision claude "remote-verify --help")" "allow"
 expect "prose naming vitest run stays allowed" "$(decision claude "echo pnpm vitest run")" "allow"
-
-# Evidence must match the requested base. Laptop lookups use only the mini transport.
-tbdec() { decision claude "$1" "$TB"; }
-TB="$TMP/thoven/tb"
-git -c init.defaultBranch=main init -q "$TB" && git -C "$TB" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m i
-git -C "$TB" update-ref refs/remotes/origin/main HEAD
-git -C "$TB" checkout -q -b fix/thv-1
-mkdir -p "$HOME/.config/thoven" "$HOME/thoven/agent-skills/skills/dev/check-build/scripts" "$TB/.git/thoven-check"
-CHECKER="$HOME/thoven/agent-skills/skills/dev/check-build/scripts/thoven-check"
-cat >"$CHECKER" <<'STUB'
-#!/usr/bin/env bash
-printf '%s\n' "$*" >>"$HOME/checker-calls"
-[ "$1" = --evidence-only ] && [ "$2" = --base ] && [ "$3" = "$(cat "$HOME/proven-base" 2>/dev/null)" ]
-STUB
-chmod +x "$CHECKER"
-printf 'THOVEN_CHECK pass sha=x\n' > "$TB/.git/thoven-check/$(git -C "$TB" rev-parse HEAD).log"
-printf 'origin/main\n' >"$HOME/proven-base"
-printf '{"role":"laptop"}\n' >"$HOME/.config/thoven/host.json"
-expect "laptop ignores bare SHA receipt" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
-[ ! -e "$HOME/checker-calls" ] && ok "laptop never runs checker" || fail "laptop never runs checker" called
-expect "laptop feedback transport remains allowed" "$(tbdec "remote-verify --feedback --base origin/main")" "allow"
-expect "laptop evidence-only transport remains allowed" "$(tbdec "remote-verify --feedback --evidence-only --base origin/main")" "allow"
-mkdir -p "$HOME/thoven/agent-skills/enforcement/bin"
-transport="$HOME/thoven/agent-skills/enforcement/bin/remote-verify"
-cat > "$transport" <<'STUB'
-#!/usr/bin/env bash
-printf '%s\n' "$*" >> "$HOME/transport-calls"
-[ "$*" = '--feedback --evidence-only --base origin/main' ]
-STUB
-chmod +x "$transport"
-expect "no lookup in an unrelated repo" "$(tbdec "remote-verify --base origin/main")" "allow"
-git -C "$TB" remote add origin git@github.com:Thoven-CORP/frontend-remote.git
-expect "laptop matching ticket proof avoids redundant remote verify" "$(tbdec "remote-verify --base origin/main")" "deny"
-expect "laptop wider base never inherits proof" "$(tbdec "remote-verify --base wider")" "allow"
-expect "laptop requested verify still allowed" "$(tbdec "THOVEN_ANDRES_ASKED=1 remote-verify --base origin/main")" "allow"
-expect "only eligible full verify consults the mini" "$(cat "$HOME/transport-calls" 2>/dev/null)" $'--feedback --evidence-only --base origin/main\n--feedback --evidence-only --base wider'
-[ ! -e "$HOME/checker-calls" ] && ok "laptop still never runs checker" || fail "laptop still never runs checker" called
-printf '{"role":"mini"}\n' >"$HOME/.config/thoven/host.json"
-expect "mini matching full ticket evidence refuses whole suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "deny"
-expect "mini feedback transport remains allowed" "$(tbdec "remote-verify --feedback --base origin/main")" "allow"
-expect "mini evidence-only feedback remains allowed" "$(tbdec "remote-verify --feedback --evidence-only --base origin/main")" "allow"
-expect "mini matching base refuses remote verify" "$(tbdec "remote-verify --base origin/main")" "deny"
-expect "narrow evidence does not suppress wider base" "$(tbdec "remote-verify --base wider")" "allow"
-expect "unknown option does not suppress" "$(tbdec "remote-verify --unknown")" "allow"
-expect "malformed base does not suppress" "$(tbdec "remote-verify --base")" "allow"
-expect "help remains available" "$(tbdec "remote-verify --help")" "allow"
-expect "Andres asked remains available" "$(tbdec "THOVEN_ANDRES_ASKED=1 THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-rm "$HOME/proven-base"
-expect "missing evidence allows full suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-git -C "$TB" checkout -q -b area/integration
-printf 'origin/main\n' >"$HOME/proven-base"
-expect "integration branch allows full suite" "$(tbdec "THOVEN_FULL_SUITE=1 bundle exec rspec")" "allow"
-rm "$HOME/.config/thoven/host.json"
 
 # A separator inside quotes, or a line of a heredoc body, is not a command boundary.
 expect "a quoted pipe in a pgrep pattern is not a command" "$(decision claude 'pgrep -fl "vitest|rspec|rails runner"')" "allow"
@@ -373,20 +328,19 @@ heavy=(
   "pnpm exec playwright test"
   "npx playwright test e2e/login.spec.ts"
   "pnpm test:e2e"
-  "pnpm vitest run"
-  "bundle exec rspec"
-  "THOVEN_FULL_SUITE=1 bundle exec rspec"
+  "THOVEN_ANDRES_ASKED=1 pnpm vitest run"
+  "THOVEN_ANDRES_ASKED=1 bundle exec rspec"
 )
 light=(
   "pnpm exec vitest run components/ui/thoven-button.test.tsx"
   "pnpm exec oxlint components/ui/thoven-button.tsx"
-  "remote-verify --base main"
+  "remote-verify --feedback --base main"
   "ssh thoven-mini-ssh 'cd ~/thoven && bin/verify'"
   "git status"
 )
 printf '{ "role": "laptop", "heavyHost": "thoven-mini-ssh" }\n' >"$PROFILE"
-expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify: an integration branch landing in main, or Andres asked. For ticket feedback, run remote-verify --feedback --base <comparison ref>."
-expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify: an integration branch landing in main, or Andres asked. For ticket feedback, run remote-verify --feedback --base <comparison ref>."
+expect "laptop: bin/verify --base main names remote-verify" "$(hreason "bin/verify --base main")" "heavy work runs on the mini: remote-verify --base main. That is the full verify, which needs Andres to ask. Otherwise run remote-verify --feedback --base <comparison ref>."
+expect "laptop: cd frontend && bin/verify names remote-verify" "$(hreason "cd frontend && bin/verify")" "heavy work runs on the mini: remote-verify. That is the full verify, which needs Andres to ask. Otherwise run remote-verify --feedback --base <comparison ref>."
 for c in "${heavy[@]}"; do
   case "$c" in *bin/verify*) want="remote-verify" ;; *) want="run-on-mini" ;; esac
   case "$(hreason "$c")" in "heavy work runs on the mini: $want"*) ok "laptop denies $c with $want" ;; *) fail "laptop denies $c with $want" "$(hreason "$c")" ;; esac
@@ -415,7 +369,7 @@ for profile in mini missing unparseable; do
     unparseable) printf '{ "role": "laptop", \n' >"$PROFILE" ;;
   esac
   for c in "${heavy[@]}" "${light[@]}"; do
-    case "$c" in "pnpm vitest run"|"bundle exec rspec") want=deny ;; *) want=allow ;; esac
+    case "$c" in "bin/verify --base main"|"./bin/verify") want=deny ;; *) want=allow ;; esac
     expect "$profile profile: $c is ${want}ed as before" "$(decision claude "$c" "$WT")" "$want"
   done
   stderr="$(claude_payload "bin/verify --base main" "$WT" | "$GUARD" --dialect claude 2>&1 >/dev/null)"

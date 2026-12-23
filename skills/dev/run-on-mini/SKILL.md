@@ -27,13 +27,13 @@ Heavy work (bin/verify, builds, e2e, whole suites, browser captures) runs on the
 
 For focused feedback, use the target branch for the comparison, including the integration branch for a project ticket. The mini accepts an unpushed commit and needs a common ancestor. Add `--evidence-only` for a lookup. Report selected and executed checks, reuse, first failures and unverified risks. Broaden any missing proof.
 
-For an integration landing in main or on Andres's request, run `remote-verify --base <comparison ref>` from the laptop checkout. It sends the pushed HEAD, tracked patch and eligible untracked files to a throwaway worktree on the mini and runs `bin/verify`. An excluded tracked change blocks the capture. Paste the validated `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END` block. If verification fails, report the first failure and log location. A missing block cannot prove a pass.
+Only on Andres's request, run `THOVEN_ANDRES_ASKED=1 remote-verify --base <comparison ref>` from the laptop checkout. It sends the pushed HEAD, tracked patch and eligible untracked files to a throwaway worktree on the mini and runs `bin/verify`. An excluded tracked change blocks the capture. Paste the validated `THOVEN_VERIFY_BEGIN` through `THOVEN_VERIFY_END` block. If verification fails, report the first failure and log location. A missing block cannot prove a pass.
 
 **Done when:** the block is in your report, with each FAIL row fixed or raised by name.
 
 ## Run a command on the mini
 
-`~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. Start a run you may need to end early with `--label <name>`, and end it with `mini-run --stop <name>`, which kills only that run's process tree. `--help` has the rest.
+`~/thoven/agent-skills/enforcement/bin/mini-run -- <command>` runs one command from the mini's home and exits with that command's exit code. Output comes back on stdout and the route on stderr. It goes over Rex when `host.json` names a `rexHost` that answers, and over ssh to `heavyHost` otherwise. `rexHost` is the label `rex hosts` prints, never the ssh alias. Start a run you may need to end early with `--label <name>`, and end it with `mini-run --stop <name>`, which kills only that run's process tree. A command or `.sh` script that holds a whole suite is refused before it starts. `--help` has the rest.
 
 **Done when:** the exit code and the `route=` line are in your `kind=check` reply (in a build) or your reply.
 
@@ -43,7 +43,7 @@ A mini run outlasts one foreground call, and a bare `sleep N` is blocked. Start 
 
 ```bash
 log=<scratch dir>/<run>.log
-{ remote-verify --base <branch>; echo "RUN_END exit=$?"; } > "$log" 2>&1   # background
+{ remote-verify --feedback --base <branch>; echo "RUN_END exit=$?"; } > "$log" 2>&1   # background
 until grep -q '^RUN_END' "$log"; do sleep 5; done; tail -n 40 "$log"     # Monitor
 ```
 

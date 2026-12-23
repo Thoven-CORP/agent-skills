@@ -73,6 +73,8 @@ if [ -f "$host_file" ] && ! host_role="$(jq -r '.role? // "" | strings' "$host_f
   printf 'thoven-guard-bash: %s does not parse; the host rule is off\n' "$host_file" >&2
   host_role=""
 fi
+# mini-run asks for the whole-suite rule alone, on the text of a script it is about to run there.
+[ "${THOVEN_GUARD_ONLY:-}" = suite ] && host_role=mini
 # What a laptop sends to the mini: a command's start, then the remote that runs it there. Runner
 # words (pnpm, npx, npm run, yarn exec) fold to pnpm. "whole suite" is any run the suite check below
 # refuses. THOVEN_LOCAL_HEAVY=1 in front of one command runs it here.
@@ -405,28 +407,6 @@ common_dir() {
   (CDPATH='' && cd "$1" && cd "$d" && pwd -P)
 }
 
-# Ask the evidence owner for the exact ticket comparison. The laptop never runs the selector.
-ticket_branch_checked() {
-  local br reg checker origin
-  br="$(git -C "$1" symbolic-ref --quiet --short HEAD 2>/dev/null)" || return 1
-  case "$br" in main | */integration) return 1 ;; esac
-  reg="${THOVEN_WORKTREE_REGISTRY:-$HOME/thoven/agent-skills/enforcement/worktree-projects.tsv}"
-  if [ -f "$reg" ] && awk -F'\t' -v b="$br" '$3 == b { f = 1 } END { exit !f }' "$reg"; then return 1; fi
-  if [ "$host_role" = laptop ] && [ "$3" = remote-verify ]; then
-    # Only a request already targeting the mini can initiate a transport lookup.
-    origin=$(git -C "$1" remote get-url origin 2>/dev/null) || return 1
-    [[ "$origin" =~ ^(git@github\.com:|https://github\.com/)Thoven-CORP/(frontend|backend)-remote(\.git)?$ ]] || return 1
-    checker="$HOME/thoven/agent-skills/enforcement/bin/remote-verify"
-    [ -x "$checker" ] || return 1
-    (cd "$1" && "$checker" --feedback --evidence-only --base "$2" </dev/null >/dev/null 2>&1)
-    return $?
-  fi
-  [ "$host_role" = mini ] || return 1
-  checker="$HOME/thoven/agent-skills/skills/dev/check-build/scripts/thoven-check"
-  [ -x "$checker" ] || return 1
-  (cd "$1" && "$checker" --evidence-only --base "$2" >/dev/null 2>&1)
-}
-
 # branch_claimed <dir> <branch>: true when this session created <branch> in the repo holding <dir>
 branch_claimed() {
   [ -n "$session_id" ] && [ -f "$state/branches" ] || return 1
@@ -540,12 +520,13 @@ for entry in "${subcommands[@]}"; do
     deny "That flag replaces the config's exclude array and reports failures that do not exist. Run the failing files by path instead."
   fi
 
-  # A whole suite pins the machine every pane shares (retro 2026-10-03, THV-1047). Judged at command
-  # position: vitest run, the package test:run / test:coverage scripts, and rspec, each with no path.
-  # THOVEN_FULL_SUITE=1, as a prefix or in the environment, is the sanctioned full run.
+  # A whole suite pins the machine every pane shares. Judged at command position: vitest run, the
+  # package test:run / test:coverage scripts, and rspec, with no path or with four or more folders.
+  # remote-verify without --feedback is the full verify. Both run only when Andres asked, with
+  # THOVEN_ANDRES_ASKED=1 as a prefix or in the environment.
   fwords=("${words[@]}")
-  full_ok="${THOVEN_FULL_SUITE:-}"
-  [[ " $assigns " == *" THOVEN_FULL_SUITE=1 "* ]] && full_ok=1
+  asked="${THOVEN_ANDRES_ASKED:-}"
+  [[ " $assigns " == *" THOVEN_ANDRES_ASKED=1 "* ]] && asked=1
   suite=""
   rest=()
   case "${fwords[0]:-}" in
@@ -566,43 +547,29 @@ for entry in "${subcommands[@]}"; do
     rspec|bin/rspec|*/bin/rspec) suite="rspec"; rest=("${fwords[@]:1}") ;;
   esac
   has_path=""
+  folders=0
   for fw in "${rest[@]}"; do
-    case "$fw" in run|watch|--|-*) ;; *) has_path=1; break ;; esac
+    case "$fw" in
+      run|watch|--|-*) ;;
+      *.[jt]s|*.[jt]sx|*.mjs|*.rb|*.rb:*|*.rb\[*) has_path=1 ;;
+      *) has_path=1; folders=$((folders + 1)) ;;
+    esac
   done
+  [ "$folders" -lt 4 ] || has_path=""
 
-  # A full run on a ticket branch whose thoven-check passed at HEAD proves nothing the queue does not:
-  # THV-1721 ran the whole backend suite three times after a review asked for it (THV-2551, Andres
-  # 2026-12-10). An integration branch runs it, or anyone when Andres asked (THOVEN_ANDRES_ASKED=1).
   fullrun=""
-  evidence_base="origin/main"
-  evidence_eligible=1
+  [ -z "$suite" ] || [ -n "$has_path" ] || fullrun="the whole $suite suite"
   case "${fwords[0]:-}" in
-    remote-verify | */remote-verify)
-      fullrun="remote-verify"
-      base_seen=0
-      i=1
-      while [ "$i" -lt "${#fwords[@]}" ]; do
-        case "${fwords[$i]}" in
-          --help|-h) fullrun="" ;;
-          --base)
-            i=$((i + 1))
-            if [ "$base_seen" = 1 ] || [ "$i" -ge "${#fwords[@]}" ] || [[ "${fwords[$i]}" == -* ]]; then
-              evidence_eligible=0
-            else
-              evidence_base="${fwords[$i]}"; base_seen=1
-            fi ;;
-          *) evidence_eligible=0 ;;
-        esac
-        i=$((i + 1))
+    remote-verify|*/remote-verify|bin/verify|*/bin/verify)
+      if [ "$host_role" != laptop ] || [[ "${fwords[0]}" == *remote-verify ]]; then fullrun="the full verify"; fi
+      for fw in "${fwords[@]:1}"; do
+        case "$fw" in --feedback*|--help|-h|--list|--print-*|--evidence-only) fullrun="" ;; esac
       done ;;
   esac
-  if [ -n "$suite" ] && [ -z "$has_path" ] && [ "$full_ok" = 1 ]; then
-    fullrun="the whole $suite suite"
-    [ "${#rest[@]}" -eq 0 ] || evidence_eligible=0
+  if [ -n "$fullrun" ] && [ "$asked" != 1 ]; then
+    deny "That runs $fullrun, which pins the machine every pane shares. The gate for a ticket, a landing branch or a merge is the tests its diff reaches: remote-verify --feedback --base <comparison ref> from the laptop, thoven-check on the mini. A full run needs Andres to ask for it, with THOVEN_ANDRES_ASKED=1 in front."
   fi
-  if [ -n "$fullrun" ] && [ "$evidence_eligible" = 1 ] && [ "${THOVEN_ANDRES_ASKED:-}" != 1 ] && [[ " $assigns " != *" THOVEN_ANDRES_ASKED=1 "* ]] && ticket_branch_checked "$work_cwd" "$evidence_base" "$fullrun"; then
-    deny "Matching thoven-check evidence already covers this ticket branch against $evidence_base; $fullrun is the full verify. When Andres asked for it, put THOVEN_ANDRES_ASKED=1 in front."
-  fi
+  [ "${THOVEN_GUARD_ONLY:-}" != suite ] || continue
 
   if [ "$host_role" = laptop ] && [[ " $assigns " != *" THOVEN_LOCAL_HEAVY=1 "* ]]; then
     hw=("${fwords[@]}")
@@ -640,16 +607,10 @@ for entry in "${subcommands[@]}"; do
       [[ "$bare" == " $pat "* || "$with_runner" == " $pat "* ]] || continue
       if [ "${entry_h#*|}" = remote-verify ]; then
         vargs="${hw[*]:1}"
-        deny "heavy work runs on the mini: remote-verify${vargs:+ $vargs}. That is the full verify: an integration branch landing in main, or Andres asked. For ticket feedback, run remote-verify --feedback --base <comparison ref>."
+        deny "heavy work runs on the mini: remote-verify${vargs:+ $vargs}. That is the full verify, which needs Andres to ask. Otherwise run remote-verify --feedback --base <comparison ref>."
       fi
       deny "heavy work runs on the mini: run-on-mini \`${fwords[*]}\` (the run-on-mini skill runs it there on your saved changes)"
     done
-  fi
-
-  if [ -n "$suite" ] && [ "$full_ok" != 1 ]; then
-    if [ -z "$has_path" ]; then
-      deny "That runs the whole $suite suite, which pins the machine every pane shares. A ticket branch's gate is check-build's thoven-check, the tests its diff reaches. The full suite runs only for an integration branch landing in main or when Andres asks, with THOVEN_FULL_SUITE=1 in front of the command."
-    fi
   fi
 
   w0="${words[0]:-}"

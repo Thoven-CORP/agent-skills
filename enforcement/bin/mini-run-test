@@ -32,6 +32,7 @@ esac
 SH
 cat > "$T/nobin/ssh" <<SH
 #!/usr/bin/env bash
+case "\$*" in *"cat -- "*) printf '%s\n' "\$FAKE_SCRIPT"; exit 0 ;; esac
 printf '%s\n' "\$@" > "$T/ssh.args"
 echo ssh-output
 exit "\${FAKE_SSH_RC:-0}"
@@ -58,6 +59,17 @@ run "$T/missing.json" -- echo hi; expect_rc "missing profile is refused" "$rc" 2
 run "$T/nohost.json" -- echo hi; expect_rc "profile without heavyHost is refused" "$rc" 2
 absent "$T/rex.calls" "refusals never call rex"
 absent "$T/ssh.args" "refusals never call ssh"
+
+for hidden in 'pnpm run test:run > /tmp/u.log 2>&1' 'bundle exec rspec' 'bundle exec rspec spec/models spec/services spec/jobs spec/requests'; do
+  run "$SSH_P" "FAKE_SCRIPT=$hidden" -- zsh -l /tmp/x.sh
+  expect_rc "a script hiding [$hidden] is refused" "$rc" 2
+  has "the refusal says why" "$T/out" "whole"
+  absent "$T/ssh.args" "a refused script never runs"
+done
+run "$SSH_P" "FAKE_SCRIPT=bundle exec rspec spec/models/user_spec.rb" -- zsh -l /tmp/x.sh; expect_rc "a script with a focused run is allowed" "$rc" 0
+run "$SSH_P" THOVEN_ANDRES_ASKED=1 "FAKE_SCRIPT=bundle exec rspec" -- zsh -l /tmp/x.sh; expect_rc "a full run Andres asked for is allowed" "$rc" 0
+run "$SSH_P" -- pnpm run test:run; expect_rc "a whole suite given as the command is refused" "$rc" 2
+run "$SSH_P" -- zsh -lc 'cd x && bundle exec rspec'; expect_rc "a whole suite inside -c is refused" "$rc" 2
 
 run "$REX_P" -- thoven/bin/remote-check --verify r1
 expect_rc "rex route returns exit 0" "$rc" 0

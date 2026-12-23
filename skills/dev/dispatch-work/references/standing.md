@@ -11,7 +11,7 @@ it does not say.
   staged and contract gates. Use `remote-verify --feedback --base <comparison ref>` from the laptop
   or `thoven-check --base <comparison ref>` on the mini. Give the coordinator the result, including
   first failures and gaps. Share only complete evidence for identical inputs and checks. The
-  coordinator owns combined verification. Full verify and whole suites follow `branch-lands.md`.
+  coordinator owns combined verification. Full verify and whole suites run only when Andres asks.
   When a contract changes, regenerate its manifest and OpenAPI types, check both consumers and
   run the schema and breaking-change checks in the repo guides.
 - Run each selected group once, one process at a time, without watch mode. A load gate exit 75 means the
