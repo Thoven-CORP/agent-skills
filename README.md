@@ -133,6 +133,11 @@ bash ~/thoven/agent-skills/scripts/apply-skill-visibility.sh
 
 Then start a new `claude` or Cursor session.
 
+**Installer settings and archived skills.** [`enforcement/config/skills-installer.yaml`](./enforcement/config/skills-installer.yaml)
+makes every install global, links it to Claude Code and Cursor only, and lists the skills Andres archived, so no
+install or update brings one back. On a new Mac, copy it to `~/.config/skills/config.yaml` before the first install.
+Its comments say how to archive a skill or bring one back.
+
 Do **not** run `npx skills remove --all` — that would also wipe third-party skills (GSAP, Neon, Matt Pocock, etc.).
 
 ### Keep the model-visible catalog small

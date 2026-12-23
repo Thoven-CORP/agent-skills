@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://skills.sh/schemas/config.json
+# Settings for the `npx skills` installer. enforcement/sync.sh --apply copies this file to
+# ~/.config/skills/config.yaml, so edit it here.
+
+# Installs go to the whole machine, from any folder. Pass -p to install into one project.
+scope: global
+
+# Without this, a bare install links every skill into some 50 agent folders.
+agents:
+  default: [claude-code, cursor]
+
+# Skills Andres archived. No install or update brings them back; a copy of each is in
+# ~/.agents/skills-archive. They were cut because Linear's / menu shows only 250 skills.
+# To archive one: add it here, run sync.sh --apply, copy its folder to the archive, then
+# `npx skills remove <name> -g -y`. Removing only the folder leaves its lock row, and the
+# next `npx skills update` reinstalls it. To bring one back: delete its line, run
+# sync.sh --apply, and install it.
+exclude:
+  - agent-sdk-create-agent
+  - agentation-self-driving
+  - anatomy
+  - angel-graph-scout
+  - angel-outreach-loop
+  - apollo-enrich
+  - apply-anthropic-skill-best-practices
+  - call-prep
+  - canvas
+  - cco-audit
+  - check-compiler-errors
+  - class-activity
+  - claude-real
+  - context-consultant
+  - context-engineering
+  - correct
+  - council
+  - create-migration
+  - daily-work-log
+  - database-optimizer
+  - debugging-wizard
+  - doc-freshness
+  - draw
+  - email-writing
+  - engine
+  - error-analysis
+  - eval-audit
+  - fine-tuning-expert
+  - generate-synthetic-data
+  - geo-audit
+  - get-pr-comments
+  - goal-creator
+  - graduate
+  - lab-task-writer
+  - legal-risk-assessment
+  - link-previews
+  - linkedin-assisted-send
+  - loop-on-ci
+  - loops-api
+  - loops-cli
+  - loops-email-sending-best-practices
+  - loops-lmx
+  - maintain-verification-skill
+  - market-research-vc-intelligence
+  - meta
+  - meta-monitor
+  - migrate-to-skills
+  - neon
+  - neon-postgres-egress-optimizer
+  - new-branch-and-pr
+  - new-repo
+  - nextjs-developer
+  - notion-workspace-executor
+  - origin
+  - outreach-followup
+  - playwright-expert
+  - postgres-pro
+  - pr-description
+  - pr-review-canvas
+  - pr-seo-pr-inbox
+  - product-advisor
+  - production-data-audit
+  - prompt-engineer
+  - prospect-finder
+  - prospect-scorer
+  - rename-chat
+  - render-background-workers
+  - render-blueprints
+  - render-deploy
+  - render-domains
+  - render-env-vars
+  - render-monitor
+  - render-web-services
+  - research-orchestration
+  - run-smoke-tests
+  - sdk
+  - secure-code-guardian
+  - security-audit
+  - sentry-create-alert
+  - sentry-debug-issue
+  - sentry-fix-issues
+  - sentry-fix-stack-traces
+  - sentry-get-started
+  - sentry-go-sdk
+  - sentry-instrument
+  - sentry-instrument-logging
+  - sentry-instrumentation-guide
+  - sentry-node-sdk
+  - sentry-python-sdk
+  - sentry-react-sdk
+  - sentry-sdk-upgrade
+  - sentry-setup-ai-monitoring
+  - sentry-setup-releases
+  - sentry-svelte-sdk
+  - share
+  - shell
+  - split-to-prs
+  - sql-pro
+  - statusline
+  - test-prompt
+  - text-product-analysis
+  - thoven-boardroom
+  - thoven-financials
+  - thoven-monthly-kpis
+  - todo-manager
+  - trace
+  - update-cli-config
+  - update-cursor-settings
+  - validate-evaluator
+  - vault-cleanup
+  - vault-link
+  - vercel-composition-patterns
+  - vercel-react-view-transitions
+  - websocket-engineer
+  - weekly-cfo-checkin
+  - weekly-lab-orchestration
+  - weekly-ops
+  - write-judge-prompt
