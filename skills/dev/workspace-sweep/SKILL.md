@@ -35,7 +35,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
    - Status: `node ~/.agents/skills/workspace/tools/set-status.js "<state>" THV-n`, which prints the state it read back.
    - Fold: Linear MCP `save_issue` with `parentId`, and `removeLabels` for the label. Close: `save_comment` with the evidence line, then set-status. Before a parent closes, list its children (`../workspace/references/WORKFLOW.md`, Gotchas).
    - Branch: `thoven-branch-prune --remote --delete` for a merged one; otherwise `git push origin --delete <branch>`, keeping the sha the table printed so it can be restored.
-   - Worktree: `thoven-worktree remove <path>`. It refuses tracked edits and running processes; report a refusal as the row's result.
+   - Worktree: run `thoven-gc` (and `thoven-gc --host mini`), and apply its plan for the approved rows. It knows integration branches, processes and unsaved work, which a closed ticket alone does not; where it says KEEP or ASK, report its reason as the row's result.
 
    Done when every approved row has its read-back result or its refusal.
 7. **Read back.** Re-run steps 2 and 3. Done when the new table holds only the rows he struck, and the reply gives the row count before and after.
@@ -49,7 +49,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
 | Merged or Done with nothing merged | no merged PR mentions it or its parent, no commit on `main` or an integration branch names it or its parent, and it is not a docs ticket | one evidence line naming where it shipped, or `Todo` |
 | Open ticket whose PR merged | a closing PR merged and none is open, or an In Review ticket's linked PR merged without closing it | `Done` when it merged into `main`, else `Merged` |
 | Branch for a closed ticket | origin has a `thv-n` branch for a Done or Canceled ticket | prune or delete the branch |
-| Worktree for a closed ticket | a worktree's branch or folder names a closed ticket | `thoven-worktree remove` |
+| Worktree for a closed ticket | a worktree's branch or folder names a closed ticket | `thoven-gc` judges it |
 | Follow-up or Tech debt with no yes | an open ticket has the label and no dated word of his | fold into the parent, fix now, or close |
 
 ## What counts as evidence

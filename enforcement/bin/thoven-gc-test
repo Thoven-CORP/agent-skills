@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Exercises thoven-gc against throwaway repos under a temp dir, with a fixture in place of GitHub and
+# Linear; never reads or writes the real ~/thoven checkouts.
+set -uo pipefail
+
+BIN="$(cd "$(dirname "$0")" && pwd)"
+T=$(mktemp -d /tmp/thvgc.XXXXXX) || exit 1
+case "$T" in /tmp/thvgc.*) ;; *) exit 1 ;; esac
+HOLDER=""
+trap '[ -n "$HOLDER" ] && kill "$HOLDER" 2>/dev/null; rm -rf "$T"' EXIT
+TMP="$(cd "$T" && pwd -P)"
+
+export GIT_CONFIG_GLOBAL="$TMP/gitconfig" GIT_CONFIG_NOSYSTEM=1
+git config --file "$GIT_CONFIG_GLOBAL" user.name test
+git config --file "$GIT_CONFIG_GLOBAL" user.email test@example.com
+git config --file "$GIT_CONFIG_GLOBAL" init.defaultBranch main
+export THOVEN_ROOT="$TMP/root" THOVEN_GC_EVIDENCE="$TMP/ev.json" THOVEN_PRUNE_PRS="$TMP/prs.json"
+export THOVEN_GC_SCRATCH="$TMP/root/runs:$TMP/scratch" THOVEN_WORKTREE="$BIN/thoven-worktree"
+export THOVEN_WORKTREE_REGISTRY="$TMP/registry.tsv" THOVEN_GC_ARCHIVE="$TMP/archive"
+echo '[]' > "$TMP/prs.json"
+
+bad=0
+expect() { if [ "$2" = "$3" ]; then printf 'ok %s\n' "$1"; else printf "FAIL %s: got '%s' (want '%s')\n" "$1" "$2" "$3"; bad=1; fi; }
+verdict() { python3 -c 'import json,sys; print(next((i["verdict"] for i in json.load(open(sys.argv[1]))["items"] if i["path"].endswith("/"+sys.argv[2])), "absent"))' "$TMP/plan.json" "$1"; }
+there() { [ -e "$1" ] && echo yes || echo no; }
+
+mkdir -p "$THOVEN_ROOT/runs" "$TMP/scratch"
+git init -q --bare "$TMP/origin.git"
+REPO="$THOVEN_ROOT/frontend"
+git clone -q "$TMP/origin.git" "$REPO" 2>/dev/null
+printf 'one\n' > "$REPO/a.txt"; printf '.next\nnode_modules\nnotes/\n.env\ntmp/\nhidden/\n' > "$REPO/.gitignore"
+git -C "$REPO" add -A; git -C "$REPO" commit -qm root; git -C "$REPO" push -q origin main
+
+# tree <name> <branch> [file]: a worktree off main, with a commit when a file is named
+tree() {
+  git -C "$REPO" worktree add -q -b "$2" "$THOVEN_ROOT/$1" main 2>/dev/null
+  if [ -n "${3:-}" ]; then printf 'work\n' > "$THOVEN_ROOT/$1/$3"; git -C "$THOVEN_ROOT/$1" add "$3"; git -C "$THOVEN_ROOT/$1" commit -qm "$2"; fi
+}
+tree landed landed
+tree squashed squashed s.txt
+tree unique unique u.txt
+tree edited edited; printf 'mine\n' > "$THOVEN_ROOT/edited/a.txt"
+tree already already; printf 'two\n' > "$THOVEN_ROOT/already/a.txt"
+tree locked locked; git -C "$REPO" worktree lock --reason "waiting on a ruling" "$THOVEN_ROOT/locked"
+tree busy busy
+tree reviewed reviewed; tree live-project live/integration; tree done-project done/integration
+tree open-ticket lib/thv-100; tree shipped-to-int lib/thv-200 i.txt; tree claims-merged lib/thv-300 m.txt
+
+tree has-clone has-clone; git init -q "$THOVEN_ROOT/has-clone/hidden/c"
+tree skipped skipped; git -C "$THOVEN_ROOT/skipped" update-index --skip-worktree a.txt; printf 'secret edit\n' > "$THOVEN_ROOT/skipped/a.txt"
+tree reopens lib/thv-400
+tree reflog reflog; git -C "$THOVEN_ROOT/reflog" checkout -q --detach; printf 'left\n' > "$THOVEN_ROOT/reflog/left.txt"
+git -C "$THOVEN_ROOT/reflog" add left.txt; git -C "$THOVEN_ROOT/reflog" commit -qm left; LEFT="$(git -C "$THOVEN_ROOT/reflog" rev-parse HEAD)"; git -C "$THOVEN_ROOT/reflog" checkout -q --detach main
+tree stuck stuck; printf 'mine\n' > "$THOVEN_ROOT/stuck/a.txt"; printf 'u\n' > "$THOVEN_ROOT/stuck/loose.md"
+
+# main moves: the squash of `squashed`, and the same edit `already` carries
+printf 'work\n' > "$REPO/s.txt"; printf 'two\n' > "$REPO/a.txt"
+git -C "$REPO" add -A; git -C "$REPO" commit -qm "squash (#1)"; git -C "$REPO" push -q origin main
+git -C "$THOVEN_ROOT/shipped-to-int" push -q origin HEAD:refs/heads/x/integration
+
+mkdir -p "$THOVEN_ROOT/landed/notes" "$THOVEN_ROOT/landed/node_modules/p"
+printf 'plan\n' > "$THOVEN_ROOT/landed/notes/plan.md"; printf 'png\n' > "$THOVEN_ROOT/landed/shot.png"
+printf 'x\n' > "$THOVEN_ROOT/landed/node_modules/p/readme.md"
+mkdir -p "$THOVEN_ROOT/landed/tmp" "$THOVEN_ROOT/landed/build"; printf 'K=1\n' > "$THOVEN_ROOT/landed/.env"
+printf 'd\n' > "$THOVEN_ROOT/landed/tmp/data.sqlite"; printf 'b\n' > "$THOVEN_ROOT/landed/build/plan.md"; mkdir -p "$THOVEN_ROOT/landed/vendor/bundle-patches"; printf 'f\n' > "$THOVEN_ROOT/landed/vendor/bundle-patches/fix.rb"
+mkdir -p "$TMP/scratch/deep-clone/build"; git init -q "$TMP/scratch/deep-clone/build/c"
+mkdir -p "$TMP/scratch/old" "$TMP/scratch/clone" "$TMP/scratch/fresh"
+printf 'page\n' > "$TMP/scratch/old/page.html"; printf 'code\n' > "$TMP/scratch/old/probe.py"; git init -q "$TMP/scratch/clone/c"; printf 'n\n' > "$TMP/scratch/fresh/n.md"
+
+find "$THOVEN_ROOT" "$TMP/scratch" -not -path "$TMP/scratch/fresh*" -exec touch -h -t 202001010000 {} + 2>/dev/null
+(cd "$THOVEN_ROOT/busy" && exec sleep 120) & HOLDER=$!
+
+cat > "$TMP/ev.json" <<EOF
+{"prs":[{"repo":"frontend","number":7,"title":"r","headRefName":"reviewed","headRefOid":"0","baseRefName":"main","state":"OPEN"}],
+ "projects":[{"name":"Live","status":"started"},{"name":"Done","status":"completed"}],
+ "tickets":{"THV-100":{"state":"In Progress","type":"started"},"THV-200":{"state":"Done","type":"completed"},"THV-300":{"state":"Merged","type":"started"},"THV-400":{"state":"Done","type":"completed"}}}
+EOF
+
+"$BIN/thoven-gc" --plan-out "$TMP/plan.json" > "$TMP/dry.log" 2>&1 || { cat "$TMP/dry.log"; exit 1; }
+for row in landed:collect squashed:collect unique:keep edited:ask already:collect locked:keep busy:keep reviewed:keep \
+  live-project:keep done-project:collect open-ticket:keep shipped-to-int:collect claims-merged:ask has-clone:keep skipped:keep reopens:collect deep-clone:keep old:collect clone:keep fresh:keep; do
+  expect "judge ${row%:*}" "$(verdict "${row%:*}")" "${row#*:}"
+done
+expect "a dry run removes nothing" "$(there "$THOVEN_ROOT/landed")$(there "$TMP/scratch/old")" yesyes
+
+printf 'late\n' > "$THOVEN_ROOT/squashed/late.md"
+sed -i '' 's/"THV-400":{"state":"Done","type":"completed"}/"THV-400":{"state":"In Progress","type":"started"}/' "$TMP/ev.json"
+"$BIN/thoven-gc" --apply "$TMP/plan.json" > "$TMP/apply.log" 2>&1
+A="$(echo "$TMP"/archive/*)"
+expect "landed tree goes" "$(there "$THOVEN_ROOT/landed")" no
+for f in notes/plan.md shot.png .env tmp/data.sqlite build/plan.md vendor/bundle-patches/fix.rb; do expect "saved $f" "$(there "$A/frontend-landed/files/$f")" yes; done
+expect "package files are not" "$(there "$A/frontend-landed/files/node_modules")" no
+expect "a ticket reopened after the plan stops it" "$(there "$THOVEN_ROOT/reopens")" yes
+expect "a commit only its reflog held keeps a ref" "$(git -C "$REPO" for-each-ref --contains "$LEFT" refs/gc | wc -l | tr -d ' ')" 1
+expect "its head keeps a ref" "$(git -C "$REPO" for-each-ref 'refs/gc/*/frontend-landed' | wc -l | tr -d ' ')" 1
+expect "an edit main already holds goes" "$(there "$THOVEN_ROOT/already")" no
+expect "a write after the plan stops it" "$(there "$THOVEN_ROOT/squashed")" yes
+expect "an ASK row stays" "$(there "$THOVEN_ROOT/edited")" yes
+moved="$(echo "$A"/scratch-*-scratch-old/files)"
+expect "idle scratch moves whole" "$(there "$TMP/scratch/old")$(there "$moved/page.html")$(there "$moved/probe.py")" noyesyes
+
+THOVEN_WORKTREE=/usr/bin/false "$BIN/thoven-gc" --apply "$TMP/plan.json" --only frontend:stuck > "$TMP/stuck.log" 2>&1
+expect "a refused removal puts the tree back" "$(cat "$THOVEN_ROOT/stuck/a.txt")$(there "$THOVEN_ROOT/stuck/loose.md")" mineyes
+"$BIN/thoven-gc" --apply "$TMP/plan.json" --only frontend:locked > "$TMP/keep.log" 2>&1
+expect "a KEEP row cannot be named" "$(there "$THOVEN_ROOT/locked")" yes
+
+"$BIN/thoven-gc" --apply "$TMP/plan.json" --only frontend:edited > "$TMP/only.log" 2>&1
+expect "an approved ASK row goes" "$(there "$THOVEN_ROOT/edited")" no
+expect "and its edit is in the ref" "$(git -C "$REPO" show "$(git -C "$REPO" for-each-ref --format='%(refname)' 'refs/gc/*/frontend-edited')":a.txt)" mine
+
+[ "$bad" = 0 ] || { cat "$TMP/dry.log" "$TMP/apply.log" "$TMP/only.log"; exit 1; }

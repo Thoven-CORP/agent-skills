@@ -9,6 +9,8 @@ Scan macOS for space hogs and guide safe cleanup. Also checks CPU and memory whe
 
 This skill covers the laptop. The Mac mini is freed by run-on-mini's **Free mini space** step.
 
+Worktrees and scratch folders, on either machine, are judged by one tool: `~/thoven/agent-skills/enforcement/bin/thoven-gc` (`--host mini` for the mini). It reads git, GitHub and Linear, removes nothing until `--apply <plan>` on his yes, and saves edits, notes and screenshots before a tree goes. Do not judge a checkout by hand from its age or whether it looks merged.
+
 ## Step 1: Scan disk
 
 ```bash

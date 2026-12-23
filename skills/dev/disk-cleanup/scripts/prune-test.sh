@@ -7,7 +7,8 @@
 set -uo pipefail
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/prune.sh"
 T=$(mktemp -d /tmp/prune-test.XXXXXX)
-trap 'rm -rf "$T"' EXIT
+live_npx_pid=""
+trap 'kill "$live_npx_pid" 2>/dev/null; rm -rf "$T"' EXIT
 
 pass=0; fail=0
 ok()   { pass=$((pass+1)); printf "  \033[32mPASS\033[0m %s\n" "$1"; }
@@ -24,6 +25,10 @@ mk "$H/Library/Caches/SomeApp/blob.db"
 mk "$H/Library/Caches/SomeApp/bundle.js"          # cache dir containing js, must still go
 mk "$H/.cache/puppeteer/chrome/binary.db"
 mk "$H/.npm/_npx/abc123/node_modules/pkg/index.js"
+mk "$H/.npm/_npx/livecafe/node_modules/pkg/index.js"
+# A live npm-exec server names its hash on the command line. That hash must survive.
+bash -c 'exec -a "$0" sleep 60' "$H/.npm/_npx/livecafe/node_modules/.bin/agentation-mcp" &
+live_npx_pid=$!
 
 mk "$H/Library/Application Support/Wispr Flow/backups/backup-2026.sqlite"
 mk "$H/Library/Application Support/Google/GoogleUpdater/staging.db"
@@ -88,12 +93,14 @@ survives "$H/.claude/projects/-proj/tool-results/report.pdf"
 survives "$H/.claude/projects/-proj/tool-results/snippet.js"
 survives "$H/.codex/sessions/keep-me.py"
 survives "$H/.cursor/chats/config.yaml"
+survives "$H/.npm/_npx/livecafe/node_modules/pkg/index.js"
 
 echo
 echo "=== MUST BE REMOVED: caches and aged transcripts ==="
 removed "$H/Library/Caches/SomeApp/blob.db"
 removed "$H/Library/Caches/SomeApp/bundle.js"
 removed "$H/.cache/puppeteer/chrome/binary.db"
+removed "$H/.npm/_npx/abc123/node_modules/pkg/index.js"
 removed "$H/Library/Application Support/Wispr Flow/backups/backup-2026.sqlite"
 removed "$H/Library/Application Support/Google/GoogleUpdater/staging.db"
 removed "$repo/.next/cache/webpack/0.pack"
@@ -108,6 +115,19 @@ if grep -nE '^[^#]*pnpm[[:space:]]+store[[:space:]]+prune' "$SCRIPT" >/dev/null;
   bad "prune.sh runs pnpm store prune, which deletes the pinned pnpm"
 else
   ok "prune.sh never runs pnpm store prune"
+fi
+
+# npm cache clean mutates the real cache. It must sit inside the --apply branch.
+if awk '
+    /^[[:space:]]*#/ { next }
+    /if \[ "\$APPLY" -eq 1 \]; then/ { in_apply=1 }
+    /npm cache clean/ { found=1; if (!in_apply) bad=1 }
+    /^fi$/ { in_apply=0 }
+    END { exit (found && !bad) ? 0 : 1 }
+  ' "$SCRIPT"; then
+  ok "npm cache clean runs only with --apply"
+else
+  bad "npm cache clean is not gated on --apply"
 fi
 
 echo "================================================"

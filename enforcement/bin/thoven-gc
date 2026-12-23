@@ -1,0 +1,598 @@
+#!/usr/bin/env python3
+"""Finds what can leave this disk, on this machine or the mini. A dry run unless --apply.
+
+  thoven-gc [--host mini] [--idle-hours 24]        judge every tree and scratch folder, write a plan
+  thoven-gc --apply PLAN [--only NAME ...]         act on that plan; anything that changed is skipped
+
+A tree goes only when its work is upstream (on main, or on an integration branch for a ticket
+Linear says is Merged or Done), no linked ticket is open, no PR is open, and nothing is using it.
+Nothing that cannot be rebuilt is deleted: untracked and ignored files, and whole scratch folders,
+are moved to ~/.thoven-gc-archive/, edits are also saved as a patch and HEAD as a refs/gc/ ref.
+Removal itself is thoven-worktree remove. A kept tree that sits idle loses only build output
+(.next), then packages (node_modules). --apply judges everything again and acts only where the
+plan and the fresh answer agree.
+"""
+from __future__ import annotations
+
+import argparse, base64, datetime as dt, json, os, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+HOME = Path.home()
+ROOT = Path(os.environ.get("THOVEN_ROOT") or HOME / "thoven")
+REPOS = ("frontend", "backend", "agent-skills")
+REBUILT = {"node_modules", ".next", ".turbo", ".pnpm-store", "__pycache__"}  # and vendor/bundle
+STRIP_BUILD_HOURS, STRIP_PACKAGES_HOURS, FOLDER_IDLE_HOURS = 24, 14 * 24, 7 * 24
+PLAN_HOURS = 24
+CLOSED = {"completed", "canceled", "duplicate"}
+
+
+def sh(cwd, *args, check=True):
+    r = subprocess.run(args, cwd=str(cwd) if cwd else None, capture_output=True, text=True, errors="replace")
+    if check and r.returncode != 0:
+        raise RuntimeError("%s: %s" % (" ".join(args[:4]), r.stderr.strip()[:300]))
+    return r
+
+
+def git(repo, *args, check=True):
+    # --no-optional-locks: a plain status rewrites the index, which would read as a fresh write.
+    return sh(None, "git", "--no-optional-locks", "-C", str(repo), *args, check=check)
+
+
+def ticket_ids(*texts):
+    return sorted({"THV-" + n for t in texts for n in re.findall(r"(?i)(?<![a-z0-9])thv-?(\d{3,5})(?!\d)", t or "")})
+
+
+# ------------------------------------------------------------------ inventory (no network but git fetch)
+
+def processes():
+    # Every file this user's processes hold open, working directories included.
+    r = sh(None, "lsof", "-u", str(os.getuid()), "-Fn", check=False)
+    cwds = {l[1:] for l in r.stdout.splitlines() if l.startswith("n/")}
+    if not cwds:
+        raise RuntimeError("lsof listed nothing, so nothing can be called idle")
+    args = sh(None, "ps", "-axww", "-o", "pid=,command=", check=False).stdout.splitlines()
+    mine = {str(os.getpid()), str(os.getppid())}
+    return cwds, [a for a in args if a.split(None, 1)[0] not in mine and "thoven-gc" not in a]
+
+
+def in_use(path, procs):
+    held, args = procs
+    p = str(path)
+    # A command line may spell /private/tmp as /tmp.
+    spellings = {p, p.replace("/private/", "/", 1)} if p.startswith("/private/") else {p}
+    named = [re.compile(re.escape(x) + r"(?=/|\s|['\":=]|$)") for x in spellings]
+    return any(c == p or c.startswith(p + "/") for c in held) or any(n.search(a) for n in named for a in args)
+
+
+def rebuilt(parts):
+    return bool(REBUILT.intersection(parts)) or ("vendor", "bundle") in zip(parts, parts[1:])
+
+
+def newest_write(path, extra=()):
+    """The latest modification of anything but git's own files and installed packages."""
+    newest = 0.0
+    for base, dirs, files in os.walk(str(path)):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        for f in [base] * (base != str(path)) + [os.path.join(base, f) for f in files if f != ".git"]:
+            try:
+                newest = max(newest, os.lstat(f).st_mtime)
+            except OSError:
+                pass
+    for e in extra:
+        try:
+            newest = max(newest, os.lstat(str(e)).st_mtime)
+        except OSError:
+            pass
+    return newest or os.lstat(str(path)).st_mtime
+
+
+def hours_since(stamp):
+    return round((time.time() - stamp) / 3600, 1)
+
+
+def size_mb(path):
+    out = sh(None, "du", "-sk", str(path), check=False).stdout.split()
+    return int(out[0]) // 1024 if out else 0
+
+
+def worktrees(main):
+    blocks = git(main, "worktree", "list", "--porcelain").stdout.strip().split("\n\n")
+    for block in blocks[1:]:
+        t = {"branch": None, "locked": None}
+        for line in block.splitlines():
+            key, _, value = line.partition(" ")
+            if key == "worktree":
+                t["path"] = value
+            elif key == "branch":
+                t["branch"] = value.replace("refs/heads/", "", 1)
+            elif key == "locked":
+                t["locked"] = value or "no reason given"
+            elif key == "prunable":
+                t["gone"] = True
+        yield t
+
+
+def tracked_edits(path):
+    out = git(path, "status", "--porcelain=v1", "-z", "--untracked-files=no").stdout.split("\0")
+    names, renamed_from = [], False
+    for entry in out:
+        if entry and not renamed_from:
+            names.append(entry[3:])
+        renamed_from = bool(entry) and not renamed_from and entry[0] in "RC"  # the next field is the old name
+    return names
+
+
+def differs_from_main(path, names):
+    """The tracked edits that origin/main does not already hold."""
+    left = []
+    for name in names:
+        theirs = git(path, "rev-parse", "-q", "--verify", "origin/main:" + name, check=False).stdout.strip()
+        f = Path(path) / name
+        if f.is_file():
+            ours = git(path, "hash-object", "--", name, check=False).stdout.strip()
+            if ours != theirs:
+                left.append(name)
+        elif theirs:
+            left.append(name)
+    return left
+
+
+def upstream(path, head):
+    """Where HEAD's content already is: live (main), the origin refs holding it, commits only here."""
+    live = git(path, "merge-base", "--is-ancestor", head, "origin/main", check=False).returncode == 0
+    if not live:  # a squash or cherry-pick: merging HEAD into main changes nothing
+        merged = git(path, "merge-tree", "--write-tree", "origin/main", head, check=False)
+        main_tree = git(path, "rev-parse", "origin/main^{tree}").stdout.strip()
+        live = merged.returncode == 0 and merged.stdout.split()[:1] == [main_tree]
+    refs = git(path, "for-each-ref", "--contains", head, "--format=%(refname)", "refs/remotes/origin/").stdout.split()
+    refs = [r.replace("refs/remotes/origin/", "") for r in refs if not r.endswith("/HEAD")]
+    subjects = git(path, "log", "--format=%s", "-n", "200", "origin/main.." + head).stdout.splitlines()
+    return live, refs, subjects
+
+
+def hidden_state(path, gitdir):
+    """Work that a clean status does not show."""
+    for name in ("rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG"):
+        if (gitdir / name).exists():
+            return "a %s is in progress" % name.split("-")[0].split("_")[0].lower()
+    flagged = [l for l in git(path, "ls-files", "-v").stdout.splitlines() if l[:1] == "S" or l[:1].islower()]
+    return "%d file(s) hidden from git status" % len(flagged) if flagged else None
+
+
+def checkouts_inside(path):
+    """Every repository below path, ignored folders and bare clones included."""
+    found = []
+    for base, dirs, files in os.walk(str(path)):
+        if base != str(path) and (".git" in dirs or ".git" in files or (("HEAD" in files) and "objects" in dirs and "refs" in dirs)):
+            found.append(base)
+            dirs[:] = []
+            continue
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+    return found
+
+
+def inspect_tree(repo, main, t, procs, sizes=True):
+    path = Path(t["path"])
+    head = git(path, "rev-parse", "HEAD").stdout.strip()
+    tracked = tracked_edits(path)
+    live, refs, subjects = upstream(path, head)
+    # A walk keeps scripts and captures beside its trees, so the run folder is one unit.
+    runs = ROOT / "runs"
+    unit = runs / path.relative_to(runs).parts[0] if runs in path.parents else path
+    gitdir = Path(git(path, "rev-parse", "--absolute-git-dir").stdout.strip())
+    newest = newest_write(unit, [gitdir / "HEAD", gitdir / "logs" / "HEAD"])
+    short = os.path.relpath(str(path), str(ROOT))
+    return {
+        "kind": "tree", "repo": repo, "main": str(main), "path": str(path),
+        "name": "%s:%s" % (repo, str(path) if short.startswith("..") else short),
+        "branch": t["branch"], "head": head, "locked": t["locked"], "busy": in_use(unit, procs),
+        "newest": newest, "idle": hours_since(newest),
+        "dirty": differs_from_main(path, tracked),
+        "hidden": hidden_state(path, gitdir), "inside": checkouts_inside(path),
+        "live": live, "refs": refs, "ahead": len(subjects),
+        "tickets": ticket_ids(t["branch"], str(path.relative_to(path.parents[1])), *subjects),
+        "mb": size_mb(path) if sizes else 0,
+    }
+
+
+def scratch_roots():
+    override = os.environ.get("THOVEN_GC_SCRATCH")
+    if override is not None:
+        roots = [Path(p) for p in override.split(os.pathsep) if p]
+    else:
+        roots = [ROOT / "runs", ROOT / "tmp", ROOT / "tmp-evidence",
+                 Path("/private/tmp/claude-%d" % os.getuid()) / "s", Path("/private/tmp")]
+    return [r for r in roots if r.is_dir()]
+
+
+def inspect_folder(path, procs):
+    newest = newest_write(path)
+    short = os.path.relpath(str(path), str(ROOT))
+    return {"kind": "folder", "name": "scratch:%s" % (str(path) if short.startswith("..") else short), "path": str(path),
+            "busy": in_use(path, procs), "newest": newest, "idle": hours_since(newest),
+            "checkouts": checkouts_inside(path) + ([str(path)] if (path / ".git").exists() else []),
+            "tickets": ticket_ids(path.name), "mb": size_mb(path)}
+
+
+def inventory(only=None, sizes=True):
+    procs = processes()
+    items, registered = [], set()
+    for repo in REPOS:
+        main = ROOT / repo
+        if not (main / ".git").exists():
+            continue
+        git(main, "fetch", "--quiet", "--prune", "origin")
+        for t in worktrees(main):
+            registered.add(os.path.realpath(t["path"]))
+            if t.get("gone") or not Path(t["path"]).is_dir():
+                continue
+            if only is None or t["path"] in only:
+                items.append(inspect_tree(repo, main.resolve(), t, procs, sizes))
+    seen = set()
+    for root in scratch_roots():
+        for child in sorted(root.iterdir()):
+            p = str(child)
+            if child.is_symlink() or not child.is_dir() or p in seen or child.stat().st_uid != os.getuid():
+                continue
+            # /tmp also holds other tools' sockets and caches: only folders naming a ticket are ours.
+            if root == Path("/private/tmp") and not ticket_ids(child.name):
+                continue
+            seen.add(p)
+            if os.path.realpath(p) in registered or (only is not None and p not in only):
+                continue
+            items.append(inspect_folder(child, procs))
+    free = shutil.disk_usage(str(HOME)).free // (1024 ** 3)
+    return {"host": os.uname().nodename, "free_gb": free, "at": time.time(), "items": items}
+
+
+# ------------------------------------------------------------------ evidence and judgement (laptop)
+
+def evidence():
+    fixture = os.environ.get("THOVEN_GC_EVIDENCE")
+    if fixture:
+        return json.loads(Path(fixture).read_text())
+    collect = Path(__file__).resolve().parents[2] / "skills/dev/workspace-sweep/scripts/collect.js"
+    prs = json.loads(sh(None, "node", str(collect), "evidence").stdout)["prs"]
+    return {"prs": prs, "collect": str(collect)}
+
+
+def linear_states(ev, ids):
+    if "tickets" not in ev:
+        ev.update(json.loads(sh(None, "node", ev["collect"], "states", *ids).stdout))
+    return ev
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
+def registry():
+    """branch -> Project names, from the file thoven-worktree keeps."""
+    f = Path(os.environ.get("THOVEN_WORKTREE_REGISTRY") or Path(__file__).resolve().parents[1] / "worktree-projects.tsv")
+    rows = {}
+    for line in (f.read_text().splitlines() if f.is_file() else []):
+        cells = line.split("\t")
+        if len(cells) == 3 and not line.startswith("#"):
+            rows.setdefault(cells[2], set()).add(cells[0])
+    return rows
+
+
+def judge_tree(t, ev, idle_needed):
+    prs = [p for p in ev["prs"] if p["repo"] == t["repo"]]
+    mine = [p for p in prs if (t["branch"] and p["headRefName"] == t["branch"]) or p.get("headRefOid") == t["head"]]
+    open_prs = [p for p in prs if p["state"] == "OPEN" and (p in mine or (t["branch"] and p["baseRefName"] == t["branch"]))]
+    merged_head = any(p["state"] == "MERGED" and p.get("headRefOid") == t["head"] for p in mine)
+    ids = sorted(set(t["tickets"]) | {i for p in mine for i in ticket_ids(p["headRefName"], p["title"])})
+    known = {i: ev["tickets"][i] for i in ids if i in ev["tickets"]}
+    rows = registry()
+    integration = t["branch"] if t["branch"] and (t["branch"].endswith("/integration") or t["branch"] in rows) else None
+    on_integration = sorted(r for r in t["refs"] if r.endswith("/integration") or r in rows)
+    where = "live on main" if t["live"] else "integration" if on_integration else "merged PR" if merged_head else "origin branch" if t["refs"] else "only here"
+    t.update(where=where, tickets=ids, states=["%s %s" % (i, s["state"]) for i, s in known.items()])
+
+    if t["busy"]:
+        return "keep", "a process is using it"
+    if t["locked"]:
+        return "keep", "locked: " + t["locked"]
+    if t["idle"] < idle_needed:
+        return "keep", "written %.0fh ago" % t["idle"]
+    if t["inside"]:
+        return "keep", "another checkout inside it: " + t["inside"][0]
+    if t["hidden"]:
+        return "keep", t["hidden"]
+    if open_prs:
+        return "keep", "open PR " + ", ".join("#%s" % p["number"] for p in open_prs)
+    if integration:
+        stem = integration.rsplit("/", 1)[0]
+        project = next((p for p in ev["projects"] if p["name"] in rows.get(integration, ()) or slug(p["name"]) == stem), None)
+        if not project or project["status"] not in CLOSED:
+            return "keep", "integration branch of %s" % ("an open Project: " + project["name"] if project else "a Project Linear does not name")
+    still = [i for i, s in known.items() if s["type"] not in CLOSED and s["state"].lower() != "merged"]
+    if still:
+        return "keep", "open ticket " + ", ".join("%s (%s)" % (i, known[i]["state"]) for i in still)
+    missing = [i for i in ids if i not in known]
+    if missing:
+        return "ask", "Linear has no " + ", ".join(missing)
+    unlanded = [i for i, s in known.items() if s["state"].lower() == "merged" and not (t["live"] or on_integration or merged_head)]
+    if unlanded:
+        return "ask", "%s says Merged, but this commit is on neither main nor integration" % unlanded[0]
+    if not (t["live"] or merged_head or (on_integration and ids)):
+        if t["refs"]:
+            return "ask", "pushed to %s, not on main" % t["refs"][0]
+        return "ask" if ids else "keep", "%d commit(s) that exist only here" % t["ahead"]
+    if t["dirty"]:
+        return "ask", "%d edit(s) main does not have: %s" % (len(t["dirty"]), ", ".join(t["dirty"][:3]))
+    return "collect", "%s, %s" % (where, "tickets closed" if ids else "no ticket, nothing of its own")
+
+
+def judge_folder(f, ev):
+    known = {i: ev["tickets"].get(i) for i in f["tickets"]}
+    f.update(where="scratch", states=["%s %s" % (i, s["state"]) for i, s in known.items() if s])
+    if f["busy"]:
+        return "keep", "a process is using it"
+    if f["checkouts"]:
+        return "keep", "holds %d checkout(s); judged on their own, or a loose clone to check" % len(f["checkouts"])
+    if f["idle"] < FOLDER_IDLE_HOURS:
+        return "keep", "written %.0fh ago" % f["idle"]
+    open_ids = [i for i, s in known.items() if not s or s["type"] not in CLOSED]
+    if open_ids:
+        return "keep", "open ticket " + ", ".join(open_ids)
+    return "collect", "idle %.0f days; moved to the archive" % (f["idle"] / 24)
+
+
+def judge(inv, ev, idle_needed):
+    ids = sorted({i for it in inv["items"] for i in it["tickets"]} |
+                 {i for p in ev["prs"] for it in inv["items"] if it["kind"] == "tree" and p["headRefName"] == it.get("branch")
+                  for i in ticket_ids(p["headRefName"], p["title"])})
+    linear_states(ev, ids)
+    for it in inv["items"]:
+        verdict, why = judge_tree(it, ev, idle_needed) if it["kind"] == "tree" else judge_folder(it, ev)
+        strip = []
+        if it["kind"] == "tree" and verdict != "collect" and not it["busy"]:
+            if it["idle"] >= STRIP_BUILD_HOURS:
+                strip.append(".next")
+            if it["idle"] >= STRIP_PACKAGES_HOURS:
+                strip.append("node_modules")
+        it.update(verdict=verdict, why=why, strip=strip)
+    return inv
+
+
+# ------------------------------------------------------------------ apply (on the host that holds the files)
+
+def archive_dir(name):
+    root = Path(os.environ.get("THOVEN_GC_ARCHIVE") or HOME / ".thoven-gc-archive")
+    day = root / dt.date.today().isoformat()
+    day.mkdir(parents=True, exist_ok=True)
+    root.chmod(0o700)  # moved trees can carry their .env
+    base = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-")[-100:]
+    d, n = day / base, 1
+    while d.exists():
+        n += 1
+        d = day / ("%s-%d" % (base, n))
+    d.mkdir()
+    return d
+
+
+def set_aside(path, dest, moves):
+    """Moves every untracked and ignored file that no command can rebuild, noting each in moves."""
+    names = git(path, "ls-files", "-z", "--others", "--directory", "--no-empty-directory").stdout.split("\0")
+    queue = [n.rstrip("/") for n in names if n]
+    while queue:
+        name = queue.pop()
+        src = path / name
+        if rebuilt(Path(name).parts):
+            continue
+        if src.is_dir() and not src.is_symlink():
+            queue += [name + "/" + c for c in os.listdir(str(src))]
+            continue
+        target = dest / "files" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(src), str(target))
+        moves.append((src, target))
+
+
+def remove_tree(it):
+    path = Path(it["path"])
+    dest = archive_dir(it["name"])
+    tracked = tracked_edits(path)
+    ref = "refs/gc/%s/%s" % (dt.date.today().isoformat(), dest.name)
+    snapshot = git(path, "stash", "create").stdout.strip() if tracked else ""  # leaves the stash list alone
+    if tracked:
+        (dest / "edits.patch").write_text(git(path, "diff", "--binary", "HEAD").stdout)
+    git(path, "update-ref", ref, snapshot or it["head"])
+    (dest / "manifest.json").write_text(json.dumps(dict(it, ref=ref), indent=1))
+    if tracked and not it.get("approved") and differs_from_main(path, tracked):
+        raise RuntimeError("an edit main does not have appeared")
+    detached = not git(path, "symbolic-ref", "-q", "HEAD", check=False).stdout.strip()
+    if detached and git(path, "rev-list", "-n", "1", "HEAD", "--not", "--branches", "--remotes=origin").stdout.strip():
+        git(path, "branch", "gc/%s" % dest.name, it["head"])  # thoven-worktree refuses to strand commits
+    # Commits left behind by a checkout live only in this tree's reflog, which dies with it.
+    for n, sha in enumerate(dict.fromkeys(git(path, "log", "-g", "--format=%H", "HEAD", check=False).stdout.split())):
+        if not git(path, "for-each-ref", "--count=1", "--contains", sha).stdout.strip():
+            git(path, "update-ref", "%s-reflog-%d" % (ref, n), sha)
+    tool = os.environ.get("THOVEN_WORKTREE") or str(ROOT / "agent-skills/enforcement/bin/thoven-worktree")
+    moves = []
+    try:
+        set_aside(path, dest, moves)
+        if tracked:
+            git(path, "reset", "--quiet", "--hard", "HEAD")
+        sh(None, tool, "remove", str(path))
+    except (RuntimeError, OSError, shutil.Error) as e:  # put the tree back as it was
+        if snapshot and not git(path, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+            git(path, "stash", "apply", "--index", snapshot, check=False)
+        for src, target in moves:
+            src.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(target), str(src))
+        raise RuntimeError("%s (tree restored)" % e)
+    return dest
+
+
+def move_folder(it):
+    path = Path(it["path"])
+    for base, dirs, _ in os.walk(str(path)):
+        for d in list(dirs):
+            full = Path(base) / d
+            if not full.is_symlink() and rebuilt(full.relative_to(path).parts):
+                shutil.rmtree(str(full))
+                dirs.remove(d)
+    dest = archive_dir(it["name"])
+    shutil.move(str(path), str(dest / "files"))
+    (dest / "manifest.json").write_text(json.dumps(it, indent=1))
+    return dest
+
+
+def strip_tree(label, path, names):
+    for heavy in names:
+        for base, dirs, _ in os.walk(path):
+            if heavy in dirs:
+                target = Path(base) / heavy
+                if not target.is_symlink():
+                    shutil.rmtree(str(target))
+                    print("cleared %s/%s" % (label, target.relative_to(path)))
+            dirs[:] = [d for d in dirs if d not in (heavy, ".git", "node_modules")]
+
+
+def apply_local(plan_items):
+    for p in plan_items:
+        label = p["name"]
+        try:
+            # Looked up again for each row: a session can enter a tree while the run is going.
+            found = inventory(only={p["path"]}, sizes=False)["items"]
+            f = found[0] if found else None
+            if not f:
+                print("skip    %s: gone" % label)
+                continue
+            if f["busy"]:
+                print("skip    %s: a process is using it now" % label)
+                continue
+            if f["newest"] > p["newest"] + 1:
+                print("skip    %s: written since the plan" % label)
+                continue
+            if p["verdict"] != "collect":
+                strip_tree(label, f["path"], p["strip"])
+            elif f["kind"] == "tree":
+                edits = f["dirty"] != p["dirty"] if p.get("approved") else bool(f["dirty"])
+                if f["head"] != p["head"] or f["locked"] or f["inside"] or f["hidden"] or edits:
+                    print("skip    %s: it changed since the plan" % label)
+                    continue
+                print("removed %s, saved %s" % (label, remove_tree(p)))
+            else:
+                if f["checkouts"]:
+                    print("skip    %s: holds a checkout" % label)
+                    continue
+                print("moved   %s to %s" % (label, move_folder(p)))
+        except (RuntimeError, OSError, shutil.Error) as e:
+            print("refused %s: %s" % (label, e))
+    print("free: %d GB" % (shutil.disk_usage(str(HOME)).free // (1024 ** 3)))
+
+
+# ------------------------------------------------------------------ front
+
+def remote_host():
+    profile = Path(os.environ.get("THOVEN_HOST_PROFILE") or HOME / ".config/thoven/host.json")
+    host = json.loads(profile.read_text()).get("heavyHost")
+    if not host:
+        sys.exit("thoven-gc: no heavyHost in %s" % profile)
+    return host
+
+
+def on_mini(*args):
+    """Runs this same file on the mini, so the mini needs no checkout of it."""
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", remote_host(), "bash -lc 'python3 - %s'" % " ".join(args)],
+                       input=Path(__file__).read_text(), capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("mini: " + r.stderr.strip()[-400:])
+    return r.stdout
+
+
+def look(host, idle_hours):
+    inv = json.loads(on_mini("inventory")) if host == "mini" else inventory()
+    plan = judge(inv, evidence(), idle_hours)
+    plan.update(target=host, idle_hours=idle_hours)
+    return plan
+
+
+def table(plan):
+    print("%s  free %d GB" % (plan["host"], plan["free_gb"]))
+    for verdict in ("collect", "ask", "keep"):
+        rows = sorted((i for i in plan["items"] if i["verdict"] == verdict), key=lambda i: -i["mb"])
+        if not rows:
+            continue
+        print("\n%s (%d, %.1f GB apparent)" % (verdict.upper(), len(rows), sum(i["mb"] for i in rows) / 1024))
+        small = [i for i in rows if verdict == "keep" and i["mb"] < 100 and not i["strip"]]
+        for i in (r for r in rows if r not in small):
+            extra = "  [clears %s]" % ", ".join(i["strip"]) if i["strip"] else ""
+            short = i["name"] if len(i["name"]) <= 56 else i["name"].split(":")[0] + ":..." + i["name"][-42:]
+            print("  %6d MB  %-56s %s%s" % (i["mb"], short, i["why"], extra))
+        if small:
+            print("  ... and %d under 100 MB, all listed in the plan" % len(small))
+
+
+def apply(plan_path, only):
+    plan = json.loads(Path(plan_path).read_text())
+    if time.time() - plan["at"] > PLAN_HOURS * 3600:
+        sys.exit("thoven-gc: that plan is over %dh old; make a new one" % PLAN_HOURS)
+    planned = {i["path"]: i for i in plan["items"]}
+    now = {i["path"]: i for i in look(plan["target"], plan["idle_hours"])["items"]}
+    if only:
+        by_name = {i["name"]: i for i in plan["items"]}
+        unknown = set(only) - set(by_name)
+        if unknown:
+            sys.exit("thoven-gc: not in the plan: " + ", ".join(sorted(unknown)))
+        wanted = [by_name[n] for n in only]
+    else:
+        wanted = [i for i in plan["items"] if i["verdict"] == "collect" or i["strip"]]
+    items = []
+    for p in wanted:
+        fresh = now.get(p["path"])
+        if not fresh:
+            print("skip    %s: gone" % p["name"])
+        elif only and p["verdict"] != "keep":  # naming a row approves it; a KEEP row cannot be named
+            if fresh["verdict"] == "keep":
+                print("skip    %s: now %s" % (p["name"], fresh["why"]))
+            else:
+                items.append(dict(p, verdict="collect", strip=[], approved=True))
+        elif only:
+            print("skip    %s: KEEP rows are not removed (%s)" % (p["name"], p["why"]))
+        elif p["verdict"] == "collect" and fresh["verdict"] != "collect":
+            print("skip    %s: now %s" % (p["name"], fresh["why"]))
+        else:
+            items.append(dict(p, strip=[s for s in p["strip"] if s in fresh["strip"]]))
+    sys.stdout.flush()
+    if plan["target"] == "mini":
+        print(on_mini("apply-local", base64.b64encode(json.dumps(items).encode()).decode()), end="")
+    else:
+        apply_local(items)
+
+
+def main():
+    if sys.argv[1:2] == ["inventory"]:
+        print(json.dumps(inventory()))
+        return
+    if sys.argv[1:2] == ["apply-local"]:
+        apply_local(json.loads(base64.b64decode(sys.argv[2])))
+        return
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--host", choices=["local", "mini"], default="local")
+    ap.add_argument("--idle-hours", type=float, default=24)
+    ap.add_argument("--plan-out")
+    ap.add_argument("--apply", metavar="PLAN")
+    ap.add_argument("--only", nargs="+", help="with --apply: act on these names alone; this is how an ASK row is approved")
+    a = ap.parse_args()
+
+    if a.apply:
+        apply(a.apply, a.only)
+        return
+    plan = look(a.host, a.idle_hours)
+    out = Path(a.plan_out) if a.plan_out else HOME / ".thoven-artifacts/misc/gc" / ("plan-%s-%s.json" % (a.host, dt.date.today().isoformat()))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(plan, indent=1))
+    table(plan)
+    print("\nNothing was removed. Plan: %s\nAct on it: thoven-gc --apply %s" % (out, out))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, json.JSONDecodeError) as e:
+        sys.exit("thoven-gc: %s" % e)

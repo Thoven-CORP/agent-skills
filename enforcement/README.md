@@ -263,6 +263,11 @@ same bytes, because it never deletes and never makes symlinks. It exits 2 for no
 directory, a missing or empty directory, `$HOME`, `/`, or `/Users`, and 1 when any
 file fails to link. `bin/thoven-evidence-dedupe-test` proves it in a `mktemp -d` tree.
 
+`bin/thoven-gc` judges every worktree and scratch folder on the laptop or the mini (`--host mini`)
+against git, open PRs, integration branches and Linear ticket and Project state. It is a dry run
+until `--apply <plan>`, saves edits and notes before a tree goes, and removes only through
+`thoven-worktree remove`. `bin/thoven-gc-test` proves it.
+
 `bin/thoven-branch-prune` deletes local branches whose PR merged and that hold nothing the PR
 lacked; a checked-out branch, the base of an open PR, and a branch with no PR stay. It previews
 unless `--delete`. `thoven-worktree create` runs it once the new tree exists and `remove` runs it

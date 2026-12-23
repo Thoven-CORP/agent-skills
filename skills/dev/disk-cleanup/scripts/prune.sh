@@ -178,7 +178,22 @@ else
   drop "~/.cache/uv" "$HOME/.cache/uv"
 fi
 drop "~/.cache/puppeteer" "$HOME/.cache/puppeteer"
-drop "stray npx node_modules" "$HOME"/.npm/_npx/*/node_modules
+# Live `npm exec` MCP servers load from ~/.npm/_npx/<hash>/node_modules.
+# Deleting a hash a running process still names breaks that session until it respawns.
+npx_drop=()
+for nm in "$HOME"/.npm/_npx/*/node_modules; do
+  [ -d "$nm" ] || continue
+  hash=${nm#"$HOME"/.npm/_npx/}
+  hash=${hash%/node_modules}
+  if pgrep -f "/\\.npm/_npx/${hash}/" >/dev/null 2>&1; then
+    echo "  ~/.npm/_npx/${hash}                                  SKIPPED (live process)"
+  else
+    npx_drop+=("$nm")
+  fi
+done
+if [ ${#npx_drop[@]} -gt 0 ]; then
+  drop "stray npx node_modules" "${npx_drop[@]}"
+fi
 drop "Wispr Flow backups (daily dup of live db)" "$HOME/Library/Application Support/Wispr Flow/backups"/*
 drop "Google updater staging" "$HOME/Library/Application Support/Google/GoogleUpdater"
 
@@ -206,7 +221,10 @@ if [ "$TRANSCRIPT_DAYS" -gt 0 ]; then
   drop_files "~/.claude/projects"         "$HOME/.claude/projects"         "$TRANSCRIPT_DAYS" '*.jsonl'
 fi
 
-npm cache clean --force >/dev/null 2>&1
+# Dry-run must not mutate. npm cache clean used to run on every invocation.
+if [ "$APPLY" -eq 1 ]; then
+  npm cache clean --force >/dev/null 2>&1
+fi
 # No `pnpm store prune`: pnpm 11 keeps its pinned binary in the store, and pruning it breaks every live pane.
 
 echo
