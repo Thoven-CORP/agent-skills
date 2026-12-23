@@ -3,6 +3,7 @@
 # GitHub main or off main. Worktrees are cut from origin/main and stay silent. 2026-11-09: the
 # frontend checkout sat 359 commits behind for eight days while sessions started in it.
 payload="$(cat)"
+cat "$HOME/.thoven/gc-ask" 2>/dev/null
 cwd="$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)"; [ -n "$cwd" ] || cwd="$PWD"
 bin="$HOME/thoven/agent-skills/enforcement/bin/thoven-behind"
 facts="$("$bin" "$cwd" 2>/dev/null)" || exit 0

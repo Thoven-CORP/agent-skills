@@ -55,6 +55,11 @@ run() {
 }
 
 run "$REX_P" --; expect_rc "no command is refused" "$rc" 2
+rm -f "$T/ssh.args"; PATH="$T/shim:$PATH" MINI_RUN_PROFILE="$SSH_P" "$TOOL" --tree frontend abc123 -- pnpm run typecheck >"$T/out" 2>&1
+expect_rc "--tree runs" $? 0
+has "--tree makes a worktree" "$T/ssh.args" 'worktree'
+has "--tree removes it on exit" "$T/ssh.args" 'thoven-gc'
+PATH="$T/shim:$PATH" MINI_RUN_PROFILE="$SSH_P" "$TOOL" --tree elsewhere abc -- true >"$T/out" 2>&1; expect_rc "--tree refuses another repo" $? 2
 run "$T/missing.json" -- echo hi; expect_rc "missing profile is refused" "$rc" 2
 run "$T/nohost.json" -- echo hi; expect_rc "profile without heavyHost is refused" "$rc" 2
 absent "$T/rex.calls" "refusals never call rex"

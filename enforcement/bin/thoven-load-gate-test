@@ -144,6 +144,7 @@ printf '{ "blockAtPressure": 0 }\n' > "$P"
 PATH="$T/shim.pressure4:$PATH" "$TOOL" --profile "$P" "${OPEN[@]}" --wait 2 -- true >/dev/null 2>&1
 expect_rc "p) profile blockAtPressure 0 turns the check off" $? 0
 
+export THOVEN_GATE_CLEAN=""
 shim disklow 'printf "Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/x 100000000 99000000 1048576 99%% /\n"' df
 shim diskok 'printf "Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/x 100000000 10000000 20971520 10%% /\n"' df
 printf '{ "minDiskFreeGiB": 15, "waitSeconds": 2 }\n' > "$P"
@@ -152,6 +153,9 @@ expect_rc "q) disk below minDiskFreeGiB exits 75" $? 75
 case "$err" in *'disk free 1GiB < 15GiB'*) pass "q) give-up names the disk reason" ;; *) fail "q) give-up names the disk reason" "stderr '$err'" ;; esac
 PATH="$T/shim.diskok:$PATH" "$TOOL" --profile "$P" "${OPEN[@]}" -- true >/dev/null 2>&1
 expect_rc "q) disk above minDiskFreeGiB admits" $? 0
+printf '#!/bin/sh\necho ran >>"%s"\n' "$T/cleaned" > "$T/clean" && chmod +x "$T/clean"
+PATH="$T/shim.disklow:$PATH" THOVEN_GATE_CLEAN="$T/clean" "$TOOL" --profile "$P" "${OPEN[@]}" -- true >/dev/null 2>&1
+expect_rc "q) low disk runs the cleanup once" "$(grep -c ran "$T/cleaned" 2>/dev/null)" 1
 shim diskgarbage 'echo "no table here"' df
 PATH="$T/shim.diskgarbage:$PATH" "$TOOL" --profile "$P" "${OPEN[@]}" -- true >/dev/null 2>&1
 expect_rc "q) unreadable df admits (fail-open)" $? 0

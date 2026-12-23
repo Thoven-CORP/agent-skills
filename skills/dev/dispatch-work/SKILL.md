@@ -89,6 +89,7 @@ as review.md says.
    Comment where the work lives: "Merged on `<branch>`, reaches `main` when the branch lands", or
    "Done on `main`, on staging".
 2. Every sub-issue opened for a finding is Done before this ticket closes.
+3. Run `~/thoven/agent-skills/enforcement/bin/thoven-gc --auto --ticket THV-<id>`. It removes the ticket's trees on both machines when their work has landed and says why when it keeps one.
 
 **Done when:** the ticket reads Merged or Done with that comment, and `git worktree list` no longer
 shows its own tree.

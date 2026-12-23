@@ -18,6 +18,7 @@ export THOVEN_ROOT="$TMP/root" THOVEN_GC_EVIDENCE="$TMP/ev.json" THOVEN_PRUNE_PR
 export THOVEN_GC_SCRATCH="$TMP/root/runs:$TMP/scratch" THOVEN_WORKTREE="$BIN/thoven-worktree"
 export THOVEN_WORKTREE_REGISTRY="$TMP/registry.tsv" THOVEN_GC_ARCHIVE="$TMP/archive"
 echo '[]' > "$TMP/prs.json"
+export THOVEN_GC_STATE="$TMP/state"
 
 bad=0
 expect() { if [ "$2" = "$3" ]; then printf 'ok %s\n' "$1"; else printf "FAIL %s: got '%s' (want '%s')\n" "$1" "$2" "$3"; bad=1; fi; }
@@ -77,7 +78,7 @@ cat > "$TMP/ev.json" <<EOF
 EOF
 
 "$BIN/thoven-gc" --plan-out "$TMP/plan.json" > "$TMP/dry.log" 2>&1 || { cat "$TMP/dry.log"; exit 1; }
-for row in landed:collect squashed:collect unique:keep edited:ask already:collect locked:keep busy:keep reviewed:keep \
+for row in landed:ask squashed:collect unique:keep edited:ask already:collect locked:keep busy:keep reviewed:keep \
   live-project:keep done-project:collect open-ticket:keep shipped-to-int:collect claims-merged:ask has-clone:keep skipped:keep reopens:collect deep-clone:keep old:collect clone:keep fresh:keep; do
   expect "judge ${row%:*}" "$(verdict "${row%:*}")" "${row#*:}"
 done
@@ -86,6 +87,8 @@ expect "a dry run removes nothing" "$(there "$THOVEN_ROOT/landed")$(there "$TMP/
 printf 'late\n' > "$THOVEN_ROOT/squashed/late.md"
 sed -i '' 's/"THV-400":{"state":"Done","type":"completed"}/"THV-400":{"state":"In Progress","type":"started"}/' "$TMP/ev.json"
 "$BIN/thoven-gc" --apply "$TMP/plan.json" > "$TMP/apply.log" 2>&1
+expect "never-added files keep a tree until named" "$(there "$THOVEN_ROOT/landed")" yes
+"$BIN/thoven-gc" --apply "$TMP/plan.json" --only frontend:landed >> "$TMP/apply.log" 2>&1
 A="$(echo "$TMP"/archive/*)"
 expect "landed tree goes" "$(there "$THOVEN_ROOT/landed")" no
 for f in notes/plan.md shot.png .env tmp/data.sqlite build/plan.md vendor/bundle-patches/fix.rb; do expect "saved $f" "$(there "$A/frontend-landed/files/$f")" yes; done
@@ -108,4 +111,26 @@ expect "a KEEP row cannot be named" "$(there "$THOVEN_ROOT/locked")" yes
 expect "an approved ASK row goes" "$(there "$THOVEN_ROOT/edited")" no
 expect "and its edit is in the ref" "$(git -C "$REPO" show "$(git -C "$REPO" for-each-ref --format='%(refname)' 'refs/gc/*/frontend-edited')":a.txt)" mine
 
-[ "$bad" = 0 ] || { cat "$TMP/dry.log" "$TMP/apply.log" "$TMP/only.log"; exit 1; }
+tree auto-done auto-done; mkdir -p "$TMP/archive/2020-01-01/x"
+find "$THOVEN_ROOT/auto-done" -exec touch -h -t 202001010000 {} + ; touch -h -t 202001010000 "$REPO/.git/worktrees/auto-done/HEAD" "$REPO/.git/worktrees/auto-done/logs/HEAD"
+"$BIN/thoven-gc" --auto --host local > "$TMP/auto.log" 2>&1
+expect "auto removes a landed tree" "$(there "$THOVEN_ROOT/auto-done")" no
+expect "auto leaves an ASK row and notes it" "$(there "$THOVEN_ROOT/claims-merged")$(there "$TMP/state/gc-ask")" yesyes
+expect "saved copies expire after 30 days" "$(there "$TMP/archive/2020-01-01")" no
+tree closing lib/thv-500; tree other other
+sed -i '' 's/"THV-100":/"THV-500":{"state":"Done","type":"completed"},"THV-100":/' "$TMP/ev.json"
+"$BIN/thoven-gc" --auto --host local --ticket THV-500 > "$TMP/ticket.log" 2>&1
+expect "a ticket close takes its own tree at once, and no other" "$(there "$THOVEN_ROOT/closing")$(there "$THOVEN_ROOT/other")" noyes
+mkdir -p "$THOVEN_ROOT/other/.next"; find "$THOVEN_ROOT/other" -exec touch -h -t 202001010000 {} +
+"$BIN/thoven-gc" strip > "$TMP/strip.log" 2>&1
+expect "strip clears build output and keeps the tree" "$(there "$THOVEN_ROOT/other/.next")$(there "$THOVEN_ROOT/other")" noyes
+
+tree runs/thv-600-walk walk; printf 'k\n' > "$THOVEN_ROOT/runs/thv-600-walk/trace.json"
+"$BIN/thoven-gc" drop "$THOVEN_ROOT/runs/thv-600-walk" > "$TMP/drop.log" 2>&1
+expect "drop removes a run tree and saves what it wrote" "$(there "$THOVEN_ROOT/runs/thv-600-walk")$(find "$TMP/archive" -name trace.json | wc -l | tr -d ' ')" no1
+tree lender lender; tree borrower borrower; mkdir -p "$THOVEN_ROOT/lender/node_modules"; ln -s "$THOVEN_ROOT/lender/node_modules" "$THOVEN_ROOT/borrower/node_modules"
+find "$THOVEN_ROOT/lender" -exec touch -h -t 202001010000 {} +
+"$BIN/thoven-gc" strip >> "$TMP/strip.log" 2>&1
+expect "packages another tree links to stay" "$(there "$THOVEN_ROOT/lender/node_modules")" yes
+
+[ "$bad" = 0 ] || { cat "$TMP/drop.log" "$TMP/auto.log" "$TMP/ticket.log" "$TMP/strip.log" cat "$TMP/dry.log" "$TMP/apply.log" "$TMP/only.log"; exit 1; }

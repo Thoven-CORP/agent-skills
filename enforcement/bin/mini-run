@@ -9,6 +9,7 @@ usage() {
   cat <<'USAGE'
 usage: mini-run [--ssh] [--label NAME] -- COMMAND [ARG...]
        mini-run [--ssh] --stop NAME
+       mini-run [--ssh] [--label NAME] --tree frontend|backend SHA -- COMMAND [ARG...]
        mini-run --mirror FRONTEND_SESSION BACKEND_SESSION [--in frontend|backend] -- COMMAND [ARG...]
 
   Runs COMMAND from the mini's home directory and exits with its exit code.
@@ -17,6 +18,10 @@ usage: mini-run [--ssh] [--label NAME] -- COMMAND [ARG...]
                  both sessions flush again and the mini confirms that neither input changed.
   --label NAME   record the run's process on the mini as NAME (letters, digits, . _ -), so
                  --stop NAME can end it from another call. Refused while a live run holds NAME.
+  --tree REPO SHA
+                 run COMMAND inside a new worktree of that pushed commit, and remove the worktree
+                 when the command ends. What it wrote there is saved in the mini's ~/.thoven-gc-archive for
+                 30 days; a tracked file it edited keeps the worktree instead.
   --stop NAME    kill only the process tree recorded as NAME, when its pid still has the recorded
                  start time, then drop the record.
 
@@ -42,9 +47,11 @@ label=""
 stop=""
 mirror=0
 mirror_in=frontend
+tree_repo=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --mirror) [ $# -ge 3 ] || { say "--mirror needs frontend and backend session names"; exit 2; }; mirror=1; fe_session="$2"; be_session="$3"; shift 3 ;;
+    --tree) [ $# -ge 3 ] || { say "--tree needs frontend|backend and a commit"; exit 2; }; tree_repo="$2"; tree_sha="$3"; shift 3 ;;
     --in) [ $# -ge 2 ] || exit 2; mirror_in="$2"; shift 2 ;;
     --ssh) force_ssh=1; shift ;;
     --label) [ $# -ge 2 ] || { say "--label needs a name"; exit 2; }; label="$2"; shift 2 ;;
@@ -78,6 +85,23 @@ kt "$p"; rm -f "$f"; echo "stopped $0"' "$stop"
 else
   [ $# -gt 0 ] || { say "no command after --"; usage >&2; exit 2; }
   asked_for=("$@")
+  if [ -n "$tree_repo" ]; then
+    case "$tree_repo" in frontend|backend) ;; *) say "--tree takes frontend or backend"; exit 2 ;; esac
+    case "$tree_sha" in '' | -* | *[!A-Za-z0-9._/-]*) say "invalid commit '$tree_sha'"; exit 2 ;; esac
+    [ "$mirror" = 0 ] || { say "--tree and --mirror are two ways to bring the code; pick one"; exit 2; }
+    # shellcheck disable=SC2016 # expands on the mini
+    set -- sh -c 'repo="$HOME/thoven/$0"; sha="$1"; shift
+git -C "$repo" fetch -q origin || exit 4
+d="$HOME/thoven/runs/run-$(date +%Y%m%d-%H%M%S)-$$"
+git -C "$repo" worktree add -q --detach "$d" "$sha" || exit 4
+done_with_tree() {
+  cd "$HOME" || return
+  "$HOME/thoven/agent-skills/enforcement/bin/thoven-gc" drop "$d" >&2 || echo "mini-run: kept $d" >&2
+}
+trap done_with_tree EXIT
+trap "exit 143" HUP TERM INT
+cd "$d" && "$@"' "$tree_repo" "$tree_sha" "$@"
+  fi
   if [ -n "$label" ] && [ "$mirror" = 0 ]; then
     # shellcheck disable=SC2016 # expands on the mini
     set -- sh -c "$ls_of"'

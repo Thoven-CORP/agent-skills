@@ -268,6 +268,10 @@ against git, open PRs, integration branches and Linear ticket and Project state.
 until `--apply <plan>`, saves edits and notes before a tree goes, and removes only through
 `thoven-worktree remove`. `bin/thoven-gc-test` proves it.
 
+It also runs without being asked: `thoven-sync` runs `--auto` once a day, a ticket close runs
+`--auto --ticket`, and `thoven-load-gate` runs `thoven-gc strip` when disk is low. ASK rows are
+never acted on; a session start names them. Saved copies are deleted after 30 days.
+
 `bin/thoven-branch-prune` deletes local branches whose PR merged and that hold nothing the PR
 lacked; a checked-out branch, the base of an open PR, and a branch with no PR stay. It previews
 unless `--delete`. `thoven-worktree create` runs it once the new tree exists and `remove` runs it

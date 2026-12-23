@@ -124,6 +124,24 @@ alert() {
   fi
 }
 
+# clean_daily: once a day, thoven-gc removes what needs no judgement on both machines. It runs after
+# the lock is released, because it takes minutes and a sync should not wait for it.
+clean_daily() {
+  local gc="$THOVEN_ROOT/agent-skills/enforcement/bin/thoven-gc" stamp="$STATE/gc.day" today out
+  [ -x "$gc" ] || return 0
+  today="$(date +%Y-%m-%d)"
+  [ "$(cat "$stamp" 2>/dev/null)" != "$today" ] || return 0
+  mkdir -p "$STATE"
+  # launchd's PATH has no node, which collect.js needs.
+  if out="$(PATH="$HOME/.local/share/mise/shims:$PATH" "$gc" --auto 2>&1)"; then
+    printf '%s' "$today" >"$stamp"
+    emit "thoven-gc: $(printf '%s\n' "$out" | grep -cE '^(removed|moved|cleared) ') removed, moved or cleared"
+  else
+    emit "thoven-gc failed: $(printf '%s\n' "$out" | tail -n 1)"
+  fi
+  printf '%s\n' "$out" >>"$STATE/gc.log"
+}
+
 # worktrees <checkout>: "<path>\t<branch or detached>" for every other live worktree.
 worktrees() {
   local main="$1" path="" head="" branch="" line seen=0
@@ -204,6 +222,9 @@ case "${1:-}" in
     trap 'rm -rf "$LOCK"' EXIT
     report
     skill_drift
+    rm -rf "$LOCK"
+    trap - EXIT # a later sync may hold the lock by the time this one ends
+    clean_daily
     ;;
   *) echo "usage: thoven-sync" >&2; exit 2 ;;
 esac

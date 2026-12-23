@@ -225,9 +225,22 @@ check() {
 
 if [ "$check_only" = 0 ]; then mkdir -p "$dir" || { log "cannot create $dir"; exit 2; }; fi
 
+# A machine short of disk first clears what a build remakes, once, instead of only refusing.
+clean_cmd="${THOVEN_GATE_CLEAN-$HOME/thoven/agent-skills/enforcement/bin/thoven-gc strip}"
+
 start="$(date +%s)"
 next_msg=30
+cleaned=0
 while ! check; do
+  case "$why" in
+    *"disk free"*)
+      if [ "$cleaned" = 0 ] && [ "$check_only" = 0 ] && [ -n "$clean_cmd" ] && [ -x "${clean_cmd%% *}" ]; then
+        cleaned=1
+        log "low disk, clearing idle build output"
+        $clean_cmd >&2 || log "cleanup failed"
+        continue
+      fi ;;
+  esac
   elapsed=$(($(date +%s) - start))
   if [ "$elapsed" -ge "$wait_secs" ]; then
     log "gave up after ${elapsed}s, nothing was run ($why)"
