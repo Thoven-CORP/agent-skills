@@ -45,6 +45,7 @@ A fact sits in a sentence or in a labelled row ("Student: Emma"). Never string u
 
 - Ask directly, with no softener such as "Please".
 - Name the real channel: "email thovie@thoven.co", not "contact the team".
+- An error, a note or the line under a title fits on one line at 390. Cut what the title or the button already says: with a "Try again" button, the line is "Card not saved. Check your connection."
 - Fold a stray word or date into its sentence, or drop it, so it never sits on a line of its own.
 - Reuse the sentence shapes the nearby screens already use. Keep the voice warm and helpful, never technical or robotic.
 - A title stands on its own, with no eyebrow label (the small all-caps line above it).
