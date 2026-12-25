@@ -182,7 +182,7 @@ function sweep(input) {
               : "git -C ~/thoven/" + b.repo + " push origin --delete " + b.name);
       }
       for (const w of treesBy.get(issue.id) || []) {
-        add(issue, "orphan-worktree", w.repo + " " + w.path + (w.branch ? " [" + w.branch + "]" : ""), "thoven-worktree remove " + w.path);
+        add(issue, "orphan-worktree", w.repo + " " + w.path + (w.branch ? " [" + w.branch + "]" : ""), "thoven-gc judges " + w.path);
       }
     }
     const label = issue.labels.find((l) => /^(follow-up|tech debt)$/i.test(l));

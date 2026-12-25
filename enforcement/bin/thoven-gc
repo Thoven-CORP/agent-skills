@@ -15,6 +15,10 @@ are moved to ~/.thoven-gc-archive/, edits are also saved as a patch and HEAD as 
 Removal itself is thoven-worktree remove. A kept tree that sits idle loses only build output
 (.next), then packages (node_modules). --apply judges everything again and acts only where the
 plan and the fresh answer agree.
+
+A tree the Linear app's coding worker made is never removed, in any mode: the worker resumes its
+sessions there and removes the tree itself. It loses only .next, since a resumed session does not
+install packages again.
 """
 from __future__ import annotations
 
@@ -29,6 +33,8 @@ STRIP_BUILD_HOURS, STRIP_PACKAGES_HOURS, FOLDER_IDLE_HOURS = 24, 14 * 24, 7 * 24
 PLAN_HOURS = 24
 ARCHIVE_DAYS = 30
 STATE = Path(os.environ.get("THOVEN_GC_STATE") or HOME / ".thoven")
+# Where the Linear app's coding worker makes its trees. A session renames its branch, never its folder.
+WORKER_ROOTS = (ROOT / "thoven-corp", HOME / ".linear/local-coding-worker/worktrees")
 CLOSED = {"completed", "canceled", "duplicate"}
 
 
@@ -183,6 +189,11 @@ def unit_of(path):
     return runs / path.relative_to(runs).parts[0] if runs in path.parents else path
 
 
+def linear_worker_tree(path):
+    real = Path(os.path.realpath(str(path)))
+    return any(Path(os.path.realpath(str(r))) in real.parents for r in WORKER_ROOTS)
+
+
 def linked_packages(paths):
     """Where every symlinked node_modules near a checkout points. Its tree must keep them."""
     found = []
@@ -224,7 +235,7 @@ def inspect_tree(repo, main, t, procs, links, sizes=True):
         "kind": "tree", "repo": repo, "main": str(main), "path": str(path),
         "name": "%s:%s" % (repo, str(path) if short.startswith("..") else short),
         "branch": t["branch"], "head": head, "locked": t["locked"], "busy": in_use(unit, procs),
-        "shared": shares_packages(path, links),
+        "shared": shares_packages(path, links), "worker": linear_worker_tree(path),
         "newest": newest, "idle": hours_since(newest),
         "dirty": differs_from_main(path, tracked), "unadded": unadded,
         "hidden": hidden_state(path, gitdir), "inside": checkouts_inside(path),
@@ -336,6 +347,8 @@ def judge_tree(t, ev, idle_needed):
     where = "live on main" if t["live"] else "integration" if on_integration else "merged PR" if merged_head else "origin branch" if t["refs"] else "only here"
     t.update(where=where, tickets=ids, states=["%s %s" % (i, s["state"]) for i, s in known.items()])
 
+    if t["worker"]:
+        return "keep", "the Linear app's own tree, which it removes itself"
     if t["busy"]:
         return "keep", "a process is using it"
     if t["locked"]:
@@ -401,7 +414,7 @@ def judge(inv, ev, idle_needed):
         if it["kind"] == "tree" and verdict != "collect" and not it["busy"]:
             if it["idle"] >= STRIP_BUILD_HOURS:
                 strip.append(".next")
-            if it["idle"] >= STRIP_PACKAGES_HOURS and not it["shared"]:
+            if it["idle"] >= STRIP_PACKAGES_HOURS and not it["shared"] and not it["worker"]:
                 strip.append("node_modules")
         it.update(verdict=verdict, why=why, strip=strip)
     return inv
@@ -444,7 +457,8 @@ def strip_idle():
             if t.get("gone") or t["locked"] or not path.is_dir() or in_use(unit_of(path), processes()):
                 continue
             idle = hours_since(newest_write(unit_of(path)))
-            names = [".next"] * (idle >= 2) + ["node_modules"] * (idle >= STRIP_PACKAGES_HOURS and not shares_packages(path, links))
+            packages = idle >= STRIP_PACKAGES_HOURS and not shares_packages(path, links) and not linear_worker_tree(path)
+            names = [".next"] * (idle >= 2) + ["node_modules"] * packages
             strip_tree("%s:%s" % (repo, path.name), str(path), names)
     lock.close()
 
@@ -483,6 +497,8 @@ def set_aside(path, dest, moves):
 
 def remove_tree(it):
     path = Path(it["path"])
+    if linear_worker_tree(path):
+        raise RuntimeError("%s is the Linear app's own tree, which it removes itself" % path)
     dest = archive_dir(it["name"])
     tracked = tracked_edits(path)
     ref = "refs/gc/%s/%s" % (dt.date.today().isoformat(), dest.name)

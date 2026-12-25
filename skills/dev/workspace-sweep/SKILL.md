@@ -35,7 +35,7 @@ A sweep is a reader until Andres says yes. It gathers, joins and proposes, then 
    - Status: `node ~/.agents/skills/workspace/tools/set-status.js "<state>" THV-n`, which prints the state it read back.
    - Fold: Linear MCP `save_issue` with `parentId`, and `removeLabels` for the label. Close: `save_comment` with the evidence line, then set-status. Before a parent closes, list its children (`../workspace/references/WORKFLOW.md`, Gotchas).
    - Branch: `thoven-branch-prune --remote --delete` for a merged one; otherwise `git push origin --delete <branch>`, keeping the sha the table printed so it can be restored.
-   - Worktree: run `thoven-gc` (and `thoven-gc --host mini`), and apply its plan for the approved rows. It knows integration branches, processes and unsaved work, which a closed ticket alone does not; where it says KEEP or ASK, report its reason as the row's result.
+   - Worktree: run `thoven-gc` (and `thoven-gc --host mini`), and apply its plan for the approved rows. It knows integration branches, processes and unsaved work, which a closed ticket alone does not; where it says KEEP or ASK, report its reason as the row's result. It always keeps the Linear app's own trees (`~/thoven/thoven-corp/`), which that app removes itself, so never remove one by hand either.
 
    Done when every approved row has its read-back result or its refusal.
 7. **Read back.** Re-run steps 2 and 3. Done when the new table holds only the rows he struck, and the reply gives the row count before and after.

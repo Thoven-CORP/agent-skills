@@ -266,7 +266,9 @@ file fails to link. `bin/thoven-evidence-dedupe-test` proves it in a `mktemp -d`
 `bin/thoven-gc` judges every worktree and scratch folder on the laptop or the mini (`--host mini`)
 against git, open PRs, integration branches and Linear ticket and Project state. It is a dry run
 until `--apply <plan>`, saves edits and notes before a tree goes, and removes only through
-`thoven-worktree remove`. `bin/thoven-gc-test` proves it.
+`thoven-worktree remove`. Trees the Linear app's coding worker made (`~/thoven/thoven-corp/`) are
+kept in every mode, since the worker removes its own; they lose only `.next`.
+`bin/thoven-gc-test` proves it.
 
 It also runs without being asked: `thoven-sync` runs `--auto` once a day, a ticket close runs
 `--auto --ticket`, and `thoven-load-gate` runs `thoven-gc strip` when disk is low. ASK rows are

@@ -56,7 +56,7 @@ test("one ticket per mismatch kind is each flagged with its proposed write", () 
   const byKind = Object.fromEntries(rows.map((r) => [r.kind, r.proposal]));
   assert.equal(byKind["open-pr-merged"], 'set-status.js "Done" THV-3');
   assert.match(byKind["orphan-branch"], /thoven-branch-prune .*--remote --delete/);
-  assert.equal(byKind["orphan-worktree"], "thoven-worktree remove /Users/a/thoven/backend-thv-5");
+  assert.equal(byKind["orphan-worktree"], "thoven-gc judges /Users/a/thoven/backend-thv-5");
   assert.match(byKind["unagreed-follow-up"], /fold into THV-3 as a sub-issue/);
   const table = cli(input);
   assert.equal(table.status, 0);
@@ -115,7 +115,7 @@ test("a primary checkout on a closed ticket's branch is never proposed for remov
   const porcelain = "worktree /a/frontend\nHEAD 1\nbranch refs/heads/area/thv-30\n\nworktree /a/frontend-thv-30\nHEAD 2\nbranch refs/heads/area/thv-30\n";
   const worktrees = parseWorktrees(porcelain, "frontend", "/a/frontend");
   const { rows } = sweep({ issues: [issue("THV-30", "Canceled", "canceled", { description: "Writes to: frontend" })], evidence: { ...noEvidence, worktrees } });
-  assert.deepEqual(rows.map((r) => r.proposal), ["thoven-worktree remove /a/frontend-thv-30"]);
+  assert.deepEqual(rows.map((r) => r.proposal), ["thoven-gc judges /a/frontend-thv-30"]);
 });
 
 test("a ticket in the Tech debt Project carries his yes", () => {

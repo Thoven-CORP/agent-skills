@@ -133,4 +133,58 @@ find "$THOVEN_ROOT/lender" -exec touch -h -t 202001010000 {} +
 "$BIN/thoven-gc" strip >> "$TMP/strip.log" 2>&1
 expect "packages another tree links to stay" "$(there "$THOVEN_ROOT/lender/node_modules")" yes
 
-[ "$bad" = 0 ] || { cat "$TMP/drop.log" "$TMP/auto.log" "$TMP/ticket.log" "$TMP/strip.log" cat "$TMP/dry.log" "$TMP/apply.log" "$TMP/only.log"; exit 1; }
+# The Linear app's coding worker owns its trees, so no mode removes one, whatever its branch is called.
+aged() {  # a tree nobody has written to since 2020
+  local gitdir; gitdir="$(git -C "$1" rev-parse --absolute-git-dir)"
+  find "$1" -exec touch -h -t 202001010000 {} +
+  touch -h -t 202001010000 "$gitdir/HEAD" "$gitdir/logs/HEAD"
+}
+CORP="$THOVEN_ROOT/thoven-corp"
+w() { tree "thoven-corp/frontend-remote-$1" "$2"; aged "$CORP/frontend-remote-$1"; }
+same() { tree "frontend-remote-$1" "$2"; aged "$THOVEN_ROOT/frontend-remote-$1"; }
+both() { echo "$(there "$CORP/frontend-remote-$1")$(there "$CORP/frontend-remote-$2")$(there "$THOVEN_ROOT/frontend-remote-$3")"; }
+gc() { "$BIN/thoven-gc" "$@" >> "$TMP/worker.log" 2>&1; }
+
+w apply1 linear/session/apply; w apply2 design/renamed-apply; same apply3 linear/session/apply-elsewhere
+w asked1 linear/session/asked; printf 'n\n' > "$CORP/frontend-remote-asked1/loose.md"; aged "$CORP/frontend-remote-asked1"
+gc --plan-out "$TMP/plan.json"
+expect "a worker tree is judged keep, and the same tree elsewhere collect" \
+  "$(verdict frontend-remote-apply1) $(verdict frontend-remote-apply2) $(verdict frontend-remote-apply3)" "keep keep collect"
+expect "its packages are not listed for clearing" \
+  "$(python3 -c 'import json,sys; print([i["strip"] for i in json.load(open(sys.argv[1]))["items"] if i["path"].endswith("remote-apply1")][0])' "$TMP/plan.json")" "['.next']"
+gc --apply "$TMP/plan.json"
+expect "apply keeps a worker tree" "$(both apply1 apply2 apply3)" yesyesno
+gc --apply "$TMP/plan.json" --only frontend:thoven-corp/frontend-remote-asked1
+expect "apply --only keeps a worker tree" "$(there "$CORP/frontend-remote-asked1")" yes
+
+w plan1 linear/session/plan
+stale="$(python3 - "$CORP/frontend-remote-plan1" "$(git -C "$REPO" rev-parse linear/session/plan)" <<'PY'
+import base64, json, sys
+print(base64.b64encode(json.dumps([{"kind": "tree", "name": "frontend:plan1", "path": sys.argv[1], "head": sys.argv[2],
+  "verdict": "collect", "newest": 4e9, "dirty": [], "strip": []}]).encode()).decode())
+PY
+)"
+gc apply-local "$stale"
+expect "a plan that says collect still cannot remove a worker tree" "$(there "$CORP/frontend-remote-plan1")" yes
+
+w auto1 linear/session/auto; w auto2 design/renamed-auto; same auto3 linear/session/auto-elsewhere
+gc --auto --host local
+expect "auto keeps a worker tree" "$(both auto1 auto2 auto3)" yesyesno
+w close1 design/thv-500; same close3 design/thv-500-elsewhere
+gc --auto --host local --ticket THV-500
+expect "a ticket close keeps a worker tree" "$(there "$CORP/frontend-remote-close1")$(there "$THOVEN_ROOT/frontend-remote-close3")" yesno
+
+w drop1 linear/session/drop; w drop2 design/renamed-drop; same drop3 linear/session/drop-elsewhere
+gc drop "$CORP/frontend-remote-drop1"; gc drop "$CORP/frontend-remote-drop2"; gc drop "$THOVEN_ROOT/frontend-remote-drop3"
+expect "drop keeps a worker tree" "$(both drop1 drop2 drop3)" yesyesno
+older="$TMP/home/.linear/local-coding-worker/worktrees/thoven-corp/frontend-remote-old111"
+git -C "$REPO" worktree add -q -b linear/session/old "$older" main
+HOME="$TMP/home" gc drop "$older"
+expect "drop keeps a tree in the worker's older folder" "$(there "$older")" yes
+
+w strip1 linear/session/strip; mkdir -p "$CORP/frontend-remote-strip1/node_modules" "$CORP/frontend-remote-strip1/.next"; aged "$CORP/frontend-remote-strip1"
+gc strip
+expect "strip clears a worker tree's build output and keeps its packages" \
+  "$(there "$CORP/frontend-remote-strip1/.next")$(there "$CORP/frontend-remote-strip1/node_modules")" noyes
+
+[ "$bad" = 0 ] || { cat "$TMP/drop.log" "$TMP/auto.log" "$TMP/ticket.log" "$TMP/strip.log" cat "$TMP/dry.log" "$TMP/apply.log" "$TMP/only.log" "$TMP/worker.log"; exit 1; }
